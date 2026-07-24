@@ -1,0 +1,17 @@
+{
+  "row_count": 590,
+  "team_count": 20,
+  "duplicate_team_player": 0,
+  "missing_expected_price": 0,
+  "missing_style_price": 0,
+  "non_gk_missing_dc": 0,
+  "gk_nonzero_dc": 0,
+  "mapping_errors": 0,
+  "out_of_range": 0,
+  "missing_market_value": 0,
+  "market_value_model_imputed": 54,
+  "fpl_history_unmatched_or_new": 91,
+  "promoted_non_gk_missing_dc": 0,
+  "position_overrides": 1,
+  "all_core_checks_pass": true
+}

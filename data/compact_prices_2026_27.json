@@ -1,0 +1,5312 @@
+[
+  {
+    "team": "Manchester City",
+    "player": "Erling Haaland",
+    "position": "FWD",
+    "expected_price1": 13.55,
+    "expected_price2": 13.5,
+    "last_price": 14.0,
+    "last_points": 239
+  },
+  {
+    "team": "Manchester United",
+    "player": "Bruno Fernandes",
+    "position": "MID",
+    "expected_price1": 10.48,
+    "expected_price2": 10.5,
+    "last_price": 9.0,
+    "last_points": 235
+  },
+  {
+    "team": "Arsenal",
+    "player": "Bukayo Saka",
+    "position": "MID",
+    "expected_price1": 9.22,
+    "expected_price2": 9.0,
+    "last_price": 10.0,
+    "last_points": 157
+  },
+  {
+    "team": "Chelsea",
+    "player": "Cole Palmer",
+    "position": "MID",
+    "expected_price1": 8.79,
+    "expected_price2": 9.0,
+    "last_price": 10.5,
+    "last_points": 114
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Ollie Watkins",
+    "position": "FWD",
+    "expected_price1": 8.89,
+    "expected_price2": 9.0,
+    "last_price": 9.0,
+    "last_points": 167
+  },
+  {
+    "team": "Arsenal",
+    "player": "Viktor Gyökeres",
+    "position": "FWD",
+    "expected_price1": 8.24,
+    "expected_price2": 8.0,
+    "last_price": 9.0,
+    "last_points": 128
+  },
+  {
+    "team": "Liverpool",
+    "player": "Alexander Isak",
+    "position": "FWD",
+    "expected_price1": 8.11,
+    "expected_price2": 8.0,
+    "last_price": 10.5,
+    "last_points": 41
+  },
+  {
+    "team": "Liverpool",
+    "player": "Hugo Ekitiké",
+    "position": "FWD",
+    "expected_price1": 8.42,
+    "expected_price2": 8.5,
+    "last_price": 8.5,
+    "last_points": 125
+  },
+  {
+    "team": "Manchester United",
+    "player": "Bryan Mbeumo",
+    "position": "MID",
+    "expected_price1": 8.19,
+    "expected_price2": 8.0,
+    "last_price": 8.0,
+    "last_points": 148
+  },
+  {
+    "team": "Manchester City",
+    "player": "Antoine Semenyo",
+    "position": "MID",
+    "expected_price1": 8.44,
+    "expected_price2": 8.5,
+    "last_price": 7.0,
+    "last_points": 202
+  },
+  {
+    "team": "Chelsea",
+    "player": "Emmanuel Emegha",
+    "position": "FWD",
+    "expected_price1": 5.77,
+    "expected_price2": 6.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Chelsea",
+    "player": "João Pedro",
+    "position": "FWD",
+    "expected_price1": 8.16,
+    "expected_price2": 8.0,
+    "last_price": 7.5,
+    "last_points": 177
+  },
+  {
+    "team": "Liverpool",
+    "player": "Florian Wirtz",
+    "position": "MID",
+    "expected_price1": 7.63,
+    "expected_price2": 7.5,
+    "last_price": 8.5,
+    "last_points": 125
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Morgan Gibbs-White",
+    "position": "MID",
+    "expected_price1": 7.99,
+    "expected_price2": 8.0,
+    "last_price": 7.5,
+    "last_points": 188
+  },
+  {
+    "team": "Manchester United",
+    "player": "Matheus Cunha",
+    "position": "MID",
+    "expected_price1": 7.98,
+    "expected_price2": 8.0,
+    "last_price": 8.0,
+    "last_points": 143
+  },
+  {
+    "team": "Manchester City",
+    "player": "Omar Marmoush",
+    "position": "MID",
+    "expected_price1": 7.28,
+    "expected_price2": 7.0,
+    "last_price": 8.5,
+    "last_points": 56
+  },
+  {
+    "team": "Manchester City",
+    "player": "Phil Foden",
+    "position": "MID",
+    "expected_price1": 7.88,
+    "expected_price2": 8.0,
+    "last_price": 8.0,
+    "last_points": 131
+  },
+  {
+    "team": "Brentford",
+    "player": "Igor Thiago",
+    "position": "FWD",
+    "expected_price1": 7.88,
+    "expected_price2": 8.0,
+    "last_price": 6.0,
+    "last_points": 181
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Morgan Rogers",
+    "position": "MID",
+    "expected_price1": 7.47,
+    "expected_price2": 7.5,
+    "last_price": 7.0,
+    "last_points": 169
+  },
+  {
+    "team": "Manchester United",
+    "player": "Benjamin Sesko",
+    "position": "FWD",
+    "expected_price1": 7.55,
+    "expected_price2": 7.5,
+    "last_price": 7.5,
+    "last_points": 111
+  },
+  {
+    "team": "Chelsea",
+    "player": "Geovany Quenda",
+    "position": "MID",
+    "expected_price1": 5.91,
+    "expected_price2": 6.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Liverpool",
+    "player": "Cody Gakpo",
+    "position": "MID",
+    "expected_price1": 7.29,
+    "expected_price2": 7.0,
+    "last_price": 7.5,
+    "last_points": 131
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Jean-Philippe Mateta",
+    "position": "FWD",
+    "expected_price1": 7.49,
+    "expected_price2": 7.5,
+    "last_price": 7.5,
+    "last_points": 114
+  },
+  {
+    "team": "Arsenal",
+    "player": "Eberechi Eze",
+    "position": "MID",
+    "expected_price1": 7.34,
+    "expected_price2": 7.5,
+    "last_price": 7.5,
+    "last_points": 113
+  },
+  {
+    "team": "Arsenal",
+    "player": "Declan Rice",
+    "position": "MID",
+    "expected_price1": 7.38,
+    "expected_price2": 7.5,
+    "last_price": 6.5,
+    "last_points": 184
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Bruno Guimarães",
+    "position": "MID",
+    "expected_price1": 7.33,
+    "expected_price2": 7.5,
+    "last_price": 6.5,
+    "last_points": 154
+  },
+  {
+    "team": "Arsenal",
+    "player": "Martin Ødegaard",
+    "position": "MID",
+    "expected_price1": 7.13,
+    "expected_price2": 7.0,
+    "last_price": 8.0,
+    "last_points": 74
+  },
+  {
+    "team": "Chelsea",
+    "player": "Enzo Fernández",
+    "position": "MID",
+    "expected_price1": 7.03,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 157
+  },
+  {
+    "team": "Liverpool",
+    "player": "Dominik Szoboszlai",
+    "position": "MID",
+    "expected_price1": 7.29,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 160
+  },
+  {
+    "team": "Arsenal",
+    "player": "Leandro Trossard",
+    "position": "MID",
+    "expected_price1": 6.99,
+    "expected_price2": 7.0,
+    "last_price": 7.0,
+    "last_points": 119
+  },
+  {
+    "team": "Chelsea",
+    "player": "Pedro Neto",
+    "position": "MID",
+    "expected_price1": 6.92,
+    "expected_price2": 7.0,
+    "last_price": 7.0,
+    "last_points": 125
+  },
+  {
+    "team": "Brentford",
+    "player": "Kevin Schade",
+    "position": "MID",
+    "expected_price1": 6.79,
+    "expected_price2": 7.0,
+    "last_price": 7.0,
+    "last_points": 125
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Richarlison",
+    "position": "FWD",
+    "expected_price1": 7.18,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 119
+  },
+  {
+    "team": "Manchester City",
+    "player": "Rayan Cherki",
+    "position": "MID",
+    "expected_price1": 7.23,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 135
+  },
+  {
+    "team": "Manchester City",
+    "player": "Jérémy Doku",
+    "position": "MID",
+    "expected_price1": 7.07,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 120
+  },
+  {
+    "team": "Leeds United",
+    "player": "Harry Wilson",
+    "position": "MID",
+    "expected_price1": 6.88,
+    "expected_price2": 7.0,
+    "last_price": 5.5,
+    "last_points": 168
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Chris Wood",
+    "position": "FWD",
+    "expected_price1": 6.51,
+    "expected_price2": 6.5,
+    "last_price": 7.5,
+    "last_points": 41
+  },
+  {
+    "team": "Arsenal",
+    "player": "Gabriel",
+    "position": "DEF",
+    "expected_price1": 6.94,
+    "expected_price2": 7.0,
+    "last_price": 6.0,
+    "last_points": 209
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Ismaïla Sarr",
+    "position": "MID",
+    "expected_price1": 6.66,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 117
+  },
+  {
+    "team": "Arsenal",
+    "player": "Kai Havertz",
+    "position": "FWD",
+    "expected_price1": 6.85,
+    "expected_price2": 7.0,
+    "last_price": 7.5,
+    "last_points": 36
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Danny Welbeck",
+    "position": "FWD",
+    "expected_price1": 6.87,
+    "expected_price2": 7.0,
+    "last_price": 6.5,
+    "last_points": 126
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Evanilson",
+    "position": "FWD",
+    "expected_price1": 6.84,
+    "expected_price2": 7.0,
+    "last_price": 7.0,
+    "last_points": 115
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Dominic Solanke",
+    "position": "FWD",
+    "expected_price1": 6.71,
+    "expected_price2": 6.5,
+    "last_price": 7.5,
+    "last_points": 40
+  },
+  {
+    "team": "Arsenal",
+    "player": "Noni Madueke",
+    "position": "MID",
+    "expected_price1": 6.57,
+    "expected_price2": 6.5,
+    "last_price": 7.0,
+    "last_points": 72
+  },
+  {
+    "team": "Leeds United",
+    "player": "Dominic Calvert-Lewin",
+    "position": "FWD",
+    "expected_price1": 6.69,
+    "expected_price2": 6.5,
+    "last_price": 5.5,
+    "last_points": 142
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Nick Woltemade",
+    "position": "FWD",
+    "expected_price1": 7.01,
+    "expected_price2": 7.0,
+    "last_price": 7.0,
+    "last_points": 108
+  },
+  {
+    "team": "Manchester City",
+    "player": "Jack Grealish",
+    "position": "MID",
+    "expected_price1": 6.35,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 79
+  },
+  {
+    "team": "Manchester United",
+    "player": "Amad Diallo",
+    "position": "MID",
+    "expected_price1": 6.43,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 91
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Mohammed Kudus",
+    "position": "MID",
+    "expected_price1": 6.54,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 75
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "James Maddison",
+    "position": "MID",
+    "expected_price1": 6.26,
+    "expected_price2": 6.0,
+    "last_price": 7.0,
+    "last_points": 3
+  },
+  {
+    "team": "Manchester City",
+    "player": "Elliot Anderson",
+    "position": "MID",
+    "expected_price1": 6.3,
+    "expected_price2": 6.5,
+    "last_price": 5.5,
+    "last_points": 180
+  },
+  {
+    "team": "Fulham",
+    "player": "Alex Iwobi",
+    "position": "MID",
+    "expected_price1": 6.22,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 103
+  },
+  {
+    "team": "Brentford",
+    "player": "Dango Ouattara",
+    "position": "MID",
+    "expected_price1": 6.44,
+    "expected_price2": 6.5,
+    "last_price": 6.0,
+    "last_points": 136
+  },
+  {
+    "team": "Manchester United",
+    "player": "Marcus Rashford",
+    "position": "MID",
+    "expected_price1": 6.5,
+    "expected_price2": 6.5,
+    "last_price": 7.0,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Justin Kluivert",
+    "position": "MID",
+    "expected_price1": 6.34,
+    "expected_price2": 6.5,
+    "last_price": 7.0,
+    "last_points": 41
+  },
+  {
+    "team": "Arsenal",
+    "player": "Gabriel Martinelli",
+    "position": "MID",
+    "expected_price1": 6.6,
+    "expected_price2": 6.5,
+    "last_price": 7.0,
+    "last_points": 57
+  },
+  {
+    "team": "Chelsea",
+    "player": "Estêvão",
+    "position": "MID",
+    "expected_price1": 6.2,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 58
+  },
+  {
+    "team": "Everton",
+    "player": "Iliman Ndiaye",
+    "position": "MID",
+    "expected_price1": 6.47,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 128
+  },
+  {
+    "team": "Chelsea",
+    "player": "Alejandro Garnacho",
+    "position": "MID",
+    "expected_price1": 6.18,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 56
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Xavi Simons",
+    "position": "MID",
+    "expected_price1": 6.22,
+    "expected_price2": 6.0,
+    "last_price": 7.0,
+    "last_points": 80
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Harvey Barnes",
+    "position": "MID",
+    "expected_price1": 6.42,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 106
+  },
+  {
+    "team": "Chelsea",
+    "player": "Nicolas Jackson",
+    "position": "FWD",
+    "expected_price1": 6.38,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 0
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Yoane Wissa",
+    "position": "FWD",
+    "expected_price1": 6.56,
+    "expected_price2": 6.5,
+    "last_price": 7.5,
+    "last_points": 27
+  },
+  {
+    "team": "Liverpool",
+    "player": "Virgil van Dijk",
+    "position": "DEF",
+    "expected_price1": 6.19,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 175
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Dejan Kulusevski",
+    "position": "MID",
+    "expected_price1": 6.23,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Mathys Tel",
+    "position": "MID",
+    "expected_price1": 6.25,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 78
+  },
+  {
+    "team": "Arsenal",
+    "player": "Gabriel Jesus",
+    "position": "FWD",
+    "expected_price1": 6.13,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 24
+  },
+  {
+    "team": "Liverpool",
+    "player": "Víctor Muñoz",
+    "position": "MID",
+    "expected_price1": 5.54,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Liverpool",
+    "player": "Alexis Mac Allister",
+    "position": "MID",
+    "expected_price1": 6.3,
+    "expected_price2": 6.5,
+    "last_price": 6.5,
+    "last_points": 108
+  },
+  {
+    "team": "Everton",
+    "player": "Kiernan Dewsbury-Hall",
+    "position": "MID",
+    "expected_price1": 6.11,
+    "expected_price2": 6.0,
+    "last_price": 5.0,
+    "last_points": 151
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Brennan Johnson",
+    "position": "MID",
+    "expected_price1": 6.18,
+    "expected_price2": 6.0,
+    "last_price": 7.0,
+    "last_points": 65
+  },
+  {
+    "team": "Manchester City",
+    "player": "Savinho",
+    "position": "MID",
+    "expected_price1": 6.37,
+    "expected_price2": 6.5,
+    "last_price": 7.0,
+    "last_points": 43
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Igor Jesus",
+    "position": "FWD",
+    "expected_price1": 6.36,
+    "expected_price2": 6.5,
+    "last_price": 6.0,
+    "last_points": 114
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Marcus Tavernier",
+    "position": "MID",
+    "expected_price1": 6.17,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 137
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Yankuba Minteh",
+    "position": "MID",
+    "expected_price1": 6.2,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 117
+  },
+  {
+    "team": "Chelsea",
+    "player": "Liam Delap",
+    "position": "FWD",
+    "expected_price1": 5.76,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 45
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Kaoru Mitoma",
+    "position": "MID",
+    "expected_price1": 6.05,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 62
+  },
+  {
+    "team": "Liverpool",
+    "player": "Federico Chiesa",
+    "position": "MID",
+    "expected_price1": 5.87,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 37
+  },
+  {
+    "team": "Manchester City",
+    "player": "Rodri",
+    "position": "MID",
+    "expected_price1": 6.12,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 69
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Anthony Elanga",
+    "position": "MID",
+    "expected_price1": 6.03,
+    "expected_price2": 6.0,
+    "last_price": 7.0,
+    "last_points": 48
+  },
+  {
+    "team": "Leeds United",
+    "player": "Noah Okafor",
+    "position": "MID",
+    "expected_price1": 6.31,
+    "expected_price2": 6.5,
+    "last_price": 5.5,
+    "last_points": 109
+  },
+  {
+    "team": "Liverpool",
+    "player": "Jérémy Jacquet",
+    "position": "DEF",
+    "expected_price1": 4.93,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Jacob Murphy",
+    "position": "MID",
+    "expected_price1": 6.07,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 82
+  },
+  {
+    "team": "Arsenal",
+    "player": "William Saliba",
+    "position": "DEF",
+    "expected_price1": 5.95,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 137
+  },
+  {
+    "team": "Arsenal",
+    "player": "Jurriën Timber",
+    "position": "DEF",
+    "expected_price1": 6.1,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 149
+  },
+  {
+    "team": "Chelsea",
+    "player": "Jamie Gittens",
+    "position": "MID",
+    "expected_price1": 5.72,
+    "expected_price2": 5.5,
+    "last_price": 6.5,
+    "last_points": 25
+  },
+  {
+    "team": "Everton",
+    "player": "Beto",
+    "position": "FWD",
+    "expected_price1": 6.12,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 104
+  },
+  {
+    "team": "Leeds United",
+    "player": "Brenden Aaronson",
+    "position": "MID",
+    "expected_price1": 5.84,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 126
+  },
+  {
+    "team": "Manchester City",
+    "player": "Nico O'Reilly",
+    "position": "DEF",
+    "expected_price1": 5.91,
+    "expected_price2": 6.0,
+    "last_price": 5.0,
+    "last_points": 160
+  },
+  {
+    "team": "Leeds United",
+    "player": "Anton Stach",
+    "position": "MID",
+    "expected_price1": 5.98,
+    "expected_price2": 6.0,
+    "last_price": 5.0,
+    "last_points": 137
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Mateus Fernandes",
+    "position": "MID",
+    "expected_price1": 5.75,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 135
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Junior Kroupi",
+    "position": "FWD",
+    "expected_price1": 6.44,
+    "expected_price2": 6.5,
+    "last_price": 4.5,
+    "last_points": 113
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Daniel Muñoz",
+    "position": "DEF",
+    "expected_price1": 5.9,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 136
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Jørgen Strand Larsen",
+    "position": "FWD",
+    "expected_price1": 6.01,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 75
+  },
+  {
+    "team": "Everton",
+    "player": "Thierno Barry",
+    "position": "FWD",
+    "expected_price1": 6.02,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 95
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Callum Hudson-Odoi",
+    "position": "MID",
+    "expected_price1": 5.95,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 88
+  },
+  {
+    "team": "Arsenal",
+    "player": "David Raya",
+    "position": "GK",
+    "expected_price1": 5.71,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 162
+  },
+  {
+    "team": "Arsenal",
+    "player": "Mikel Merino",
+    "position": "MID",
+    "expected_price1": 5.8,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 67
+  },
+  {
+    "team": "Brentford",
+    "player": "Mikkel Damsgaard",
+    "position": "MID",
+    "expected_price1": 5.82,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 113
+  },
+  {
+    "team": "Sunderland",
+    "player": "Enzo Le Fée",
+    "position": "MID",
+    "expected_price1": 5.9,
+    "expected_price2": 6.0,
+    "last_price": 5.0,
+    "last_points": 147
+  },
+  {
+    "team": "Sunderland",
+    "player": "Brian Brobbey",
+    "position": "FWD",
+    "expected_price1": 5.93,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 92
+  },
+  {
+    "team": "Everton",
+    "player": "James Tarkowski",
+    "position": "DEF",
+    "expected_price1": 5.55,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 170
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Andrew Robertson",
+    "position": "DEF",
+    "expected_price1": 5.42,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 55
+  },
+  {
+    "team": "Brentford",
+    "player": "Jaidon Anthony",
+    "position": "MID",
+    "expected_price1": 5.82,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 127
+  },
+  {
+    "team": "Manchester City",
+    "player": "Tijjani Reijnders",
+    "position": "MID",
+    "expected_price1": 6.03,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 92
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Yéremy Pino",
+    "position": "MID",
+    "expected_price1": 5.56,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 77
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Georginio Rutter",
+    "position": "MID",
+    "expected_price1": 5.97,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 87
+  },
+  {
+    "team": "Manchester City",
+    "player": "Josko Gvardiol",
+    "position": "DEF",
+    "expected_price1": 5.83,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 79
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Youri Tielemans",
+    "position": "MID",
+    "expected_price1": 5.73,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 68
+  },
+  {
+    "team": "Brentford",
+    "player": "Callum Wilson",
+    "position": "FWD",
+    "expected_price1": 6.06,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 80
+  },
+  {
+    "team": "Liverpool",
+    "player": "Ryan Gravenberch",
+    "position": "MID",
+    "expected_price1": 6.06,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 144
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Rayan",
+    "position": "MID",
+    "expected_price1": 5.72,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 67
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Evann Guessand",
+    "position": "MID",
+    "expected_price1": 5.87,
+    "expected_price2": 6.0,
+    "last_price": 6.5,
+    "last_points": 44
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Bazoumana Touré",
+    "position": "MID",
+    "expected_price1": 5.32,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Oli McBurnie",
+    "position": "FWD",
+    "expected_price1": 5.43,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Joelinton",
+    "position": "MID",
+    "expected_price1": 5.71,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 73
+  },
+  {
+    "team": "Aston Villa",
+    "player": "John McGinn",
+    "position": "MID",
+    "expected_price1": 5.66,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 103
+  },
+  {
+    "team": "Liverpool",
+    "player": "Jeremie Frimpong",
+    "position": "DEF",
+    "expected_price1": 5.59,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 63
+  },
+  {
+    "team": "Chelsea",
+    "player": "Marco Palestra",
+    "position": "DEF",
+    "expected_price1": 4.55,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Everton",
+    "player": "Dwight McNeil",
+    "position": "MID",
+    "expected_price1": 5.55,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 53
+  },
+  {
+    "team": "Everton",
+    "player": "James Garner",
+    "position": "MID",
+    "expected_price1": 5.6,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 159
+  },
+  {
+    "team": "Fulham",
+    "player": "Kevin",
+    "position": "MID",
+    "expected_price1": 5.64,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 49
+  },
+  {
+    "team": "Manchester City",
+    "player": "Matheus Nunes",
+    "position": "DEF",
+    "expected_price1": 5.76,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 154
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Emiliano Buendía",
+    "position": "MID",
+    "expected_price1": 5.76,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 102
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Jack Hinshelwood",
+    "position": "MID",
+    "expected_price1": 5.6,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 91
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Pascal Groß",
+    "position": "MID",
+    "expected_price1": 5.59,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 78
+  },
+  {
+    "team": "Manchester City",
+    "player": "Gianluigi Donnarumma",
+    "position": "GK",
+    "expected_price1": 5.52,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 135
+  },
+  {
+    "team": "Arsenal",
+    "player": "Riccardo Calafiori",
+    "position": "DEF",
+    "expected_price1": 5.66,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 109
+  },
+  {
+    "team": "Chelsea",
+    "player": "Moisés Caicedo",
+    "position": "MID",
+    "expected_price1": 5.74,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 110
+  },
+  {
+    "team": "Manchester City",
+    "player": "Marc Guéhi",
+    "position": "DEF",
+    "expected_price1": 5.77,
+    "expected_price2": 6.0,
+    "last_price": 4.5,
+    "last_points": 179
+  },
+  {
+    "team": "Manchester United",
+    "player": "Joshua Zirkzee",
+    "position": "FWD",
+    "expected_price1": 5.86,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 42
+  },
+  {
+    "team": "Arsenal",
+    "player": "Martín Zubimendi",
+    "position": "MID",
+    "expected_price1": 5.88,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 133
+  },
+  {
+    "team": "Manchester City",
+    "player": "Nico González",
+    "position": "MID",
+    "expected_price1": 5.71,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 63
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Marcos Senesi",
+    "position": "DEF",
+    "expected_price1": 5.47,
+    "expected_price2": 5.5,
+    "last_price": 4.5,
+    "last_points": 175
+  },
+  {
+    "team": "Fulham",
+    "player": "Emile Smith Rowe",
+    "position": "MID",
+    "expected_price1": 5.65,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 80
+  },
+  {
+    "team": "Manchester United",
+    "player": "Mason Mount",
+    "position": "MID",
+    "expected_price1": 5.87,
+    "expected_price2": 6.0,
+    "last_price": 6.0,
+    "last_points": 58
+  },
+  {
+    "team": "Manchester City",
+    "player": "Rayan Aït-Nouri",
+    "position": "DEF",
+    "expected_price1": 5.52,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 60
+  },
+  {
+    "team": "Newcastle United",
+    "player": "William Osula",
+    "position": "FWD",
+    "expected_price1": 5.71,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 76
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Dan Ndoye",
+    "position": "MID",
+    "expected_price1": 5.59,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 50
+  },
+  {
+    "team": "Leeds United",
+    "player": "Lukas Nmecha",
+    "position": "FWD",
+    "expected_price1": 5.62,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 73
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Arnaud Kalimuendo",
+    "position": "FWD",
+    "expected_price1": 5.5,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 9
+  },
+  {
+    "team": "Manchester City",
+    "player": "Mateo Kovacic",
+    "position": "MID",
+    "expected_price1": 5.51,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 9
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Omari Hutchinson",
+    "position": "MID",
+    "expected_price1": 5.62,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 82
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Tammy Abraham",
+    "position": "FWD",
+    "expected_price1": 5.55,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 23
+  },
+  {
+    "team": "Chelsea",
+    "player": "Reece James",
+    "position": "DEF",
+    "expected_price1": 5.69,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 115
+  },
+  {
+    "team": "Manchester City",
+    "player": "Rúben Dias",
+    "position": "DEF",
+    "expected_price1": 5.61,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 113
+  },
+  {
+    "team": "Sunderland",
+    "player": "Wilson Isidor",
+    "position": "FWD",
+    "expected_price1": 5.77,
+    "expected_price2": 6.0,
+    "last_price": 5.5,
+    "last_points": 74
+  },
+  {
+    "team": "Liverpool",
+    "player": "Milos Kerkez",
+    "position": "DEF",
+    "expected_price1": 5.43,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 85
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Dilane Bakwa",
+    "position": "MID",
+    "expected_price1": 5.56,
+    "expected_price2": 5.5,
+    "last_price": 6.0,
+    "last_points": 26
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Sandro Tonali",
+    "position": "MID",
+    "expected_price1": 5.5,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 81
+  },
+  {
+    "team": "Fulham",
+    "player": "Ryan Sessegnon",
+    "position": "MID",
+    "expected_price1": 5.58,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 95
+  },
+  {
+    "team": "Sunderland",
+    "player": "Habib Diarra",
+    "position": "MID",
+    "expected_price1": 5.57,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 65
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Diego Gómez",
+    "position": "MID",
+    "expected_price1": 5.48,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 97
+  },
+  {
+    "team": "Liverpool",
+    "player": "Harvey Elliott",
+    "position": "MID",
+    "expected_price1": 5.29,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 5
+  },
+  {
+    "team": "Brentford",
+    "player": "Yegor Yarmolyuk",
+    "position": "MID",
+    "expected_price1": 5.12,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 104
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Taiwo Awoniyi",
+    "position": "FWD",
+    "expected_price1": 5.62,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 43
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Amine Adli",
+    "position": "MID",
+    "expected_price1": 5.62,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 67
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Sammie Szmodics",
+    "position": "MID",
+    "expected_price1": 5.49,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Leon Bailey",
+    "position": "MID",
+    "expected_price1": 5.4,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 21
+  },
+  {
+    "team": "Fulham",
+    "player": "Rodrigo Muniz",
+    "position": "FWD",
+    "expected_price1": 5.47,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 36
+  },
+  {
+    "team": "Sunderland",
+    "player": "Chemsdine Talbi",
+    "position": "MID",
+    "expected_price1": 5.49,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 83
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Eddie Nketiah",
+    "position": "FWD",
+    "expected_price1": 5.44,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 23
+  },
+  {
+    "team": "Everton",
+    "player": "Jordan Pickford",
+    "position": "GK",
+    "expected_price1": 5.29,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 135
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "George Hirst",
+    "position": "FWD",
+    "expected_price1": 5.41,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Pedro Porro",
+    "position": "DEF",
+    "expected_price1": 5.53,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 117
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Alex Scott",
+    "position": "MID",
+    "expected_price1": 5.44,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 136
+  },
+  {
+    "team": "Liverpool",
+    "player": "Curtis Jones",
+    "position": "MID",
+    "expected_price1": 5.52,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 81
+  },
+  {
+    "team": "Arsenal",
+    "player": "Piero Hincapié",
+    "position": "DEF",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 87
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Matt O'Riley",
+    "position": "MID",
+    "expected_price1": 5.32,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 16
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Brajan Gruda",
+    "position": "MID",
+    "expected_price1": 5.41,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 35
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Evan Ferguson",
+    "position": "FWD",
+    "expected_price1": 5.59,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "David Datro Fofana",
+    "position": "FWD",
+    "expected_price1": 5.2,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Chelsea",
+    "player": "Trevoh Chalobah",
+    "position": "DEF",
+    "expected_price1": 5.44,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 136
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Wilson Odobert",
+    "position": "MID",
+    "expected_price1": 5.4,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 46
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Adam Wharton",
+    "position": "MID",
+    "expected_price1": 5.41,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 112
+  },
+  {
+    "team": "Everton",
+    "player": "Hayden Hackney",
+    "position": "MID",
+    "expected_price1": 5.58,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Jacob Ramsey",
+    "position": "MID",
+    "expected_price1": 5.44,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 62
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Enes Ünal",
+    "position": "FWD",
+    "expected_price1": 5.34,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 27
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Maxence Lacroix",
+    "position": "DEF",
+    "expected_price1": 5.34,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 154
+  },
+  {
+    "team": "Manchester City",
+    "player": "Abdukodir Khusanov",
+    "position": "DEF",
+    "expected_price1": 5.2,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 67
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Mats Wieffer",
+    "position": "MID",
+    "expected_price1": 5.42,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 94
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Rodrigo Bentancur",
+    "position": "MID",
+    "expected_price1": 5.4,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 86
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Ross Barkley",
+    "position": "MID",
+    "expected_price1": 5.15,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 56
+  },
+  {
+    "team": "Hull City",
+    "player": "Mason Burstow",
+    "position": "FWD",
+    "expected_price1": 4.65,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Simon Adingra",
+    "position": "MID",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 34
+  },
+  {
+    "team": "Arsenal",
+    "player": "Ben White",
+    "position": "DEF",
+    "expected_price1": 5.15,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 45
+  },
+  {
+    "team": "Brentford",
+    "player": "Mathias Jensen",
+    "position": "MID",
+    "expected_price1": 5.32,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 98
+  },
+  {
+    "team": "Coventry City",
+    "player": "Ellis Simms",
+    "position": "FWD",
+    "expected_price1": 4.99,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Granit Xhaka",
+    "position": "MID",
+    "expected_price1": 5.35,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 124
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Jan Paul van Hecke",
+    "position": "DEF",
+    "expected_price1": 5.29,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 148
+  },
+  {
+    "team": "Liverpool",
+    "player": "Alisson",
+    "position": "GK",
+    "expected_price1": 5.18,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 91
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Lucas Bergvall",
+    "position": "MID",
+    "expected_price1": 5.43,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 49
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "David Brooks",
+    "position": "MID",
+    "expected_price1": 5.28,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 59
+  },
+  {
+    "team": "Arsenal",
+    "player": "Fábio Vieira",
+    "position": "MID",
+    "expected_price1": 5.07,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Carlos Alcaraz",
+    "position": "MID",
+    "expected_price1": 5.11,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 29
+  },
+  {
+    "team": "Arsenal",
+    "player": "Cristhian Mosquera",
+    "position": "DEF",
+    "expected_price1": 5.03,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 40
+  },
+  {
+    "team": "Arsenal",
+    "player": "Christian Nørgaard",
+    "position": "MID",
+    "expected_price1": 5.11,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 7
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Samuel Iling-Junior",
+    "position": "MID",
+    "expected_price1": 5.23,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Yasin Ayari",
+    "position": "MID",
+    "expected_price1": 5.38,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 98
+  },
+  {
+    "team": "Everton",
+    "player": "Tyler Dibling",
+    "position": "MID",
+    "expected_price1": 5.14,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 18
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Jaden Philogene",
+    "position": "MID",
+    "expected_price1": 5.28,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Conor Gallagher",
+    "position": "MID",
+    "expected_price1": 5.3,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 44
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Adrien Truffert",
+    "position": "DEF",
+    "expected_price1": 5.32,
+    "expected_price2": 5.5,
+    "last_price": 4.5,
+    "last_points": 165
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Charalampos Kostoulas",
+    "position": "FWD",
+    "expected_price1": 5.36,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 35
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Zadok Yohanna",
+    "position": "MID",
+    "expected_price1": 5.1,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Sindre Walle Egeli",
+    "position": "MID",
+    "expected_price1": 4.64,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Liverpool",
+    "player": "Rio Ngumoha",
+    "position": "MID",
+    "expected_price1": 5.03,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 43
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "James McAtee",
+    "position": "MID",
+    "expected_price1": 5.15,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 17
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Manor Solomon",
+    "position": "MID",
+    "expected_price1": 5.36,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Pape Matar Sarr",
+    "position": "MID",
+    "expected_price1": 5.34,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 71
+  },
+  {
+    "team": "Fulham",
+    "player": "Oscar Bobb",
+    "position": "MID",
+    "expected_price1": 5.24,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 42
+  },
+  {
+    "team": "Arsenal",
+    "player": "Ethan Nwaneri",
+    "position": "MID",
+    "expected_price1": 5.2,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 8
+  },
+  {
+    "team": "Arsenal",
+    "player": "Reiss Nelson",
+    "position": "MID",
+    "expected_price1": 5.09,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 13
+  },
+  {
+    "team": "Coventry City",
+    "player": "Loum Tchaouna",
+    "position": "MID",
+    "expected_price1": 5.18,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 59
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Jack Clarke",
+    "position": "MID",
+    "expected_price1": 5.28,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Jack Harrison",
+    "position": "MID",
+    "expected_price1": 5.1,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 12
+  },
+  {
+    "team": "Manchester City",
+    "player": "Claudio Echeverri",
+    "position": "MID",
+    "expected_price1": 5.72,
+    "expected_price2": 5.5,
+    "last_price": 5.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Stefanos Tzimas",
+    "position": "FWD",
+    "expected_price1": 5.08,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 16
+  },
+  {
+    "team": "Coventry City",
+    "player": "Jack Rudoni",
+    "position": "MID",
+    "expected_price1": 5.24,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Anis Mehmeti",
+    "position": "MID",
+    "expected_price1": 4.84,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Ethan Ampadu",
+    "position": "MID",
+    "expected_price1": 5.23,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 134
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Malick Thiaw",
+    "position": "DEF",
+    "expected_price1": 5.23,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 126
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Ryan Christie",
+    "position": "MID",
+    "expected_price1": 5.11,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 47
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Kasey McAteer",
+    "position": "MID",
+    "expected_price1": 4.82,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Wilfried Gnonto",
+    "position": "MID",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 32
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Tyrick Mitchell",
+    "position": "DEF",
+    "expected_price1": 5.1,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 135
+  },
+  {
+    "team": "Sunderland",
+    "player": "Nordi Mukiele",
+    "position": "DEF",
+    "expected_price1": 5.33,
+    "expected_price2": 5.5,
+    "last_price": 4.0,
+    "last_points": 151
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Cristian Romero",
+    "position": "DEF",
+    "expected_price1": 5.42,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 91
+  },
+  {
+    "team": "Leeds United",
+    "player": "Daniel James",
+    "position": "MID",
+    "expected_price1": 5.17,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 23
+  },
+  {
+    "team": "Leeds United",
+    "player": "Sean Longstaff",
+    "position": "MID",
+    "expected_price1": 5.19,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 56
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Neco Williams",
+    "position": "DEF",
+    "expected_price1": 5.1,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 128
+  },
+  {
+    "team": "Arsenal",
+    "player": "Myles Lewis-Skelly",
+    "position": "DEF",
+    "expected_price1": 4.9,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 29
+  },
+  {
+    "team": "Brentford",
+    "player": "Vitaly Janelt",
+    "position": "MID",
+    "expected_price1": 5.16,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 74
+  },
+  {
+    "team": "Manchester United",
+    "player": "Senne Lammens",
+    "position": "GK",
+    "expected_price1": 5.07,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 109
+  },
+  {
+    "team": "Fulham",
+    "player": "Saša Lukić",
+    "position": "MID",
+    "expected_price1": 5.07,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 67
+  },
+  {
+    "team": "Leeds United",
+    "player": "Ao Tanaka",
+    "position": "MID",
+    "expected_price1": 5.08,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 67
+  },
+  {
+    "team": "Manchester City",
+    "player": "Jeremy Monga",
+    "position": "MID",
+    "expected_price1": 5.04,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester United",
+    "player": "Kobbie Mainoo",
+    "position": "MID",
+    "expected_price1": 5.23,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 73
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Amadou Onana",
+    "position": "MID",
+    "expected_price1": 5.19,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 76
+  },
+  {
+    "team": "Brentford",
+    "player": "Keane Lewis-Potter",
+    "position": "DEF",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 115
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Lewis Hall",
+    "position": "DEF",
+    "expected_price1": 5.17,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 79
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Nikola Milenković",
+    "position": "DEF",
+    "expected_price1": 5.16,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 119
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Archie Gray",
+    "position": "MID",
+    "expected_price1": 5.01,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 61
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Tyler Adams",
+    "position": "MID",
+    "expected_price1": 5.23,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 77
+  },
+  {
+    "team": "Brentford",
+    "player": "Nathan Collins",
+    "position": "DEF",
+    "expected_price1": 5.06,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 129
+  },
+  {
+    "team": "Brentford",
+    "player": "Antoni Milambo",
+    "position": "MID",
+    "expected_price1": 4.97,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 1
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Facundo Buonanotte",
+    "position": "MID",
+    "expected_price1": 4.89,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 3
+  },
+  {
+    "team": "Chelsea",
+    "player": "Malo Gusto",
+    "position": "DEF",
+    "expected_price1": 5.08,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 96
+  },
+  {
+    "team": "Fulham",
+    "player": "Sander Berge",
+    "position": "MID",
+    "expected_price1": 5.04,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 91
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Chiedozie Ogbene",
+    "position": "MID",
+    "expected_price1": 4.96,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Ibrahim Sangaré",
+    "position": "MID",
+    "expected_price1": 5.24,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 89
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Boubacar Kamara",
+    "position": "MID",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 61
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Jefferson Lerma",
+    "position": "MID",
+    "expected_price1": 5.02,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 69
+  },
+  {
+    "team": "Brentford",
+    "player": "Jordan Henderson",
+    "position": "MID",
+    "expected_price1": 4.98,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 76
+  },
+  {
+    "team": "Coventry City",
+    "player": "Brandon Thomas-Asante",
+    "position": "FWD",
+    "expected_price1": 5.05,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Haji Wright",
+    "position": "FWD",
+    "expected_price1": 5.16,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Daichi Kamada",
+    "position": "MID",
+    "expected_price1": 5.05,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 67
+  },
+  {
+    "team": "Fulham",
+    "player": "Josh King",
+    "position": "MID",
+    "expected_price1": 5.0,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 63
+  },
+  {
+    "team": "Fulham",
+    "player": "Tom Cairney",
+    "position": "MID",
+    "expected_price1": 4.89,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 41
+  },
+  {
+    "team": "Manchester United",
+    "player": "Diogo Dalot",
+    "position": "DEF",
+    "expected_price1": 5.06,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 111
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Joe Willock",
+    "position": "MID",
+    "expected_price1": 5.06,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 38
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Ali Al-Hamadi",
+    "position": "FWD",
+    "expected_price1": 4.78,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Arsenal",
+    "player": "Max Dowman",
+    "position": "MID",
+    "expected_price1": 4.91,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 16
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Dean Henderson",
+    "position": "GK",
+    "expected_price1": 5.06,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 131
+  },
+  {
+    "team": "Everton",
+    "player": "Jarrad Branthwaite",
+    "position": "DEF",
+    "expected_price1": 5.13,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 32
+  },
+  {
+    "team": "Leeds United",
+    "player": "Joël Piroe",
+    "position": "FWD",
+    "expected_price1": 5.12,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 17
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Nicolás Domínguez",
+    "position": "MID",
+    "expected_price1": 5.1,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 48
+  },
+  {
+    "team": "Sunderland",
+    "player": "Noah Sadiki",
+    "position": "MID",
+    "expected_price1": 4.83,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 80
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Lewis Cook",
+    "position": "MID",
+    "expected_price1": 4.98,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 40
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Jack Taylor",
+    "position": "MID",
+    "expected_price1": 4.82,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Ilia Gruev",
+    "position": "MID",
+    "expected_price1": 4.89,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 56
+  },
+  {
+    "team": "Manchester United",
+    "player": "Patrick Dorgu",
+    "position": "DEF",
+    "expected_price1": 5.33,
+    "expected_price2": 5.5,
+    "last_price": 4.5,
+    "last_points": 95
+  },
+  {
+    "team": "Sunderland",
+    "player": "Chris Rigg",
+    "position": "MID",
+    "expected_price1": 4.93,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 36
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Will Hughes",
+    "position": "MID",
+    "expected_price1": 4.78,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 45
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Lewis Miley",
+    "position": "MID",
+    "expected_price1": 5.0,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 72
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Murillo",
+    "position": "DEF",
+    "expected_price1": 5.18,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 83
+  },
+  {
+    "team": "Chelsea",
+    "player": "Robert Sánchez",
+    "position": "GK",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 113
+  },
+  {
+    "team": "Everton",
+    "player": "Jake O'Brien",
+    "position": "DEF",
+    "expected_price1": 4.9,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 116
+  },
+  {
+    "team": "Everton",
+    "player": "Tim Iroegbunam",
+    "position": "MID",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 68
+  },
+  {
+    "team": "Manchester United",
+    "player": "Matthijs de Ligt",
+    "position": "DEF",
+    "expected_price1": 5.03,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 43
+  },
+  {
+    "team": "Everton",
+    "player": "Merlin Röhl",
+    "position": "MID",
+    "expected_price1": 5.09,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 36
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Wes Burns",
+    "position": "MID",
+    "expected_price1": 4.81,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester United",
+    "player": "Lisandro Martínez",
+    "position": "DEF",
+    "expected_price1": 5.02,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 51
+  },
+  {
+    "team": "Manchester United",
+    "player": "Noussair Mazraoui",
+    "position": "DEF",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 53
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Emiliano Martínez",
+    "position": "GK",
+    "expected_price1": 4.95,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 120
+  },
+  {
+    "team": "Liverpool",
+    "player": "Conor Bradley",
+    "position": "DEF",
+    "expected_price1": 4.92,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 42
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Ryan Yates",
+    "position": "MID",
+    "expected_price1": 4.83,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 30
+  },
+  {
+    "team": "Coventry City",
+    "player": "Ephron Mason-Clark",
+    "position": "MID",
+    "expected_price1": 5.21,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Victor Torp",
+    "position": "MID",
+    "expected_price1": 4.71,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Marcelino Núñez",
+    "position": "MID",
+    "expected_price1": 4.79,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brentford",
+    "player": "Caoimhín Kelleher",
+    "position": "GK",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 143
+  },
+  {
+    "team": "Chelsea",
+    "player": "Mykhaylo Mudryk",
+    "position": "MID",
+    "expected_price1": 5.33,
+    "expected_price2": 5.5,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Coventry City",
+    "player": "Frank Onyeka",
+    "position": "MID",
+    "expected_price1": 4.9,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 12
+  },
+  {
+    "team": "Fulham",
+    "player": "Bernd Leno",
+    "position": "GK",
+    "expected_price1": 4.87,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 122
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Fabian Schär",
+    "position": "DEF",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 5.5,
+    "last_points": 51
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Nick Pope",
+    "position": "GK",
+    "expected_price1": 4.9,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 96
+  },
+  {
+    "team": "Manchester United",
+    "player": "Manuel Ugarte",
+    "position": "MID",
+    "expected_price1": 5.04,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 38
+  },
+  {
+    "team": "Brentford",
+    "player": "Fábio Carvalho",
+    "position": "MID",
+    "expected_price1": 4.92,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 13
+  },
+  {
+    "team": "Everton",
+    "player": "Vitaliy Mykolenko",
+    "position": "DEF",
+    "expected_price1": 4.84,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 95
+  },
+  {
+    "team": "Everton",
+    "player": "Tyrique George",
+    "position": "MID",
+    "expected_price1": 4.98,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 16
+  },
+  {
+    "team": "Sunderland",
+    "player": "Robin Roefs",
+    "position": "GK",
+    "expected_price1": 4.71,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 136
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Ibrahim Osman",
+    "position": "MID",
+    "expected_price1": 5.09,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Justin Devenny",
+    "position": "MID",
+    "expected_price1": 4.71,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 36
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Dan Burn",
+    "position": "DEF",
+    "expected_price1": 4.88,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 93
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Carlos Baleba",
+    "position": "MID",
+    "expected_price1": 4.95,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 56
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Romain Esse",
+    "position": "MID",
+    "expected_price1": 4.84,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 4
+  },
+  {
+    "team": "Liverpool",
+    "player": "Joe Gomez",
+    "position": "DEF",
+    "expected_price1": 4.75,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 33
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Sven Botman",
+    "position": "DEF",
+    "expected_price1": 5.07,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 89
+  },
+  {
+    "team": "Sunderland",
+    "player": "Dan Ballard",
+    "position": "DEF",
+    "expected_price1": 4.87,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 116
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Ben Gannon-Doak",
+    "position": "MID",
+    "expected_price1": 4.91,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 11
+  },
+  {
+    "team": "Liverpool",
+    "player": "Wataru Endo",
+    "position": "MID",
+    "expected_price1": 4.85,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 12
+  },
+  {
+    "team": "Manchester United",
+    "player": "Luke Shaw",
+    "position": "DEF",
+    "expected_price1": 4.76,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 113
+  },
+  {
+    "team": "Manchester United",
+    "player": "Altay Bayındır",
+    "position": "GK",
+    "expected_price1": 4.6,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 11
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Micky van de Ven",
+    "position": "DEF",
+    "expected_price1": 5.12,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 116
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Guglielmo Vicario",
+    "position": "GK",
+    "expected_price1": 4.96,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 90
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Mikey Moore",
+    "position": "MID",
+    "expected_price1": 5.12,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Matty Cash",
+    "position": "DEF",
+    "expected_price1": 4.91,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 117
+  },
+  {
+    "team": "Manchester City",
+    "player": "Rico Lewis",
+    "position": "DEF",
+    "expected_price1": 4.81,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 19
+  },
+  {
+    "team": "Sunderland",
+    "player": "Nilson Angulo",
+    "position": "MID",
+    "expected_price1": 4.92,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 13
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Lewis Dobbin",
+    "position": "MID",
+    "expected_price1": 4.84,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "Andrey Santos",
+    "position": "MID",
+    "expected_price1": 4.91,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 47
+  },
+  {
+    "team": "Manchester City",
+    "player": "Kalvin Phillips",
+    "position": "MID",
+    "expected_price1": 4.86,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Daniel Jebbison",
+    "position": "FWD",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brentford",
+    "player": "Michael Kayode",
+    "position": "DEF",
+    "expected_price1": 4.77,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 113
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Tom Watson",
+    "position": "MID",
+    "expected_price1": 5.01,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 5
+  },
+  {
+    "team": "Chelsea",
+    "player": "Roméo Lavia",
+    "position": "MID",
+    "expected_price1": 4.95,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 13
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Cheick Doucouré",
+    "position": "MID",
+    "expected_price1": 5.02,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Harry Maguire",
+    "position": "DEF",
+    "expected_price1": 4.82,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 90
+  },
+  {
+    "team": "Sunderland",
+    "player": "Omar Alderete",
+    "position": "DEF",
+    "expected_price1": 4.71,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 125
+  },
+  {
+    "team": "Sunderland",
+    "player": "Romaine Mundle",
+    "position": "MID",
+    "expected_price1": 4.75,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 14
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Alex Tóth",
+    "position": "MID",
+    "expected_price1": 4.88,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 8
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Alysson",
+    "position": "MID",
+    "expected_price1": 4.99,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 3
+  },
+  {
+    "team": "Brentford",
+    "player": "Gustavo Nunes",
+    "position": "MID",
+    "expected_price1": 5.03,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Josh Dasilva",
+    "position": "MID",
+    "expected_price1": 4.88,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 2
+  },
+  {
+    "team": "Leeds United",
+    "player": "Largie Ramazani",
+    "position": "MID",
+    "expected_price1": 4.92,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Leeds United",
+    "player": "Mateo Joseph",
+    "position": "FWD",
+    "expected_price1": 4.85,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester City",
+    "player": "James Trafford",
+    "position": "GK",
+    "expected_price1": 4.64,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 13
+  },
+  {
+    "team": "Chelsea",
+    "player": "Axel Disasi",
+    "position": "DEF",
+    "expected_price1": 4.66,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 49
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Ferdi Kadıoğlu",
+    "position": "DEF",
+    "expected_price1": 4.82,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 118
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Malick Yalcouyé",
+    "position": "MID",
+    "expected_price1": 5.04,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Michael Keane",
+    "position": "DEF",
+    "expected_price1": 4.77,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 131
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Matz Sels",
+    "position": "GK",
+    "expected_price1": 4.69,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 105
+  },
+  {
+    "team": "Fulham",
+    "player": "Antonee Robinson",
+    "position": "DEF",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 65
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Maxim De Cuyper",
+    "position": "DEF",
+    "expected_price1": 4.91,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 84
+  },
+  {
+    "team": "Sunderland",
+    "player": "Trai Hume",
+    "position": "DEF",
+    "expected_price1": 4.58,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 110
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Martin Dúbravka",
+    "position": "GK",
+    "expected_price1": 4.44,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 96
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Bart Verbruggen",
+    "position": "GK",
+    "expected_price1": 4.88,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 130
+  },
+  {
+    "team": "Chelsea",
+    "player": "Levi Colwill",
+    "position": "DEF",
+    "expected_price1": 4.75,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 8
+  },
+  {
+    "team": "Hull City",
+    "player": "Darko Gyabi",
+    "position": "MID",
+    "expected_price1": 4.74,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Pascal Struijk",
+    "position": "DEF",
+    "expected_price1": 4.63,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 108
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Chris Richards",
+    "position": "DEF",
+    "expected_price1": 4.77,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 128
+  },
+  {
+    "team": "Fulham",
+    "player": "Joachim Andersen",
+    "position": "DEF",
+    "expected_price1": 4.76,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 123
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Tino Livramento",
+    "position": "DEF",
+    "expected_price1": 4.92,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 59
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Lucas Digne",
+    "position": "DEF",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 97
+  },
+  {
+    "team": "Chelsea",
+    "player": "Jorrel Hato",
+    "position": "DEF",
+    "expected_price1": 4.64,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 19
+  },
+  {
+    "team": "Fulham",
+    "player": "Harrison Reed",
+    "position": "MID",
+    "expected_price1": 4.6,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 15
+  },
+  {
+    "team": "Leeds United",
+    "player": "Jaka Bijol",
+    "position": "DEF",
+    "expected_price1": 4.73,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 99
+  },
+  {
+    "team": "Brentford",
+    "player": "Sepp van den Berg",
+    "position": "DEF",
+    "expected_price1": 4.73,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 113
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Djed Spence",
+    "position": "DEF",
+    "expected_price1": 4.5,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 78
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Rodrigo Rêgo",
+    "position": "MID",
+    "expected_price1": 5.26,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Jahnoah Markelo",
+    "position": "MID",
+    "expected_price1": 4.66,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Raphael Borges Rodrigues",
+    "position": "MID",
+    "expected_price1": 4.69,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Tatsuhiro Sakamoto",
+    "position": "MID",
+    "expected_price1": 4.86,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Matheus França",
+    "position": "MID",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Hull City",
+    "player": "Abu Kamara",
+    "position": "FWD",
+    "expected_price1": 4.85,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "David Akintola",
+    "position": "MID",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Liam Millar",
+    "position": "MID",
+    "expected_price1": 4.83,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Mohamed Belloumi",
+    "position": "MID",
+    "expected_price1": 4.99,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Cameron Humphreys",
+    "position": "MID",
+    "expected_price1": 4.61,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "James Justin",
+    "position": "DEF",
+    "expected_price1": 4.65,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 94
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Ola Aina",
+    "position": "DEF",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 67
+  },
+  {
+    "team": "Sunderland",
+    "player": "Jocelin Ta Bi",
+    "position": "MID",
+    "expected_price1": 4.88,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 1
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Amario Cozier-Duberry",
+    "position": "MID",
+    "expected_price1": 4.73,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Jayden Bogle",
+    "position": "DEF",
+    "expected_price1": 4.59,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 96
+  },
+  {
+    "team": "Leeds United",
+    "player": "Joe Rodon",
+    "position": "DEF",
+    "expected_price1": 4.52,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 109
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Lewis Dunk",
+    "position": "DEF",
+    "expected_price1": 4.58,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 100
+  },
+  {
+    "team": "Manchester City",
+    "player": "Vitor Reis",
+    "position": "DEF",
+    "expected_price1": 4.97,
+    "expected_price2": 5.0,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Harrison Armstrong",
+    "position": "MID",
+    "expected_price1": 4.51,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 21
+  },
+  {
+    "team": "Liverpool",
+    "player": "Konstantinos Tsimikas",
+    "position": "DEF",
+    "expected_price1": 4.69,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "James Hill",
+    "position": "DEF",
+    "expected_price1": 4.6,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 110
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Costinha",
+    "position": "DEF",
+    "expected_price1": 4.66,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Milan van Ewijk",
+    "position": "DEF",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Óscar Mingueza",
+    "position": "DEF",
+    "expected_price1": 4.7,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Kieran Dowell",
+    "position": "MID",
+    "expected_price1": 4.99,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Álex Jiménez",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 74
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Ezri Konsa",
+    "position": "DEF",
+    "expected_price1": 4.68,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 100
+  },
+  {
+    "team": "Chelsea",
+    "player": "Wesley Fofana",
+    "position": "DEF",
+    "expected_price1": 4.64,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 65
+  },
+  {
+    "team": "Chelsea",
+    "player": "Marc Guiu",
+    "position": "FWD",
+    "expected_price1": 4.62,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 13
+  },
+  {
+    "team": "Fulham",
+    "player": "Calvin Bassey",
+    "position": "DEF",
+    "expected_price1": 4.72,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 103
+  },
+  {
+    "team": "Leeds United",
+    "player": "Gabriel Gudmundsson",
+    "position": "DEF",
+    "expected_price1": 4.29,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 68
+  },
+  {
+    "team": "Liverpool",
+    "player": "Stefan Bajcetic",
+    "position": "MID",
+    "expected_price1": 4.58,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Leny Yoro",
+    "position": "DEF",
+    "expected_price1": 4.61,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 56
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Jaydee Canvot",
+    "position": "DEF",
+    "expected_price1": 4.62,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 72
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Jesurun Rak-Sakyi",
+    "position": "MID",
+    "expected_price1": 4.62,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Liverpool",
+    "player": "Trey Nyoni",
+    "position": "MID",
+    "expected_price1": 4.54,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 6
+  },
+  {
+    "team": "Manchester United",
+    "player": "Chido Obi",
+    "position": "FWD",
+    "expected_price1": 4.74,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Toby Collyer",
+    "position": "MID",
+    "expected_price1": 4.74,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Kevin Danso",
+    "position": "DEF",
+    "expected_price1": 4.62,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 63
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Dane Scarlett",
+    "position": "FWD",
+    "expected_price1": 4.7,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 2
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Min-hyeok Yang",
+    "position": "MID",
+    "expected_price1": 4.8,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Fulham",
+    "player": "Kenny Tete",
+    "position": "DEF",
+    "expected_price1": 4.65,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 81
+  },
+  {
+    "team": "Fulham",
+    "player": "Luke Harris",
+    "position": "MID",
+    "expected_price1": 4.59,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Liverpool",
+    "player": "Giorgi Mamardashvili",
+    "position": "GK",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 34
+  },
+  {
+    "team": "Manchester United",
+    "player": "Jack Fletcher",
+    "position": "MID",
+    "expected_price1": 4.63,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 3
+  },
+  {
+    "team": "Sunderland",
+    "player": "Reinildo Mandava",
+    "position": "DEF",
+    "expected_price1": 4.4,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 74
+  },
+  {
+    "team": "Brentford",
+    "player": "Yunus Konak",
+    "position": "MID",
+    "expected_price1": 4.55,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Rio Cardines",
+    "position": "MID",
+    "expected_price1": 4.58,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 2
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Joe White",
+    "position": "MID",
+    "expected_price1": 4.62,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Eric da Silva Moreira",
+    "position": "MID",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Kristoffer Ajer",
+    "position": "DEF",
+    "expected_price1": 4.55,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 76
+  },
+  {
+    "team": "Brentford",
+    "player": "Kaye Furo",
+    "position": "FWD",
+    "expected_price1": 4.68,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 1
+  },
+  {
+    "team": "Chelsea",
+    "player": "Dário Essugo",
+    "position": "MID",
+    "expected_price1": 4.5,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 1
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "David Ozoh",
+    "position": "MID",
+    "expected_price1": 4.5,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Ethan Wheatley",
+    "position": "FWD",
+    "expected_price1": 4.71,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Tyler Fletcher",
+    "position": "MID",
+    "expected_price1": 4.86,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 2
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Destiny Udogie",
+    "position": "DEF",
+    "expected_price1": 4.66,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 29
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Ben Winterburn",
+    "position": "MID",
+    "expected_price1": 4.5,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 1
+  },
+  {
+    "team": "Fulham",
+    "player": "Timothy Castagne",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 61
+  },
+  {
+    "team": "Fulham",
+    "player": "Jonah Kusi-Asare",
+    "position": "FWD",
+    "expected_price1": 4.67,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 6
+  },
+  {
+    "team": "Leeds United",
+    "player": "Charlie Crew",
+    "position": "MID",
+    "expected_price1": 4.85,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Leeds United",
+    "player": "Joe Gelhardt",
+    "position": "MID",
+    "expected_price1": 4.85,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Ayden Heaven",
+    "position": "DEF",
+    "expected_price1": 4.35,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 42
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Nicolò Savona",
+    "position": "DEF",
+    "expected_price1": 4.69,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 39
+  },
+  {
+    "team": "Sunderland",
+    "player": "Abdoullah Ba",
+    "position": "MID",
+    "expected_price1": 4.78,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Sunderland",
+    "player": "Alan Browne",
+    "position": "MID",
+    "expected_price1": 4.7,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Ian Maatsen",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 54
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Pau Torres",
+    "position": "DEF",
+    "expected_price1": 4.58,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 64
+  },
+  {
+    "team": "Chelsea",
+    "player": "Tosin Adarabioyo",
+    "position": "DEF",
+    "expected_price1": 4.45,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 34
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Adam Smith",
+    "position": "DEF",
+    "expected_price1": 4.45,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 58
+  },
+  {
+    "team": "Sunderland",
+    "player": "Ahmed Abdullahi",
+    "position": "FWD",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Djordje Petrovic",
+    "position": "GK",
+    "expected_price1": 4.83,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 124
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Modou Kéba Cissé",
+    "position": "DEF",
+    "expected_price1": 4.73,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brentford",
+    "player": "Jannik Schuster",
+    "position": "DEF",
+    "expected_price1": 4.76,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Michael Svoboda",
+    "position": "DEF",
+    "expected_price1": 4.46,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "James Beadle",
+    "position": "GK",
+    "expected_price1": 4.54,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Norman Bassette",
+    "position": "FWD",
+    "expected_price1": 4.78,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Oliver Dovin",
+    "position": "GK",
+    "expected_price1": 4.45,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Enis Destan",
+    "position": "FWD",
+    "expected_price1": 4.96,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Jack Butland",
+    "position": "GK",
+    "expected_price1": 4.4,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Chuba Akpom",
+    "position": "FWD",
+    "expected_price1": 5.3,
+    "expected_price2": 5.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester City",
+    "player": "Juma Bah",
+    "position": "DEF",
+    "expected_price1": 4.99,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Ewen Jaouen",
+    "position": "GK",
+    "expected_price1": 4.76,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Morato",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 53
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Tyler Bindon",
+    "position": "DEF",
+    "expected_price1": 4.44,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "John Victor",
+    "position": "GK",
+    "expected_price1": 4.35,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 11
+  },
+  {
+    "team": "Sunderland",
+    "player": "Luís Semedo",
+    "position": "FWD",
+    "expected_price1": 5.01,
+    "expected_price2": 5.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Kota Takai",
+    "position": "DEF",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Tyrone Mings",
+    "position": "DEF",
+    "expected_price1": 4.38,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 50
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Leif Davis",
+    "position": "DEF",
+    "expected_price1": 4.47,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Lucas Perri",
+    "position": "GK",
+    "expected_price1": 4.43,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 43
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Bafodé Diakité",
+    "position": "DEF",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 46
+  },
+  {
+    "team": "Brentford",
+    "player": "Rico Henry",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 52
+  },
+  {
+    "team": "Arsenal",
+    "player": "Illan Meslier",
+    "position": "GK",
+    "expected_price1": 4.59,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Olivier Boscagli",
+    "position": "DEF",
+    "expected_price1": 4.56,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 39
+  },
+  {
+    "team": "Chelsea",
+    "player": "Josh Acheampong",
+    "position": "DEF",
+    "expected_price1": 4.37,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 39
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Victor Lindelöf",
+    "position": "DEF",
+    "expected_price1": 4.54,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 29
+  },
+  {
+    "team": "Fulham",
+    "player": "Issa Diop",
+    "position": "DEF",
+    "expected_price1": 4.38,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 31
+  },
+  {
+    "team": "Fulham",
+    "player": "Jorge Cuenca",
+    "position": "DEF",
+    "expected_price1": 4.33,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 39
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Antonín Kinský",
+    "position": "GK",
+    "expected_price1": 4.35,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 20
+  },
+  {
+    "team": "Chelsea",
+    "player": "Filip Jørgensen",
+    "position": "GK",
+    "expected_price1": 4.38,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 9
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Borna Sosa",
+    "position": "DEF",
+    "expected_price1": 4.45,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 6
+  },
+  {
+    "team": "Liverpool",
+    "player": "Giovanni Leoni",
+    "position": "DEF",
+    "expected_price1": 4.64,
+    "expected_price2": 4.5,
+    "last_price": 5.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Diego León",
+    "position": "DEF",
+    "expected_price1": 4.49,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Ethan Pinnock",
+    "position": "DEF",
+    "expected_price1": 4.32,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 14
+  },
+  {
+    "team": "Coventry City",
+    "player": "Josh Eccles",
+    "position": "MID",
+    "expected_price1": 5.01,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Kai Andrews",
+    "position": "MID",
+    "expected_price1": 4.82,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Abdülkadir Ömür",
+    "position": "MID",
+    "expected_price1": 4.94,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Eliot Matazo",
+    "position": "MID",
+    "expected_price1": 4.79,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Matt Crooks",
+    "position": "MID",
+    "expected_price1": 4.84,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester United",
+    "player": "Dan Gore",
+    "position": "MID",
+    "expected_price1": 4.7,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Sean Steur",
+    "position": "MID",
+    "expected_price1": 4.69,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Luke O'Nien",
+    "position": "DEF",
+    "expected_price1": 4.23,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 26
+  },
+  {
+    "team": "Arsenal",
+    "player": "Kepa Arrizabalaga",
+    "position": "GK",
+    "expected_price1": 4.28,
+    "expected_price2": 4.0,
+    "last_price": 4.5,
+    "last_points": 2
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Lamare Bogarde",
+    "position": "DEF",
+    "expected_price1": 4.24,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 40
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Dara O'Shea",
+    "position": "DEF",
+    "expected_price1": 4.43,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Alex Palmer",
+    "position": "GK",
+    "expected_price1": 4.34,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Liam Kitching",
+    "position": "DEF",
+    "expected_price1": 4.75,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brentford",
+    "player": "Aaron Hickey",
+    "position": "DEF",
+    "expected_price1": 4.42,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 37
+  },
+  {
+    "team": "Chelsea",
+    "player": "Benoît Badiashile",
+    "position": "DEF",
+    "expected_price1": 4.4,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 7
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Ben Davies",
+    "position": "DEF",
+    "expected_price1": 4.55,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 10
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Christian Walton",
+    "position": "GK",
+    "expected_price1": 4.27,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester City",
+    "player": "Issa Kaboré",
+    "position": "DEF",
+    "expected_price1": 4.51,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Chelsea",
+    "player": "Mamadou Sarr",
+    "position": "DEF",
+    "expected_price1": 4.48,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 3
+  },
+  {
+    "team": "Hull City",
+    "player": "Ryan Giles",
+    "position": "DEF",
+    "expected_price1": 4.32,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Jacob Greaves",
+    "position": "DEF",
+    "expected_price1": 4.35,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Marco Bizot",
+    "position": "GK",
+    "expected_price1": 4.31,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 16
+  },
+  {
+    "team": "Everton",
+    "player": "Nathan Patterson",
+    "position": "DEF",
+    "expected_price1": 4.37,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 22
+  },
+  {
+    "team": "Hull City",
+    "player": "John Egan",
+    "position": "DEF",
+    "expected_price1": 4.3,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Emersonn",
+    "position": "FWD",
+    "expected_price1": 5.14,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Veljko Milosavljevic",
+    "position": "DEF",
+    "expected_price1": 4.32,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 19
+  },
+  {
+    "team": "Manchester City",
+    "player": "Max Alleyne",
+    "position": "DEF",
+    "expected_price1": 4.12,
+    "expected_price2": 4.0,
+    "last_price": 4.5,
+    "last_points": 5
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Jair Cunha",
+    "position": "DEF",
+    "expected_price1": 4.3,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 13
+  },
+  {
+    "team": "Leeds United",
+    "player": "Sebastiaan Bornauw",
+    "position": "DEF",
+    "expected_price1": 4.18,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 25
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Max Aarons",
+    "position": "DEF",
+    "expected_price1": 4.29,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Diego Coppola",
+    "position": "DEF",
+    "expected_price1": 4.29,
+    "expected_price2": 4.0,
+    "last_price": 4.5,
+    "last_points": 10
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Luca Netz",
+    "position": "DEF",
+    "expected_price1": 4.36,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 11
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Igor Julio",
+    "position": "DEF",
+    "expected_price1": 4.44,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 6
+  },
+  {
+    "team": "Coventry City",
+    "player": "Matt Grimes",
+    "position": "MID",
+    "expected_price1": 5.02,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Regan Slater",
+    "position": "MID",
+    "expected_price1": 4.93,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Azor Matusiwa",
+    "position": "MID",
+    "expected_price1": 5.05,
+    "expected_price2": 5.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Jason Steele",
+    "position": "GK",
+    "expected_price1": 4.29,
+    "expected_price2": 4.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Mark Travers",
+    "position": "GK",
+    "expected_price1": 4.3,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Omar Richards",
+    "position": "DEF",
+    "expected_price1": 4.39,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Ben Johnson",
+    "position": "DEF",
+    "expected_price1": 4.23,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Anthony Patterson",
+    "position": "GK",
+    "expected_price1": 4.16,
+    "expected_price2": 4.0,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Adam Aznou",
+    "position": "DEF",
+    "expected_price1": 4.33,
+    "expected_price2": 4.5,
+    "last_price": 4.5,
+    "last_points": 0
+  },
+  {
+    "team": "Coventry City",
+    "player": "Kaine Kesler-Hayden",
+    "position": "DEF",
+    "expected_price1": 4.23,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Melker Ellborg",
+    "position": "GK",
+    "expected_price1": 4.07,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 16
+  },
+  {
+    "team": "Chelsea",
+    "player": "Caleb Wiley",
+    "position": "DEF",
+    "expected_price1": 4.28,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Elkan Baggott",
+    "position": "DEF",
+    "expected_price1": 4.05,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Oliwier Zych",
+    "position": "GK",
+    "expected_price1": 4.1,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Chadi Riad",
+    "position": "DEF",
+    "expected_price1": 4.24,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 20
+  },
+  {
+    "team": "Coventry City",
+    "player": "Bobby Thomas",
+    "position": "DEF",
+    "expected_price1": 4.22,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Kosta Nedeljkovic",
+    "position": "DEF",
+    "expected_price1": 4.18,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Luke Woolfenden",
+    "position": "DEF",
+    "expected_price1": 4.11,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Liverpool",
+    "player": "Freddie Woodman",
+    "position": "GK",
+    "expected_price1": 4.14,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 6
+  },
+  {
+    "team": "Chelsea",
+    "player": "Denner",
+    "position": "DEF",
+    "expected_price1": 4.6,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Jake Bidwell",
+    "position": "DEF",
+    "expected_price1": 4.38,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Jay Dasilva",
+    "position": "DEF",
+    "expected_price1": 4.43,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Miguel Ángel Brau",
+    "position": "DEF",
+    "expected_price1": 4.27,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Cody Drameh",
+    "position": "DEF",
+    "expected_price1": 4.18,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Lewie Coyle",
+    "position": "DEF",
+    "expected_price1": 4.41,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Matty Jacob",
+    "position": "DEF",
+    "expected_price1": 4.31,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Darnell Furlong",
+    "position": "DEF",
+    "expected_price1": 4.48,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Harry Clarke",
+    "position": "DEF",
+    "expected_price1": 4.15,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Cieran Slicker",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Walter Benítez",
+    "position": "GK",
+    "expected_price1": 4.18,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 7
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Matai Akinmboni",
+    "position": "DEF",
+    "expected_price1": 4.04,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Benjamin Arthur",
+    "position": "DEF",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Alex Murphy",
+    "position": "DEF",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 2
+  },
+  {
+    "team": "Nottingham Forest",
+    "player": "Zach Abbott",
+    "position": "DEF",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 3
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Julián Araujo",
+    "position": "DEF",
+    "expected_price1": 4.31,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "Gabriel Slonina",
+    "position": "GK",
+    "expected_price1": 4.12,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "Mike Penders",
+    "position": "GK",
+    "expected_price1": 4.1,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Fulham",
+    "player": "Benjamin Lecomte",
+    "position": "GK",
+    "expected_price1": 4.2,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Leeds United",
+    "player": "Alex Cairns",
+    "position": "GK",
+    "expected_price1": 4.33,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Liverpool",
+    "player": "Calvin Ramsay",
+    "position": "DEF",
+    "expected_price1": 4.11,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Sunderland",
+    "player": "Simon Moore",
+    "position": "GK",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Hákon Valdimarsson",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 1
+  },
+  {
+    "team": "Liverpool",
+    "player": "Vitezslav Jaros",
+    "position": "GK",
+    "expected_price1": 4.21,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Fraser Forster",
+    "position": "GK",
+    "expected_price1": 4.21,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Joe Gauci",
+    "position": "GK",
+    "expected_price1": 4.1,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "Teddy Sharman-Lowe",
+    "position": "GK",
+    "expected_price1": 4.04,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Remi Matthews",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Harry Amass",
+    "position": "DEF",
+    "expected_price1": 4.28,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Tyler Fredricson",
+    "position": "DEF",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 1
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Brandon Austin",
+    "position": "GK",
+    "expected_price1": 4.14,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Julio Soler",
+    "position": "DEF",
+    "expected_price1": 4.16,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 3
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Alex Paulsen",
+    "position": "GK",
+    "expected_price1": 4.08,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "AFC Bournemouth",
+    "player": "Will Dennis",
+    "position": "GK",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Ji-soo Kim",
+    "position": "DEF",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Ellery Balcombe",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Julian Eyestone",
+    "position": "GK",
+    "expected_price1": 4.07,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Matthew Cox",
+    "position": "GK",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Carl Rushworth",
+    "position": "GK",
+    "expected_price1": 4.26,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Tom McGill",
+    "position": "GK",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Chelsea",
+    "player": "Aarón Anselmino",
+    "position": "DEF",
+    "expected_price1": 4.28,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Everton",
+    "player": "Tom King",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Liverpool",
+    "player": "Harvey Davies",
+    "position": "GK",
+    "expected_price1": 4.05,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Manchester United",
+    "player": "Dermot Mee",
+    "position": "GK",
+    "expected_price1": 4.06,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester United",
+    "player": "Tom Heaton",
+    "position": "GK",
+    "expected_price1": 4.14,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Newcastle United",
+    "player": "Mark Gillespie",
+    "position": "GK",
+    "expected_price1": 4.01,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Sunderland",
+    "player": "Aji Alese",
+    "position": "DEF",
+    "expected_price1": 4.09,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Sunderland",
+    "player": "Timothée Pembélé",
+    "position": "DEF",
+    "expected_price1": 4.25,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Luka Vuskovic",
+    "position": "DEF",
+    "expected_price1": 4.78,
+    "expected_price2": 5.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Arsenal",
+    "player": "Tommy Setford",
+    "position": "GK",
+    "expected_price1": 4.34,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Aston Villa",
+    "player": "Andrés García",
+    "position": "DEF",
+    "expected_price1": 4.11,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 5
+  },
+  {
+    "team": "Brentford",
+    "player": "Benjamin Fredrick",
+    "position": "DEF",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brentford",
+    "player": "Jayden Meghoma",
+    "position": "DEF",
+    "expected_price1": 4.06,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "player": "Eiran Cashin",
+    "position": "DEF",
+    "expected_price1": 4.27,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Caleb Kporha",
+    "position": "DEF",
+    "expected_price1": 4.07,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Leeds United",
+    "player": "Isaac Schmidt",
+    "position": "DEF",
+    "expected_price1": 4.38,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Manchester City",
+    "player": "Marcus Bettinelli",
+    "position": "GK",
+    "expected_price1": 4.16,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Sunderland",
+    "player": "Arthur Masuaku",
+    "position": "DEF",
+    "expected_price1": 4.13,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 1
+  },
+  {
+    "team": "Sunderland",
+    "player": "Jenson Seelt",
+    "position": "DEF",
+    "expected_price1": 4.03,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 2
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Ashley Phillips",
+    "position": "DEF",
+    "expected_price1": 4.19,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "player": "Souza",
+    "position": "DEF",
+    "expected_price1": 4.5,
+    "expected_price2": 4.5,
+    "last_price": 4.0,
+    "last_points": 3
+  },
+  {
+    "team": "Manchester City",
+    "player": "Josh Wilson-Esbrand",
+    "position": "DEF",
+    "expected_price1": 4.3,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Joel Latibeaudiere",
+    "position": "DEF",
+    "expected_price1": 4.33,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Coventry City",
+    "player": "Ben Wilson",
+    "position": "GK",
+    "expected_price1": 4.31,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Crystal Palace",
+    "player": "Owen Goodman",
+    "position": "GK",
+    "expected_price1": 4.0,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Charlie Hughes",
+    "position": "DEF",
+    "expected_price1": 4.7,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Paddy McNair",
+    "position": "DEF",
+    "expected_price1": 4.39,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Semi Ajayi",
+    "position": "DEF",
+    "expected_price1": 4.55,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Dillon Phillips",
+    "position": "GK",
+    "expected_price1": 4.35,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Harvey Cartwright",
+    "position": "GK",
+    "expected_price1": 4.2,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Hull City",
+    "player": "Thimothée Lo-Tutala",
+    "position": "GK",
+    "expected_price1": 4.26,
+    "expected_price2": 4.0,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Ipswich Town",
+    "player": "Cédric Kipré",
+    "position": "DEF",
+    "expected_price1": 4.42,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Leeds United",
+    "player": "Maximilian Wöber",
+    "position": "DEF",
+    "expected_price1": 4.45,
+    "expected_price2": 4.5,
+    "last_price": null,
+    "last_points": null
+  },
+  {
+    "team": "Sunderland",
+    "player": "Leo Hjelde",
+    "position": "DEF",
+    "expected_price1": 4.09,
+    "expected_price2": 4.0,
+    "last_price": 4.0,
+    "last_points": 0
+  }
+]

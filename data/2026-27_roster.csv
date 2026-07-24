@@ -1,0 +1,591 @@
+﻿team,player,position
+Manchester City,Erling Haaland,FWD
+Manchester United,Bruno Fernandes,MID
+Arsenal,Bukayo Saka,MID
+Chelsea,Cole Palmer,MID
+Aston Villa,Ollie Watkins,FWD
+Arsenal,Viktor Gyökeres,FWD
+Liverpool,Alexander Isak,FWD
+Liverpool,Hugo Ekitiké,FWD
+Manchester United,Bryan Mbeumo,MID
+Manchester City,Antoine Semenyo,MID
+Chelsea,Emmanuel Emegha,FWD
+Chelsea,João Pedro,FWD
+Liverpool,Florian Wirtz,MID
+Nottingham Forest,Morgan Gibbs-White,MID
+Manchester United,Matheus Cunha,MID
+Manchester City,Omar Marmoush,MID
+Manchester City,Phil Foden,MID
+Brentford,Igor Thiago,FWD
+Aston Villa,Morgan Rogers,MID
+Manchester United,Benjamin Sesko,FWD
+Chelsea,Geovany Quenda,MID
+Liverpool,Cody Gakpo,MID
+Crystal Palace,Jean-Philippe Mateta,FWD
+Arsenal,Eberechi Eze,MID
+Arsenal,Declan Rice,MID
+Newcastle United,Bruno Guimarães,MID
+Arsenal,Martin Ødegaard,MID
+Chelsea,Enzo Fernández,MID
+Liverpool,Dominik Szoboszlai,MID
+Arsenal,Leandro Trossard,MID
+Chelsea,Pedro Neto,MID
+Brentford,Kevin Schade,MID
+Tottenham Hotspur,Richarlison,FWD
+Manchester City,Rayan Cherki,MID
+Manchester City,Jérémy Doku,MID
+Leeds United,Harry Wilson,MID
+Nottingham Forest,Chris Wood,FWD
+Arsenal,Gabriel,DEF
+Crystal Palace,Ismaïla Sarr,MID
+Arsenal,Kai Havertz,FWD
+Brighton & Hove Albion,Danny Welbeck,FWD
+AFC Bournemouth,Evanilson,FWD
+Tottenham Hotspur,Dominic Solanke,FWD
+Arsenal,Noni Madueke,MID
+Leeds United,Dominic Calvert-Lewin,FWD
+Newcastle United,Nick Woltemade,FWD
+Manchester City,Jack Grealish,MID
+Manchester United,Amad Diallo,MID
+Tottenham Hotspur,Mohammed Kudus,MID
+Tottenham Hotspur,James Maddison,MID
+Manchester City,Elliot Anderson,MID
+Fulham,Alex Iwobi,MID
+Brentford,Dango Ouattara,MID
+Manchester United,Marcus Rashford,MID
+AFC Bournemouth,Justin Kluivert,MID
+Arsenal,Gabriel Martinelli,MID
+Chelsea,Estêvão,MID
+Everton,Iliman Ndiaye,MID
+Chelsea,Alejandro Garnacho,MID
+Tottenham Hotspur,Xavi Simons,MID
+Newcastle United,Harvey Barnes,MID
+Chelsea,Nicolas Jackson,FWD
+Newcastle United,Yoane Wissa,FWD
+Liverpool,Virgil van Dijk,DEF
+Tottenham Hotspur,Dejan Kulusevski,MID
+Tottenham Hotspur,Mathys Tel,MID
+Arsenal,Gabriel Jesus,FWD
+Liverpool,Víctor Muñoz,MID
+Liverpool,Alexis Mac Allister,MID
+Everton,Kiernan Dewsbury-Hall,MID
+Crystal Palace,Brennan Johnson,MID
+Manchester City,Savinho,MID
+Nottingham Forest,Igor Jesus,FWD
+AFC Bournemouth,Marcus Tavernier,MID
+Brighton & Hove Albion,Yankuba Minteh,MID
+Chelsea,Liam Delap,FWD
+Brighton & Hove Albion,Kaoru Mitoma,MID
+Liverpool,Federico Chiesa,MID
+Manchester City,Rodri,MID
+Newcastle United,Anthony Elanga,MID
+Leeds United,Noah Okafor,MID
+Liverpool,Jérémy Jacquet,DEF
+Newcastle United,Jacob Murphy,MID
+Arsenal,William Saliba,DEF
+Arsenal,Jurriën Timber,DEF
+Chelsea,Jamie Gittens,MID
+Everton,Beto,FWD
+Leeds United,Brenden Aaronson,MID
+Manchester City,Nico O'Reilly,DEF
+Leeds United,Anton Stach,MID
+Tottenham Hotspur,Mateus Fernandes,MID
+AFC Bournemouth,Junior Kroupi,FWD
+Crystal Palace,Daniel Muñoz,DEF
+Crystal Palace,Jørgen Strand Larsen,FWD
+Everton,Thierno Barry,FWD
+Nottingham Forest,Callum Hudson-Odoi,MID
+Arsenal,David Raya,GK
+Arsenal,Mikel Merino,MID
+Brentford,Mikkel Damsgaard,MID
+Sunderland,Enzo Le Fée,MID
+Sunderland,Brian Brobbey,FWD
+Everton,James Tarkowski,DEF
+Tottenham Hotspur,Andrew Robertson,DEF
+Brentford,Jaidon Anthony,MID
+Manchester City,Tijjani Reijnders,MID
+Crystal Palace,Yéremy Pino,MID
+Brighton & Hove Albion,Georginio Rutter,MID
+Manchester City,Josko Gvardiol,DEF
+Aston Villa,Youri Tielemans,MID
+Brentford,Callum Wilson,FWD
+Liverpool,Ryan Gravenberch,MID
+AFC Bournemouth,Rayan,MID
+Aston Villa,Evann Guessand,MID
+Newcastle United,Bazoumana Touré,MID
+Hull City,Oli McBurnie,FWD
+Newcastle United,Joelinton,MID
+Aston Villa,John McGinn,MID
+Liverpool,Jeremie Frimpong,DEF
+Chelsea,Marco Palestra,DEF
+Everton,Dwight McNeil,MID
+Everton,James Garner,MID
+Fulham,Kevin,MID
+Manchester City,Matheus Nunes,DEF
+Aston Villa,Emiliano Buendía,MID
+Brighton & Hove Albion,Jack Hinshelwood,MID
+Brighton & Hove Albion,Pascal Groß,MID
+Manchester City,Gianluigi Donnarumma,GK
+Arsenal,Riccardo Calafiori,DEF
+Chelsea,Moisés Caicedo,MID
+Manchester City,Marc Guéhi,DEF
+Manchester United,Joshua Zirkzee,FWD
+Arsenal,Martín Zubimendi,MID
+Manchester City,Nico González,MID
+Tottenham Hotspur,Marcos Senesi,DEF
+Fulham,Emile Smith Rowe,MID
+Manchester United,Mason Mount,MID
+Manchester City,Rayan Aït-Nouri,DEF
+Newcastle United,William Osula,FWD
+Nottingham Forest,Dan Ndoye,MID
+Leeds United,Lukas Nmecha,FWD
+Nottingham Forest,Arnaud Kalimuendo,FWD
+Manchester City,Mateo Kovacic,MID
+Nottingham Forest,Omari Hutchinson,MID
+Aston Villa,Tammy Abraham,FWD
+Chelsea,Reece James,DEF
+Manchester City,Rúben Dias,DEF
+Sunderland,Wilson Isidor,FWD
+Liverpool,Milos Kerkez,DEF
+Nottingham Forest,Dilane Bakwa,MID
+Tottenham Hotspur,Sandro Tonali,MID
+Fulham,Ryan Sessegnon,MID
+Sunderland,Habib Diarra,MID
+Brighton & Hove Albion,Diego Gómez,MID
+Liverpool,Harvey Elliott,MID
+Brentford,Yegor Yarmolyuk,MID
+Nottingham Forest,Taiwo Awoniyi,FWD
+AFC Bournemouth,Amine Adli,MID
+Ipswich Town,Sammie Szmodics,MID
+Aston Villa,Leon Bailey,MID
+Fulham,Rodrigo Muniz,FWD
+Sunderland,Chemsdine Talbi,MID
+Crystal Palace,Eddie Nketiah,FWD
+Everton,Jordan Pickford,GK
+Ipswich Town,George Hirst,FWD
+Tottenham Hotspur,Pedro Porro,DEF
+AFC Bournemouth,Alex Scott,MID
+Liverpool,Curtis Jones,MID
+Arsenal,Piero Hincapié,DEF
+Brighton & Hove Albion,Matt O'Riley,MID
+Brighton & Hove Albion,Brajan Gruda,MID
+Brighton & Hove Albion,Evan Ferguson,FWD
+Chelsea,David Datro Fofana,FWD
+Chelsea,Trevoh Chalobah,DEF
+Tottenham Hotspur,Wilson Odobert,MID
+Crystal Palace,Adam Wharton,MID
+Everton,Hayden Hackney,MID
+Newcastle United,Jacob Ramsey,MID
+AFC Bournemouth,Enes Ünal,FWD
+Crystal Palace,Maxence Lacroix,DEF
+Manchester City,Abdukodir Khusanov,DEF
+Brighton & Hove Albion,Mats Wieffer,MID
+Tottenham Hotspur,Rodrigo Bentancur,MID
+Aston Villa,Ross Barkley,MID
+Hull City,Mason Burstow,FWD
+Sunderland,Simon Adingra,MID
+Arsenal,Ben White,DEF
+Brentford,Mathias Jensen,MID
+Coventry City,Ellis Simms,FWD
+Sunderland,Granit Xhaka,MID
+Tottenham Hotspur,Jan Paul van Hecke,DEF
+Liverpool,Alisson,GK
+Tottenham Hotspur,Lucas Bergvall,MID
+AFC Bournemouth,David Brooks,MID
+Arsenal,Fábio Vieira,MID
+Everton,Carlos Alcaraz,MID
+Arsenal,Cristhian Mosquera,DEF
+Arsenal,Christian Nørgaard,MID
+Aston Villa,Samuel Iling-Junior,MID
+Brighton & Hove Albion,Yasin Ayari,MID
+Everton,Tyler Dibling,MID
+Ipswich Town,Jaden Philogene,MID
+Tottenham Hotspur,Conor Gallagher,MID
+AFC Bournemouth,Adrien Truffert,DEF
+Brighton & Hove Albion,Charalampos Kostoulas,FWD
+Brighton & Hove Albion,Zadok Yohanna,MID
+Ipswich Town,Sindre Walle Egeli,MID
+Liverpool,Rio Ngumoha,MID
+Nottingham Forest,James McAtee,MID
+Tottenham Hotspur,Manor Solomon,MID
+Tottenham Hotspur,Pape Matar Sarr,MID
+Fulham,Oscar Bobb,MID
+Arsenal,Ethan Nwaneri,MID
+Arsenal,Reiss Nelson,MID
+Coventry City,Loum Tchaouna,MID
+Ipswich Town,Jack Clarke,MID
+Leeds United,Jack Harrison,MID
+Manchester City,Claudio Echeverri,MID
+Brighton & Hove Albion,Stefanos Tzimas,FWD
+Coventry City,Jack Rudoni,MID
+Ipswich Town,Anis Mehmeti,MID
+Leeds United,Ethan Ampadu,MID
+Newcastle United,Malick Thiaw,DEF
+AFC Bournemouth,Ryan Christie,MID
+Ipswich Town,Kasey McAteer,MID
+Leeds United,Wilfried Gnonto,MID
+Crystal Palace,Tyrick Mitchell,DEF
+Sunderland,Nordi Mukiele,DEF
+Tottenham Hotspur,Cristian Romero,DEF
+Leeds United,Daniel James,MID
+Leeds United,Sean Longstaff,MID
+Nottingham Forest,Neco Williams,DEF
+Arsenal,Myles Lewis-Skelly,DEF
+Brentford,Vitaly Janelt,MID
+Manchester United,Senne Lammens,GK
+Fulham,Saša Lukić,MID
+Leeds United,Ao Tanaka,MID
+Manchester City,Jeremy Monga,MID
+Manchester United,Kobbie Mainoo,MID
+Aston Villa,Amadou Onana,MID
+Brentford,Keane Lewis-Potter,DEF
+Newcastle United,Lewis Hall,DEF
+Nottingham Forest,Nikola Milenković,DEF
+Tottenham Hotspur,Archie Gray,MID
+AFC Bournemouth,Tyler Adams,MID
+Brentford,Nathan Collins,DEF
+Brentford,Antoni Milambo,MID
+Brighton & Hove Albion,Facundo Buonanotte,MID
+Chelsea,Malo Gusto,DEF
+Fulham,Sander Berge,MID
+Ipswich Town,Chiedozie Ogbene,MID
+Nottingham Forest,Ibrahim Sangaré,MID
+Aston Villa,Boubacar Kamara,MID
+Crystal Palace,Jefferson Lerma,MID
+Brentford,Jordan Henderson,MID
+Coventry City,Brandon Thomas-Asante,FWD
+Coventry City,Haji Wright,FWD
+Crystal Palace,Daichi Kamada,MID
+Fulham,Josh King,MID
+Fulham,Tom Cairney,MID
+Manchester United,Diogo Dalot,DEF
+Newcastle United,Joe Willock,MID
+Ipswich Town,Ali Al-Hamadi,FWD
+Arsenal,Max Dowman,MID
+Crystal Palace,Dean Henderson,GK
+Everton,Jarrad Branthwaite,DEF
+Leeds United,Joël Piroe,FWD
+Nottingham Forest,Nicolás Domínguez,MID
+Sunderland,Noah Sadiki,MID
+AFC Bournemouth,Lewis Cook,MID
+Ipswich Town,Jack Taylor,MID
+Leeds United,Ilia Gruev,MID
+Manchester United,Patrick Dorgu,DEF
+Sunderland,Chris Rigg,MID
+Crystal Palace,Will Hughes,MID
+Newcastle United,Lewis Miley,MID
+Nottingham Forest,Murillo,DEF
+Chelsea,Robert Sánchez,GK
+Everton,Jake O'Brien,DEF
+Everton,Tim Iroegbunam,MID
+Manchester United,Matthijs de Ligt,DEF
+Everton,Merlin Röhl,MID
+Ipswich Town,Wes Burns,MID
+Manchester United,Lisandro Martínez,DEF
+Manchester United,Noussair Mazraoui,DEF
+Aston Villa,Emiliano Martínez,GK
+Liverpool,Conor Bradley,DEF
+Nottingham Forest,Ryan Yates,MID
+Coventry City,Ephron Mason-Clark,MID
+Coventry City,Victor Torp,MID
+Ipswich Town,Marcelino Núñez,MID
+Brentford,Caoimhín Kelleher,GK
+Chelsea,Mykhaylo Mudryk,MID
+Coventry City,Frank Onyeka,MID
+Fulham,Bernd Leno,GK
+Newcastle United,Fabian Schär,DEF
+Newcastle United,Nick Pope,GK
+Manchester United,Manuel Ugarte,MID
+Brentford,Fábio Carvalho,MID
+Everton,Vitaliy Mykolenko,DEF
+Everton,Tyrique George,MID
+Sunderland,Robin Roefs,GK
+Brighton & Hove Albion,Ibrahim Osman,MID
+Crystal Palace,Justin Devenny,MID
+Newcastle United,Dan Burn,DEF
+Brighton & Hove Albion,Carlos Baleba,MID
+Crystal Palace,Romain Esse,MID
+Liverpool,Joe Gomez,DEF
+Newcastle United,Sven Botman,DEF
+Sunderland,Dan Ballard,DEF
+AFC Bournemouth,Ben Gannon-Doak,MID
+Liverpool,Wataru Endo,MID
+Manchester United,Luke Shaw,DEF
+Manchester United,Altay Bayındır,GK
+Tottenham Hotspur,Micky van de Ven,DEF
+Tottenham Hotspur,Guglielmo Vicario,GK
+Tottenham Hotspur,Mikey Moore,MID
+Aston Villa,Matty Cash,DEF
+Manchester City,Rico Lewis,DEF
+Sunderland,Nilson Angulo,MID
+Aston Villa,Lewis Dobbin,MID
+Chelsea,Andrey Santos,MID
+Manchester City,Kalvin Phillips,MID
+AFC Bournemouth,Daniel Jebbison,FWD
+Brentford,Michael Kayode,DEF
+Brighton & Hove Albion,Tom Watson,MID
+Chelsea,Roméo Lavia,MID
+Crystal Palace,Cheick Doucouré,MID
+Manchester United,Harry Maguire,DEF
+Sunderland,Omar Alderete,DEF
+Sunderland,Romaine Mundle,MID
+AFC Bournemouth,Alex Tóth,MID
+Aston Villa,Alysson,MID
+Brentford,Gustavo Nunes,MID
+Brentford,Josh Dasilva,MID
+Leeds United,Largie Ramazani,MID
+Leeds United,Mateo Joseph,FWD
+Manchester City,James Trafford,GK
+Chelsea,Axel Disasi,DEF
+Brighton & Hove Albion,Ferdi Kadıoğlu,DEF
+Brighton & Hove Albion,Malick Yalcouyé,MID
+Everton,Michael Keane,DEF
+Nottingham Forest,Matz Sels,GK
+Fulham,Antonee Robinson,DEF
+Brighton & Hove Albion,Maxim De Cuyper,DEF
+Sunderland,Trai Hume,DEF
+Tottenham Hotspur,Martin Dúbravka,GK
+Brighton & Hove Albion,Bart Verbruggen,GK
+Chelsea,Levi Colwill,DEF
+Hull City,Darko Gyabi,MID
+Brighton & Hove Albion,Pascal Struijk,DEF
+Crystal Palace,Chris Richards,DEF
+Fulham,Joachim Andersen,DEF
+Newcastle United,Tino Livramento,DEF
+Aston Villa,Lucas Digne,DEF
+Chelsea,Jorrel Hato,DEF
+Fulham,Harrison Reed,MID
+Leeds United,Jaka Bijol,DEF
+Brentford,Sepp van den Berg,DEF
+Tottenham Hotspur,Djed Spence,DEF
+Brighton & Hove Albion,Rodrigo Rêgo,MID
+Coventry City,Jahnoah Markelo,MID
+Coventry City,Raphael Borges Rodrigues,MID
+Coventry City,Tatsuhiro Sakamoto,MID
+Crystal Palace,Matheus França,MID
+Hull City,Abu Kamara,FWD
+Hull City,David Akintola,MID
+Hull City,Liam Millar,MID
+Hull City,Mohamed Belloumi,MID
+Ipswich Town,Cameron Humphreys,MID
+Leeds United,James Justin,DEF
+Nottingham Forest,Ola Aina,DEF
+Sunderland,Jocelin Ta Bi,MID
+Brighton & Hove Albion,Amario Cozier-Duberry,MID
+Leeds United,Jayden Bogle,DEF
+Leeds United,Joe Rodon,DEF
+Brighton & Hove Albion,Lewis Dunk,DEF
+Manchester City,Vitor Reis,DEF
+Everton,Harrison Armstrong,MID
+Liverpool,Konstantinos Tsimikas,DEF
+AFC Bournemouth,James Hill,DEF
+Brighton & Hove Albion,Costinha,DEF
+Coventry City,Milan van Ewijk,DEF
+Crystal Palace,Óscar Mingueza,DEF
+Hull City,Kieran Dowell,MID
+AFC Bournemouth,Álex Jiménez,DEF
+Aston Villa,Ezri Konsa,DEF
+Chelsea,Wesley Fofana,DEF
+Chelsea,Marc Guiu,FWD
+Fulham,Calvin Bassey,DEF
+Leeds United,Gabriel Gudmundsson,DEF
+Liverpool,Stefan Bajcetic,MID
+Manchester United,Leny Yoro,DEF
+Crystal Palace,Jaydee Canvot,DEF
+Crystal Palace,Jesurun Rak-Sakyi,MID
+Liverpool,Trey Nyoni,MID
+Manchester United,Chido Obi,FWD
+Manchester United,Toby Collyer,MID
+Tottenham Hotspur,Kevin Danso,DEF
+Tottenham Hotspur,Dane Scarlett,FWD
+Tottenham Hotspur,Min-hyeok Yang,MID
+Fulham,Kenny Tete,DEF
+Fulham,Luke Harris,MID
+Liverpool,Giorgi Mamardashvili,GK
+Manchester United,Jack Fletcher,MID
+Sunderland,Reinildo Mandava,DEF
+Brentford,Yunus Konak,MID
+Crystal Palace,Rio Cardines,MID
+Newcastle United,Joe White,MID
+Nottingham Forest,Eric da Silva Moreira,MID
+Brentford,Kristoffer Ajer,DEF
+Brentford,Kaye Furo,FWD
+Chelsea,Dário Essugo,MID
+Crystal Palace,David Ozoh,MID
+Manchester United,Ethan Wheatley,FWD
+Manchester United,Tyler Fletcher,MID
+Tottenham Hotspur,Destiny Udogie,DEF
+AFC Bournemouth,Ben Winterburn,MID
+Fulham,Timothy Castagne,DEF
+Fulham,Jonah Kusi-Asare,FWD
+Leeds United,Charlie Crew,MID
+Leeds United,Joe Gelhardt,MID
+Manchester United,Ayden Heaven,DEF
+Nottingham Forest,Nicolò Savona,DEF
+Sunderland,Abdoullah Ba,MID
+Sunderland,Alan Browne,MID
+Aston Villa,Ian Maatsen,DEF
+Aston Villa,Pau Torres,DEF
+Chelsea,Tosin Adarabioyo,DEF
+AFC Bournemouth,Adam Smith,DEF
+Sunderland,Ahmed Abdullahi,FWD
+AFC Bournemouth,Djordje Petrovic,GK
+Aston Villa,Modou Kéba Cissé,DEF
+Brentford,Jannik Schuster,DEF
+Brighton & Hove Albion,Michael Svoboda,DEF
+Brighton & Hove Albion,James Beadle,GK
+Coventry City,Norman Bassette,FWD
+Coventry City,Oliver Dovin,GK
+Hull City,Enis Destan,FWD
+Hull City,Jack Butland,GK
+Ipswich Town,Chuba Akpom,FWD
+Manchester City,Juma Bah,DEF
+Newcastle United,Ewen Jaouen,GK
+Nottingham Forest,Morato,DEF
+Nottingham Forest,Tyler Bindon,DEF
+Nottingham Forest,John Victor,GK
+Sunderland,Luís Semedo,FWD
+Tottenham Hotspur,Kota Takai,DEF
+Aston Villa,Tyrone Mings,DEF
+Ipswich Town,Leif Davis,DEF
+Leeds United,Lucas Perri,GK
+AFC Bournemouth,Bafodé Diakité,DEF
+Brentford,Rico Henry,DEF
+Arsenal,Illan Meslier,GK
+Brighton & Hove Albion,Olivier Boscagli,DEF
+Chelsea,Josh Acheampong,DEF
+Aston Villa,Victor Lindelöf,DEF
+Fulham,Issa Diop,DEF
+Fulham,Jorge Cuenca,DEF
+Tottenham Hotspur,Antonín Kinský,GK
+Chelsea,Filip Jørgensen,GK
+Crystal Palace,Borna Sosa,DEF
+Liverpool,Giovanni Leoni,DEF
+Manchester United,Diego León,DEF
+Brentford,Ethan Pinnock,DEF
+Coventry City,Josh Eccles,MID
+Coventry City,Kai Andrews,MID
+Hull City,Abdülkadir Ömür,MID
+Hull City,Eliot Matazo,MID
+Hull City,Matt Crooks,MID
+Manchester United,Dan Gore,MID
+Newcastle United,Sean Steur,MID
+Sunderland,Luke O'Nien,DEF
+Arsenal,Kepa Arrizabalaga,GK
+Aston Villa,Lamare Bogarde,DEF
+Ipswich Town,Dara O'Shea,DEF
+Ipswich Town,Alex Palmer,GK
+Coventry City,Liam Kitching,DEF
+Brentford,Aaron Hickey,DEF
+Chelsea,Benoît Badiashile,DEF
+Tottenham Hotspur,Ben Davies,DEF
+Ipswich Town,Christian Walton,GK
+Manchester City,Issa Kaboré,DEF
+Chelsea,Mamadou Sarr,DEF
+Hull City,Ryan Giles,DEF
+Ipswich Town,Jacob Greaves,DEF
+Aston Villa,Marco Bizot,GK
+Everton,Nathan Patterson,DEF
+Hull City,John Egan,DEF
+Ipswich Town,Emersonn,DEF
+AFC Bournemouth,Veljko Milosavljevic,DEF
+Manchester City,Max Alleyne,DEF
+Nottingham Forest,Jair Cunha,DEF
+Leeds United,Sebastiaan Bornauw,DEF
+AFC Bournemouth,Max Aarons,DEF
+Brighton & Hove Albion,Diego Coppola,DEF
+Nottingham Forest,Luca Netz,DEF
+Brighton & Hove Albion,Igor Julio,DEF
+Coventry City,Matt Grimes,MID
+Hull City,Regan Slater,MID
+Ipswich Town,Azor Matusiwa,MID
+Brighton & Hove Albion,Jason Steele,GK
+Everton,Mark Travers,GK
+Nottingham Forest,Omar Richards,DEF
+Ipswich Town,Ben Johnson,DEF
+Sunderland,Anthony Patterson,GK
+Everton,Adam Aznou,DEF
+Coventry City,Kaine Kesler-Hayden,DEF
+Sunderland,Melker Ellborg,GK
+Chelsea,Caleb Wiley,DEF
+Ipswich Town,Elkan Baggott,DEF
+Aston Villa,Oliwier Zych,GK
+Crystal Palace,Chadi Riad,DEF
+Coventry City,Bobby Thomas,DEF
+Aston Villa,Kosta Nedeljkovic,DEF
+Coventry City,Luke Woolfenden,DEF
+Liverpool,Freddie Woodman,GK
+Chelsea,Denner,DEF
+Coventry City,Jake Bidwell,DEF
+Coventry City,Jay Dasilva,DEF
+Coventry City,Miguel Ángel Brau,DEF
+Hull City,Cody Drameh,DEF
+Hull City,Lewie Coyle,DEF
+Hull City,Matty Jacob,DEF
+Ipswich Town,Darnell Furlong,DEF
+Ipswich Town,Harry Clarke,DEF
+Ipswich Town,Cieran Slicker,GK
+Crystal Palace,Walter Benítez,GK
+AFC Bournemouth,Matai Akinmboni,DEF
+Brentford,Benjamin Arthur,DEF
+Newcastle United,Alex Murphy,DEF
+Nottingham Forest,Zach Abbott,DEF
+AFC Bournemouth,Julián Araujo,DEF
+Chelsea,Gabriel Slonina,GK
+Chelsea,Mike Penders,GK
+Fulham,Benjamin Lecomte,GK
+Leeds United,Alex Cairns,GK
+Liverpool,Calvin Ramsay,DEF
+Sunderland,Simon Moore,GK
+Brentford,Hákon Valdimarsson,GK
+Liverpool,Vitezslav Jaros,GK
+AFC Bournemouth,Fraser Forster,GK
+Aston Villa,Joe Gauci,GK
+Chelsea,Teddy Sharman-Lowe,GK
+Crystal Palace,Remi Matthews,GK
+Manchester United,Harry Amass,DEF
+Manchester United,Tyler Fredricson,DEF
+Tottenham Hotspur,Brandon Austin,GK
+AFC Bournemouth,Julio Soler,DEF
+AFC Bournemouth,Alex Paulsen,GK
+AFC Bournemouth,Will Dennis,GK
+Brentford,Ji-soo Kim,DEF
+Brentford,Ellery Balcombe,GK
+Brentford,Julian Eyestone,GK
+Brentford,Matthew Cox,GK
+Brighton & Hove Albion,Carl Rushworth,GK
+Brighton & Hove Albion,Tom McGill,GK
+Chelsea,Aarón Anselmino,DEF
+Everton,Tom King,GK
+Liverpool,Harvey Davies,GK
+Manchester United,Dermot Mee,GK
+Manchester United,Tom Heaton,GK
+Newcastle United,Mark Gillespie,GK
+Sunderland,Aji Alese,DEF
+Sunderland,Timothée Pembélé,DEF
+Tottenham Hotspur,Luka Vuskovic,DEF
+Arsenal,Tommy Setford,GK
+Aston Villa,Andrés García,DEF
+Brentford,Benjamin Fredrick,DEF
+Brentford,Jayden Meghoma,DEF
+Brighton & Hove Albion,Eiran Cashin,DEF
+Crystal Palace,Caleb Kporha,DEF
+Leeds United,Isaac Schmidt,DEF
+Manchester City,Marcus Bettinelli,GK
+Sunderland,Arthur Masuaku,DEF
+Sunderland,Jenson Seelt,DEF
+Tottenham Hotspur,Ashley Phillips,DEF
+Tottenham Hotspur,Souza,DEF
+Manchester City,Josh Wilson-Esbrand,DEF
+Coventry City,Joel Latibeaudiere,DEF
+Coventry City,Ben Wilson,GK
+Crystal Palace,Owen Goodman,GK
+Hull City,Charlie Hughes,DEF
+Hull City,Paddy McNair,DEF
+Hull City,Semi Ajayi,DEF
+Hull City,Dillon Phillips,GK
+Hull City,Harvey Cartwright,GK
+Hull City,Thimothée Lo-Tutala,GK
+Ipswich Town,Cédric Kipré,DEF
+Leeds United,Maximilian Wöber,DEF
+Sunderland,Leo Hjelde,DEF

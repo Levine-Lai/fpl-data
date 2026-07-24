@@ -1,0 +1,21 @@
+team,player,market_value_eur,market_value_date,detailed_position,date_of_birth,source_url,override_method
+Brighton & Hove Albion,Costinha,7000000,2026-06-04,Right-Back,2000-03-26,https://www.transfermarkt.com/costinha/marktwertverlauf/spieler/539252,manual_transfermarkt_identity_correction
+Chelsea,Denner,5000000,2026-07-15,Left-Back,2008-02-25,https://www.transfermarkt.com/chelsea-fc/kader/verein/631/saison_id/2026,model_imputed_no_published_transfermarkt_value
+Coventry City,Jake Bidwell,600000,2026-05-28,Left-Back,1993-03-21,https://www.transfermarkt.com/coventry-city/kader/verein/990/saison_id/2026,manual_transfermarkt_override
+Coventry City,Liam Kitching,14000000,2026-05-28,Centre-Back,1999-09-25,https://www.transfermarkt.com/coventry-city/kader/verein/990/saison_id/2026,manual_transfermarkt_override
+Coventry City,Ben Wilson,300000,2026-05-28,Goalkeeper,1992-08-09,https://www.transfermarkt.com/coventry-city/marktwertanalyse/verein/990,manual_transfermarkt_override
+Coventry City,Ephron Mason-Clark,16000000,2026-05-28,Left Midfield,1999-08-25,https://www.transfermarkt.com/ephron-mason-clark/marktwertverlauf/spieler/466637,manual_transfermarkt_override
+Coventry City,Jack Rudoni,20000000,2026-05-28,Attacking Midfield,2001-06-14,https://www.transfermarkt.com/jack-rudoni/marktwertverlauf/spieler/662476,manual_transfermarkt_override
+Coventry City,Josh Eccles,9000000,2026-05-28,Central Midfield,2000-04-06,https://www.transfermarkt.com/coventry-city/marktwertanalyse/verein/990,manual_transfermarkt_override
+Coventry City,Raphael Borges Rodrigues,450000,2026-05-28,Left Winger,2003-09-11,https://www.transfermarkt.com/coventry-city/kader/verein/990/saison_id/2026,manual_transfermarkt_override
+Everton,Hayden Hackney,32000000,2026-05-28,Defensive Midfield,2002-06-26,https://www.transfermarkt.com/hayden-hackney/marktwertverlauf/spieler/538216,manual_transfermarkt_override
+Hull City,Charlie Hughes,10000000,2026-05-28,Centre-Back,2003-10-16,https://www.transfermarkt.com/hull-city/kader/verein/3008/saison_id/2026,manual_transfermarkt_override
+Hull City,Lewie Coyle,1200000,2026-05-28,Right-Back,1995-10-15,https://www.transfermarkt.com/hull-city/kader/verein/3008/saison_id/2026,manual_transfermarkt_override
+Hull City,Matty Jacob,400000,2026-05-28,Left-Back,2001-06-03,https://www.transfermarkt.com/hull-city/kader/verein/3008/saison_id/2026,manual_transfermarkt_override
+Hull City,Harvey Cartwright,150000,2026-05-28,Goalkeeper,2002-05-09,https://www.transfermarkt.com/hull-city/kader/verein/3008/saison_id/2026,manual_transfermarkt_override
+Hull City,Thimothée Lo-Tutala,400000,2026-05-28,Goalkeeper,2003-02-13,https://www.transfermarkt.com/hull-city/kader/verein/3008/saison_id/2026,manual_transfermarkt_override
+Ipswich Town,Elkan Baggott,200000,2026-05-28,Centre-Back,2002-10-23,https://www.transfermarkt.com/ipswich-town/marktwertanalyse/verein/677,manual_transfermarkt_override
+Ipswich Town,Cameron Humphreys,600000,2026-05-12,Central Midfield,2003-10-30,https://www.transfermarkt.com/cameron-humphreys/profil/spieler/871335,manual_transfermarkt_identity_correction
+Ipswich Town,Emersonn,8000000,2026-07-08,Centre-Forward,2004-07-16,https://www.transfermarkt.com/ipswich-town/startseite/verein/677/saison_id/2026,manual_transfermarkt_current_club_override
+Newcastle United,Ewen Jaouen,12000000,2026-06-10,Goalkeeper,2005-12-29,https://www.transfermarkt.com/newcastle-united/kader/verein/762/saison_id/2026,manual_transfermarkt_override
+Sunderland,Alan Browne,2000000,2026-05-28,Central Midfield,1995-04-15,https://www.transfermarkt.com/sunderland-afc/kader/verein/289/saison_id/2026,manual_transfermarkt_override

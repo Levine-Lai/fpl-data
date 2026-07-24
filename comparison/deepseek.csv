@@ -1,0 +1,591 @@
+﻿team,player,position,expected_price1,expected_price2,last_price,last_points
+Manchester City,Erling Haaland,FWD,12.73,12.5,14,239
+Chelsea,João Pedro,FWD,8.23,8.0,7.5,177
+Arsenal,Viktor Gyökeres,FWD,8.19,8.0,9,128
+Aston Villa,Ollie Watkins,FWD,8.08,8.0,9,167
+Liverpool,Alexander Isak,FWD,7.95,8.0,10.5,41
+Liverpool,Hugo Ekitiké,FWD,7.63,7.5,8.5,125
+Tottenham Hotspur,Richarlison,FWD,7.53,7.5,6.5,119
+Manchester United,Benjamin Sesko,FWD,7.33,7.5,7.5,111
+Tottenham Hotspur,Dominic Solanke,FWD,6.81,7.0,7.5,40
+Crystal Palace,Jean-Philippe Mateta,FWD,6.68,6.5,7.5,114
+Manchester United,Joshua Zirkzee,FWD,6.53,6.5,6,42
+Brentford,Igor Thiago,FWD,6.51,6.5,6,181
+AFC Bournemouth,Evanilson,FWD,6.46,6.5,7,115
+Arsenal,Kai Havertz,FWD,6.40,6.5,7.5,36
+Arsenal,Gabriel Jesus,FWD,6.37,6.5,6.5,24
+Leeds United,Dominic Calvert-Lewin,FWD,6.37,6.5,5.5,142
+Brentford,Callum Wilson,FWD,6.23,6.0,6,80
+Crystal Palace,Jørgen Strand Larsen,FWD,6.22,6.0,6.5,75
+Newcastle United,Yoane Wissa,FWD,6.18,6.0,7.5,27
+Nottingham Forest,Chris Wood,FWD,6.15,6.0,7.5,41
+Brighton & Hove Albion,Danny Welbeck,FWD,6.14,6.0,6.5,126
+Everton,Thierno Barry,FWD,6.01,6.0,6,95
+Newcastle United,William Osula,FWD,6.01,6.0,5.5,76
+Sunderland,Brian Brobbey,FWD,6.01,6.0,5.5,92
+Chelsea,Liam Delap,FWD,5.96,6.0,6.5,45
+Chelsea,Nicolas Jackson,FWD,5.95,6.0,6.5,0
+Nottingham Forest,Igor Jesus,FWD,5.93,6.0,6,114
+Chelsea,David Datro Fofana,FWD,5.80,6.0,,
+Everton,Beto,FWD,5.78,6.0,5.5,104
+Leeds United,Lukas Nmecha,FWD,5.78,6.0,5,73
+Newcastle United,Nick Woltemade,FWD,5.73,5.5,7,108
+Manchester United,Chido Obi,FWD,5.58,5.5,4.5,0
+Sunderland,Wilson Isidor,FWD,5.51,5.5,5.5,74
+Chelsea,Emmanuel Emegha,FWD,5.50,5.5,,
+Nottingham Forest,Taiwo Awoniyi,FWD,5.49,5.5,5.5,43
+Manchester United,Ethan Wheatley,FWD,5.34,5.5,4.5,0
+AFC Bournemouth,Junior Kroupi,FWD,5.25,5.0,4.5,113
+Brighton & Hove Albion,Evan Ferguson,FWD,5.23,5.0,5.5,0
+AFC Bournemouth,Enes Ünal,FWD,5.22,5.0,5.5,27
+Ipswich Town,George Hirst,FWD,5.21,5.0,,
+Sunderland,Ahmed Abdullahi,FWD,5.18,5.0,4.5,0
+Sunderland,Luís Semedo,FWD,5.18,5.0,4.5,0
+Coventry City,Haji Wright,FWD,5.14,5.0,,
+Brighton & Hove Albion,Charalampos Kostoulas,FWD,5.13,5.0,5,35
+Tottenham Hotspur,Dane Scarlett,FWD,5.09,5.0,4.5,2
+Chelsea,Marc Guiu,FWD,5.04,5.0,4.5,13
+Fulham,Rodrigo Muniz,FWD,5.01,5.0,5.5,36
+Leeds United,Joël Piroe,FWD,4.98,5.0,5.5,17
+Crystal Palace,Eddie Nketiah,FWD,4.92,5.0,5.5,23
+Brighton & Hove Albion,Stefanos Tzimas,FWD,4.86,5.0,5.5,16
+Aston Villa,Tammy Abraham,FWD,4.78,5.0,6,23
+Leeds United,Mateo Joseph,FWD,4.73,4.5,5,0
+Hull City,Abu Kamara,FWD,4.71,4.5,,
+AFC Bournemouth,Daniel Jebbison,FWD,4.61,4.5,,
+Nottingham Forest,Arnaud Kalimuendo,FWD,4.60,4.5,6,9
+Fulham,Jonah Kusi-Asare,FWD,4.56,4.5,4.5,6
+Brentford,Kaye Furo,FWD,4.51,4.5,4.5,1
+Coventry City,Brandon Thomas-Asante,FWD,4.51,4.5,,
+Coventry City,Ellis Simms,FWD,4.51,4.5,,
+Coventry City,Norman Bassette,FWD,4.51,4.5,,
+Hull City,Enis Destan,FWD,4.51,4.5,,
+Hull City,Mason Burstow,FWD,4.51,4.5,,
+Hull City,Oli McBurnie,FWD,4.51,4.5,,
+Ipswich Town,Ali Al-Hamadi,FWD,4.51,4.5,,
+Ipswich Town,Chuba Akpom,FWD,4.51,4.5,,
+Manchester United,Bruno Fernandes,MID,9.40,9.5,9,235
+Chelsea,Cole Palmer,MID,8.77,9.0,10.5,114
+Arsenal,Bukayo Saka,MID,8.54,8.5,10,157
+Manchester United,Bryan Mbeumo,MID,7.95,8.0,8,148
+Manchester United,Matheus Cunha,MID,7.95,8.0,8,143
+Manchester City,Antoine Semenyo,MID,7.50,7.5,7,202
+Arsenal,Declan Rice,MID,7.48,7.5,6.5,184
+Manchester City,Phil Foden,MID,7.44,7.5,8,131
+Manchester City,Omar Marmoush,MID,7.39,7.5,8.5,56
+Liverpool,Florian Wirtz,MID,7.37,7.5,8.5,125
+Manchester City,Jérémy Doku,MID,7.27,7.0,6.5,120
+Arsenal,Martin Ødegaard,MID,7.14,7.0,8,74
+Tottenham Hotspur,Mathys Tel,MID,7.14,7.0,6.5,78
+Manchester City,Nico González,MID,7.04,7.0,6,63
+Manchester City,Jack Grealish,MID,6.99,7.0,6.5,79
+Manchester City,Rodri,MID,6.99,7.0,6.5,69
+Arsenal,Eberechi Eze,MID,6.92,7.0,7.5,113
+Liverpool,Cody Gakpo,MID,6.92,7.0,7.5,131
+Manchester City,Elliot Anderson,MID,6.83,7.0,5.5,180
+Tottenham Hotspur,Mateus Fernandes,MID,6.83,7.0,5.5,135
+Tottenham Hotspur,Rodrigo Bentancur,MID,6.81,7.0,5.5,86
+Manchester City,Rayan Cherki,MID,6.77,7.0,6.5,135
+Manchester United,Amad Diallo,MID,6.77,7.0,6.5,91
+Manchester United,Mason Mount,MID,6.76,7.0,6,58
+Tottenham Hotspur,Mohammed Kudus,MID,6.76,7.0,6.5,75
+Chelsea,Pedro Neto,MID,6.70,6.5,7,125
+Arsenal,Leandro Trossard,MID,6.69,6.5,7,119
+Arsenal,Noni Madueke,MID,6.69,6.5,7,72
+Tottenham Hotspur,Archie Gray,MID,6.59,6.5,5,61
+Liverpool,Ryan Gravenberch,MID,6.53,6.5,5.5,144
+Manchester United,Marcus Rashford,MID,6.49,6.5,7,0
+Chelsea,Enzo Fernández,MID,6.48,6.5,6.5,157
+Liverpool,Dominik Szoboszlai,MID,6.48,6.5,6.5,160
+Chelsea,Alejandro Garnacho,MID,6.47,6.5,6.5,56
+Liverpool,Alexis Mac Allister,MID,6.47,6.5,6.5,108
+Nottingham Forest,Morgan Gibbs-White,MID,6.43,6.5,7.5,188
+Manchester City,Savinho,MID,6.39,6.5,7,43
+Liverpool,Víctor Muñoz,MID,6.32,6.5,,
+Tottenham Hotspur,Xavi Simons,MID,6.32,6.5,7,80
+Manchester City,Tijjani Reijnders,MID,6.31,6.5,5.5,92
+Manchester United,Kobbie Mainoo,MID,6.31,6.5,5,73
+Tottenham Hotspur,Lucas Bergvall,MID,6.31,6.5,5.5,49
+Tottenham Hotspur,Wilson Odobert,MID,6.31,6.5,5.5,46
+Aston Villa,Morgan Rogers,MID,6.21,6.0,7,169
+Brentford,Kevin Schade,MID,6.20,6.0,7,125
+Arsenal,Gabriel Martinelli,MID,6.19,6.0,7,57
+Chelsea,Estêvão,MID,6.19,6.0,6.5,58
+Chelsea,Jamie Gittens,MID,6.17,6.0,6.5,25
+Tottenham Hotspur,Dejan Kulusevski,MID,6.09,6.0,6.5,0
+Tottenham Hotspur,Sandro Tonali,MID,6.05,6.0,5.5,81
+Tottenham Hotspur,Manor Solomon,MID,6.04,6.0,5.5,0
+AFC Bournemouth,Marcus Tavernier,MID,6.03,6.0,5.5,137
+Arsenal,Martín Zubimendi,MID,6.03,6.0,5.5,133
+Brentford,Gustavo Nunes,MID,6.03,6.0,5,0
+Chelsea,Moisés Caicedo,MID,6.03,6.0,5.5,110
+Leeds United,Brenden Aaronson,MID,6.03,6.0,5.5,126
+Leeds United,Harry Wilson,MID,6.03,6.0,5.5,168
+Aston Villa,John McGinn,MID,6.02,6.0,5.5,103
+Liverpool,Federico Chiesa,MID,6.00,6.0,6.5,37
+Tottenham Hotspur,Conor Gallagher,MID,5.99,6.0,5.5,44
+Everton,Iliman Ndiaye,MID,5.98,6.0,6.5,128
+Fulham,Alex Iwobi,MID,5.98,6.0,6.5,103
+Newcastle United,Bruno Guimarães,MID,5.98,6.0,6.5,154
+Crystal Palace,Ismaïla Sarr,MID,5.97,6.0,6.5,117
+Newcastle United,Harvey Barnes,MID,5.97,6.0,6.5,106
+Newcastle United,Jacob Murphy,MID,5.97,6.0,6.5,82
+Arsenal,Mikel Merino,MID,5.96,6.0,6,67
+Coventry City,Raphael Borges Rodrigues,MID,5.96,6.0,,
+Tottenham Hotspur,Pape Matar Sarr,MID,5.82,6.0,5,71
+AFC Bournemouth,Alex Scott,MID,5.81,6.0,5,136
+Everton,James Garner,MID,5.81,6.0,5,159
+Manchester City,Kalvin Phillips,MID,5.81,6.0,5,0
+Manchester United,Manuel Ugarte,MID,5.81,6.0,5,38
+Sunderland,Granit Xhaka,MID,5.81,6.0,5,124
+Tottenham Hotspur,Mikey Moore,MID,5.81,6.0,5,0
+Brentford,Jordan Henderson,MID,5.80,6.0,5,76
+Brentford,Mathias Jensen,MID,5.80,6.0,5,98
+Crystal Palace,Adam Wharton,MID,5.80,6.0,5,112
+Everton,Kiernan Dewsbury-Hall,MID,5.80,6.0,5,151
+Brighton & Hove Albion,Pascal Groß,MID,5.77,6.0,5.5,78
+Manchester City,Claudio Echeverri,MID,5.76,6.0,5.5,0
+Brentford,Dango Ouattara,MID,5.75,5.5,6,136
+Brentford,Jaidon Anthony,MID,5.75,5.5,5.5,127
+Brentford,Mikkel Damsgaard,MID,5.75,5.5,6,113
+Brighton & Hove Albion,Yankuba Minteh,MID,5.75,5.5,6,117
+Fulham,Emile Smith Rowe,MID,5.75,5.5,6,80
+Tottenham Hotspur,James Maddison,MID,5.75,5.5,7,3
+Arsenal,Fábio Vieira,MID,5.74,5.5,5.5,0
+Aston Villa,Emiliano Buendía,MID,5.74,5.5,5.5,102
+Aston Villa,Youri Tielemans,MID,5.74,5.5,6,68
+Fulham,Ryan Sessegnon,MID,5.74,5.5,5.5,95
+Liverpool,Curtis Jones,MID,5.74,5.5,5.5,81
+Nottingham Forest,Callum Hudson-Odoi,MID,5.74,5.5,6,88
+Nottingham Forest,Dan Ndoye,MID,5.74,5.5,6,50
+AFC Bournemouth,Justin Kluivert,MID,5.69,5.5,7,41
+Aston Villa,Evann Guessand,MID,5.69,5.5,6.5,44
+Crystal Palace,Brennan Johnson,MID,5.69,5.5,7,65
+Newcastle United,Anthony Elanga,MID,5.69,5.5,7,48
+Brighton & Hove Albion,Mats Wieffer,MID,5.66,5.5,5,94
+Manchester City,Mateo Kovacic,MID,5.66,5.5,6,9
+Everton,Tim Iroegbunam,MID,5.65,5.5,5,68
+Liverpool,Harvey Elliott,MID,5.65,5.5,5.5,5
+Manchester United,Toby Collyer,MID,5.59,5.5,4.5,0
+Tottenham Hotspur,Min-hyeok Yang,MID,5.59,5.5,4.5,0
+Newcastle United,Lewis Miley,MID,5.57,5.5,4.5,72
+Fulham,Sander Berge,MID,5.53,5.5,5,91
+Leeds United,Ethan Ampadu,MID,5.53,5.5,5,134
+AFC Bournemouth,Tyler Adams,MID,5.52,5.5,5,77
+Brighton & Hove Albion,Diego Gómez,MID,5.52,5.5,5,97
+Brighton & Hove Albion,Jack Hinshelwood,MID,5.52,5.5,5.5,91
+Brighton & Hove Albion,Yasin Ayari,MID,5.52,5.5,5,98
+Crystal Palace,Daichi Kamada,MID,5.52,5.5,5,67
+Fulham,Kevin,MID,5.52,5.5,6,49
+Leeds United,Noah Okafor,MID,5.52,5.5,5.5,109
+Leeds United,Sean Longstaff,MID,5.52,5.5,5,56
+Nottingham Forest,Ibrahim Sangaré,MID,5.52,5.5,5,89
+Chelsea,Geovany Quenda,MID,5.51,5.5,,
+Chelsea,Mykhaylo Mudryk,MID,5.51,5.5,5,0
+Manchester United,Dan Gore,MID,5.51,5.5,,
+Sunderland,Simon Adingra,MID,5.51,5.5,5.5,34
+Brighton & Hove Albion,Georginio Rutter,MID,5.48,5.5,6,87
+Aston Villa,Leon Bailey,MID,5.47,5.5,5.5,21
+Brighton & Hove Albion,Kaoru Mitoma,MID,5.47,5.5,6.5,62
+Everton,Dwight McNeil,MID,5.47,5.5,6,53
+Newcastle United,Joelinton,MID,5.47,5.5,6,73
+Arsenal,Reiss Nelson,MID,5.43,5.5,5,13
+Manchester City,Jeremy Monga,MID,5.42,5.5,,
+Chelsea,Roméo Lavia,MID,5.39,5.5,5,13
+Manchester United,Tyler Fletcher,MID,5.33,5.5,4.5,2
+Sunderland,Enzo Le Fée,MID,5.31,5.5,5,147
+Sunderland,Noah Sadiki,MID,5.31,5.5,5,80
+Leeds United,Anton Stach,MID,5.30,5.5,5,137
+AFC Bournemouth,David Brooks,MID,5.29,5.0,5,59
+Chelsea,Andrey Santos,MID,5.29,5.0,4.5,47
+Crystal Palace,Will Hughes,MID,5.29,5.0,5,45
+Fulham,Josh King,MID,5.29,5.0,4.5,63
+Liverpool,Rio Ngumoha,MID,5.29,5.0,4.5,43
+Nottingham Forest,Nicolás Domínguez,MID,5.29,5.0,5,48
+Sunderland,Chemsdine Talbi,MID,5.29,5.0,5,83
+AFC Bournemouth,Amine Adli,MID,5.27,5.0,5.5,67
+AFC Bournemouth,Rayan,MID,5.27,5.0,5.5,67
+Newcastle United,Jacob Ramsey,MID,5.25,5.0,5.5,62
+Sunderland,Habib Diarra,MID,5.25,5.0,5.5,65
+Aston Villa,Samuel Iling-Junior,MID,5.24,5.0,5.5,0
+Brighton & Hove Albion,Brajan Gruda,MID,5.24,5.0,5.5,35
+Everton,Carlos Alcaraz,MID,5.24,5.0,5.5,29
+Fulham,Oscar Bobb,MID,5.24,5.0,5.5,42
+Leeds United,Daniel James,MID,5.24,5.0,5.5,23
+Leeds United,Wilfried Gnonto,MID,5.24,5.0,5.5,32
+Ipswich Town,Jack Clarke,MID,5.22,5.0,,
+Manchester United,Jack Fletcher,MID,5.19,5.0,4.5,3
+Liverpool,Wataru Endo,MID,5.18,5.0,5,12
+Arsenal,Max Dowman,MID,5.16,5.0,4.5,16
+Leeds United,Ao Tanaka,MID,5.16,5.0,5,67
+Leeds United,Ilia Gruev,MID,5.12,5.0,5,56
+Arsenal,Christian Nørgaard,MID,5.11,5.0,5.5,7
+Aston Villa,Boubacar Kamara,MID,5.05,5.0,5,61
+Nottingham Forest,James McAtee,MID,5.03,5.0,5.5,17
+AFC Bournemouth,Ryan Christie,MID,5.02,5.0,5,47
+Aston Villa,Amadou Onana,MID,5.02,5.0,5,76
+Aston Villa,Lewis Dobbin,MID,5.02,5.0,5,0
+Aston Villa,Ross Barkley,MID,5.02,5.0,5,56
+Brentford,Vitaly Janelt,MID,5.02,5.0,5,74
+Brighton & Hove Albion,Amario Cozier-Duberry,MID,5.02,5.0,,
+Brighton & Hove Albion,Carlos Baleba,MID,5.02,5.0,5,56
+Brighton & Hove Albion,Ibrahim Osman,MID,5.02,5.0,,
+Brighton & Hove Albion,Malick Yalcouyé,MID,5.02,5.0,5,0
+Brighton & Hove Albion,Rodrigo Rêgo,MID,5.02,5.0,,
+Brighton & Hove Albion,Zadok Yohanna,MID,5.02,5.0,,
+Crystal Palace,Cheick Doucouré,MID,5.02,5.0,5,0
+Crystal Palace,Jefferson Lerma,MID,5.02,5.0,5,69
+Crystal Palace,Yéremy Pino,MID,5.02,5.0,6,77
+Everton,Hayden Hackney,MID,5.02,5.0,,
+Fulham,Saša Lukić,MID,5.02,5.0,5,67
+Fulham,Tom Cairney,MID,5.02,5.0,5,41
+Leeds United,Largie Ramazani,MID,5.02,5.0,5,0
+Newcastle United,Bazoumana Touré,MID,5.02,5.0,,
+Newcastle United,Joe Willock,MID,5.02,5.0,5,38
+Newcastle United,Sean Steur,MID,5.02,5.0,,
+Nottingham Forest,Omari Hutchinson,MID,5.02,5.0,5.5,82
+Sunderland,Chris Rigg,MID,5.02,5.0,5,36
+Everton,Merlin Röhl,MID,5.01,5.0,5,36
+Liverpool,Stefan Bajcetic,MID,5.01,5.0,4.5,0
+Nottingham Forest,Dilane Bakwa,MID,5.01,5.0,6,26
+Brighton & Hove Albion,Matt O'Riley,MID,4.95,5.0,5.5,16
+Sunderland,Nilson Angulo,MID,4.92,5.0,5,13
+Sunderland,Romaine Mundle,MID,4.92,5.0,5,14
+Arsenal,Ethan Nwaneri,MID,4.90,5.0,5.5,8
+Everton,Tyrique George,MID,4.87,5.0,5,16
+Liverpool,Trey Nyoni,MID,4.81,5.0,4.5,6
+Brentford,Yunus Konak,MID,4.79,5.0,4.5,0
+Crystal Palace,David Ozoh,MID,4.79,5.0,4.5,0
+Crystal Palace,Jesurun Rak-Sakyi,MID,4.79,5.0,4.5,0
+Crystal Palace,Justin Devenny,MID,4.79,5.0,4.5,36
+Crystal Palace,Matheus França,MID,4.79,5.0,4.5,0
+Everton,Harrison Armstrong,MID,4.79,5.0,4.5,21
+Leeds United,Charlie Crew,MID,4.79,5.0,4.5,0
+Leeds United,Joe Gelhardt,MID,4.79,5.0,4.5,0
+Nottingham Forest,Ryan Yates,MID,4.79,5.0,5,30
+Sunderland,Abdoullah Ba,MID,4.79,5.0,4.5,0
+Sunderland,Alan Browne,MID,4.79,5.0,4.5,0
+Leeds United,Jack Harrison,MID,4.78,5.0,5.5,12
+Ipswich Town,Cameron Humphreys,MID,4.73,4.5,,
+Coventry City,Loum Tchaouna,MID,4.72,4.5,5,59
+Hull City,Kieran Dowell,MID,4.72,4.5,,
+Ipswich Town,Jack Taylor,MID,4.72,4.5,,
+Ipswich Town,Jaden Philogene,MID,4.72,4.5,,
+Ipswich Town,Kasey McAteer,MID,4.72,4.5,,
+Ipswich Town,Wes Burns,MID,4.72,4.5,,
+AFC Bournemouth,Alex Tóth,MID,4.65,4.5,5,8
+AFC Bournemouth,Ben Gannon-Doak,MID,4.62,4.5,5,11
+Brentford,Fábio Carvalho,MID,4.62,4.5,5,13
+Brighton & Hove Albion,Tom Watson,MID,4.58,4.5,5,5
+Aston Villa,Alysson,MID,4.57,4.5,5,3
+Crystal Palace,Romain Esse,MID,4.56,4.5,5,4
+Chelsea,Dário Essugo,MID,4.54,4.5,4.5,1
+Coventry City,Ephron Mason-Clark,MID,4.53,4.5,,
+Coventry City,Frank Onyeka,MID,4.53,4.5,5,12
+Coventry City,Jack Rudoni,MID,4.53,4.5,,
+Coventry City,Jahnoah Markelo,MID,4.53,4.5,,
+Coventry City,Josh Eccles,MID,4.53,4.5,,
+Coventry City,Kai Andrews,MID,4.53,4.5,,
+Coventry City,Matt Grimes,MID,4.53,4.5,,
+Coventry City,Tatsuhiro Sakamoto,MID,4.53,4.5,,
+Coventry City,Victor Torp,MID,4.53,4.5,,
+Hull City,Abdülkadir Ömür,MID,4.53,4.5,,
+Hull City,Darko Gyabi,MID,4.53,4.5,4.5,0
+Hull City,David Akintola,MID,4.53,4.5,,
+Hull City,Eliot Matazo,MID,4.53,4.5,,
+Hull City,Liam Millar,MID,4.53,4.5,,
+Hull City,Matt Crooks,MID,4.53,4.5,,
+Hull City,Mohamed Belloumi,MID,4.53,4.5,,
+Hull City,Regan Slater,MID,4.53,4.5,,
+Ipswich Town,Anis Mehmeti,MID,4.53,4.5,,
+Ipswich Town,Azor Matusiwa,MID,4.53,4.5,,
+Ipswich Town,Chiedozie Ogbene,MID,4.53,4.5,,
+Ipswich Town,Marcelino Núñez,MID,4.53,4.5,,
+Ipswich Town,Sammie Szmodics,MID,4.53,4.5,,
+Ipswich Town,Sindre Walle Egeli,MID,4.53,4.5,,
+AFC Bournemouth,Ben Winterburn,MID,4.52,4.5,4.5,1
+AFC Bournemouth,Lewis Cook,MID,4.52,4.5,5,40
+Brentford,Antoni Milambo,MID,4.52,4.5,5.5,1
+Brentford,Josh Dasilva,MID,4.52,4.5,5,2
+Brentford,Yegor Yarmolyuk,MID,4.52,4.5,5,104
+Brighton & Hove Albion,Facundo Buonanotte,MID,4.52,4.5,5,3
+Crystal Palace,Rio Cardines,MID,4.52,4.5,4.5,2
+Everton,Tyler Dibling,MID,4.52,4.5,5.5,18
+Fulham,Harrison Reed,MID,4.52,4.5,4.5,15
+Fulham,Luke Harris,MID,4.52,4.5,4.5,0
+Newcastle United,Joe White,MID,4.52,4.5,4.5,0
+Nottingham Forest,Eric da Silva Moreira,MID,4.52,4.5,4.5,0
+Sunderland,Jocelin Ta Bi,MID,4.52,4.5,5,1
+Arsenal,Gabriel,DEF,6.71,6.5,6,209
+Manchester City,Matheus Nunes,DEF,6.29,6.0,5.5,154
+Manchester City,Abdukodir Khusanov,DEF,6.28,6.0,5.5,67
+Liverpool,Virgil van Dijk,DEF,6.22,6.0,6,175
+Manchester City,Nico O'Reilly,DEF,6.06,6.0,5,160
+Tottenham Hotspur,Cristian Romero,DEF,6.05,6.0,5,91
+Manchester City,Josko Gvardiol,DEF,6.00,6.0,6,79
+Arsenal,Jurriën Timber,DEF,5.98,6.0,5.5,149
+Chelsea,Reece James,DEF,5.98,6.0,5.5,115
+Arsenal,Riccardo Calafiori,DEF,5.97,6.0,5.5,109
+Manchester City,Marc Guéhi,DEF,5.84,6.0,4.5,179
+Manchester United,Luke Shaw,DEF,5.84,6.0,4.5,113
+Tottenham Hotspur,Jan Paul van Hecke,DEF,5.84,6.0,4.5,148
+Tottenham Hotspur,Marcos Senesi,DEF,5.84,6.0,4.5,175
+Tottenham Hotspur,Micky van de Ven,DEF,5.84,6.0,4.5,116
+Manchester United,Patrick Dorgu,DEF,5.83,6.0,4.5,95
+Tottenham Hotspur,Djed Spence,DEF,5.83,6.0,4.5,78
+Tottenham Hotspur,Kevin Danso,DEF,5.83,6.0,4.5,63
+Manchester United,Harry Maguire,DEF,5.82,6.0,4.5,90
+Manchester United,Leny Yoro,DEF,5.82,6.0,4.5,56
+Tottenham Hotspur,Pedro Porro,DEF,5.79,6.0,5.5,117
+Manchester City,Rúben Dias,DEF,5.78,6.0,5.5,113
+Chelsea,Malo Gusto,DEF,5.76,6.0,5,96
+Chelsea,Trevoh Chalobah,DEF,5.76,6.0,5,136
+Arsenal,William Saliba,DEF,5.71,5.5,6,137
+Liverpool,Milos Kerkez,DEF,5.71,5.5,6,85
+Liverpool,Jeremie Frimpong,DEF,5.70,5.5,6,63
+Tottenham Hotspur,Andrew Robertson,DEF,5.70,5.5,6,55
+Manchester United,Lisandro Martínez,DEF,5.55,5.5,5,51
+Manchester United,Matthijs de Ligt,DEF,5.55,5.5,5,43
+Manchester United,Noussair Mazraoui,DEF,5.55,5.5,5,53
+Chelsea,Wesley Fofana,DEF,5.52,5.5,4.5,65
+Everton,James Tarkowski,DEF,5.50,5.5,5.5,170
+Manchester City,Rayan Aït-Nouri,DEF,5.50,5.5,6,60
+Arsenal,Ben White,DEF,5.47,5.5,5.5,45
+Arsenal,Cristhian Mosquera,DEF,5.47,5.5,5.5,40
+Arsenal,Myles Lewis-Skelly,DEF,5.47,5.5,5.5,29
+Manchester United,Diogo Dalot,DEF,5.34,5.5,4.5,111
+Tottenham Hotspur,Destiny Udogie,DEF,5.33,5.5,4.5,29
+Chelsea,Axel Disasi,DEF,5.32,5.5,4.5,49
+Chelsea,Caleb Wiley,DEF,5.32,5.5,,
+Manchester City,Issa Kaboré,DEF,5.32,5.5,,
+Manchester City,Josh Wilson-Esbrand,DEF,5.32,5.5,,
+Manchester United,Diego León,DEF,5.32,5.5,4.5,0
+Crystal Palace,Maxence Lacroix,DEF,5.27,5.0,5,154
+Everton,Jake O'Brien,DEF,5.27,5.0,5,116
+Manchester City,Vitor Reis,DEF,5.27,5.0,5,0
+Chelsea,Jorrel Hato,DEF,5.25,5.0,5,19
+Liverpool,Conor Bradley,DEF,5.25,5.0,5,42
+Newcastle United,Sven Botman,DEF,5.25,5.0,5,89
+Liverpool,Joe Gomez,DEF,5.24,5.0,5,33
+Liverpool,Konstantinos Tsimikas,DEF,5.24,5.0,5,0
+Manchester United,Ayden Heaven,DEF,5.10,5.0,4,42
+Tottenham Hotspur,Ashley Phillips,DEF,5.09,5.0,4,0
+Tottenham Hotspur,Kota Takai,DEF,5.09,5.0,4,0
+Tottenham Hotspur,Luka Vuskovic,DEF,5.09,5.0,4,0
+Aston Villa,Matty Cash,DEF,5.05,5.0,4.5,117
+Brentford,Michael Kayode,DEF,5.05,5.0,4.5,113
+Brighton & Hove Albion,Ferdi Kadıoğlu,DEF,5.05,5.0,4.5,118
+Brighton & Hove Albion,Lewis Dunk,DEF,5.05,5.0,4.5,100
+Brighton & Hove Albion,Pascal Struijk,DEF,5.05,5.0,4.5,108
+Fulham,Joachim Andersen,DEF,5.05,5.0,4.5,123
+Brentford,Sepp van den Berg,DEF,5.04,5.0,4.5,113
+Crystal Palace,Chris Richards,DEF,5.04,5.0,4.5,128
+Everton,Michael Keane,DEF,5.04,5.0,4.5,131
+Fulham,Calvin Bassey,DEF,5.04,5.0,4.5,103
+Leeds United,Jayden Bogle,DEF,5.04,5.0,4.5,96
+Brentford,Kristoffer Ajer,DEF,5.03,5.0,4.5,76
+Brentford,Rico Henry,DEF,5.03,5.0,4.5,52
+Fulham,Kenny Tete,DEF,5.03,5.0,4.5,81
+Fulham,Timothy Castagne,DEF,5.03,5.0,4.5,61
+Leeds United,James Justin,DEF,5.03,5.0,4,94
+Nottingham Forest,Morato,DEF,5.03,5.0,4.5,53
+Arsenal,Piero Hincapié,DEF,5.02,5.0,5.5,87
+Chelsea,Denner,DEF,5.02,5.0,,
+Chelsea,Marco Palestra,DEF,5.02,5.0,,
+Liverpool,Giovanni Leoni,DEF,5.02,5.0,5,0
+Liverpool,Jérémy Jacquet,DEF,5.02,5.0,,
+Manchester City,Juma Bah,DEF,5.02,5.0,,
+Nottingham Forest,Nikola Milenković,DEF,5.00,5.0,5.5,119
+Chelsea,Benoît Badiashile,DEF,4.99,5.0,4.5,7
+Crystal Palace,Daniel Muñoz,DEF,4.99,5.0,5.5,136
+Newcastle United,Lewis Hall,DEF,4.98,5.0,5.5,79
+Nottingham Forest,Murillo,DEF,4.98,5.0,5.5,83
+Tottenham Hotspur,Ben Davies,DEF,4.96,5.0,4.5,10
+Tottenham Hotspur,Souza,DEF,4.96,5.0,4,3
+Manchester City,Max Alleyne,DEF,4.95,5.0,4.5,5
+Manchester City,Rico Lewis,DEF,4.95,5.0,5,19
+Leeds United,Joe Rodon,DEF,4.82,5.0,4,109
+Manchester United,Harry Amass,DEF,4.82,5.0,4,0
+AFC Bournemouth,James Hill,DEF,4.81,5.0,4,110
+Chelsea,Aarón Anselmino,DEF,4.79,5.0,4,0
+Chelsea,Josh Acheampong,DEF,4.79,5.0,4,39
+Liverpool,Calvin Ramsay,DEF,4.79,5.0,4,0
+Crystal Palace,Tyrick Mitchell,DEF,4.78,5.0,5,135
+Nottingham Forest,Neco Williams,DEF,4.78,5.0,5,128
+Brentford,Nathan Collins,DEF,4.77,5.0,5,129
+Everton,Vitaliy Mykolenko,DEF,4.77,5.0,5,95
+Newcastle United,Malick Thiaw,DEF,4.77,5.0,5,126
+Brentford,Keane Lewis-Potter,DEF,4.76,5.0,5,115
+Fulham,Antonee Robinson,DEF,4.76,5.0,5,65
+Newcastle United,Dan Burn,DEF,4.76,5.0,5,93
+Ipswich Town,Leif Davis,DEF,4.75,4.5,,
+Newcastle United,Tino Livramento,DEF,4.75,4.5,5,59
+Nottingham Forest,Ola Aina,DEF,4.75,4.5,5,67
+Chelsea,Mamadou Sarr,DEF,4.62,4.5,4.5,3
+AFC Bournemouth,Adrien Truffert,DEF,4.55,4.5,4.5,165
+Aston Villa,Ezri Konsa,DEF,4.55,4.5,4.5,100
+Sunderland,Trai Hume,DEF,4.55,4.5,4.5,110
+AFC Bournemouth,Álex Jiménez,DEF,4.54,4.5,4.5,74
+Sunderland,Nordi Mukiele,DEF,4.54,4.5,4,151
+AFC Bournemouth,Adam Smith,DEF,4.53,4.5,4.5,58
+AFC Bournemouth,Bafodé Diakité,DEF,4.53,4.5,4.5,46
+Aston Villa,Ian Maatsen,DEF,4.53,4.5,4.5,54
+Aston Villa,Lucas Digne,DEF,4.53,4.5,4.5,97
+Aston Villa,Modou Kéba Cissé,DEF,4.53,4.5,,
+Aston Villa,Pau Torres,DEF,4.53,4.5,4.5,64
+Aston Villa,Tyrone Mings,DEF,4.53,4.5,4.5,50
+Aston Villa,Victor Lindelöf,DEF,4.53,4.5,4.5,29
+Brentford,Jannik Schuster,DEF,4.53,4.5,,
+Brighton & Hove Albion,Costinha,DEF,4.53,4.5,,
+Brighton & Hove Albion,Igor Julio,DEF,4.53,4.5,4.5,6
+Brighton & Hove Albion,Maxim De Cuyper,DEF,4.53,4.5,4.5,84
+Brighton & Hove Albion,Michael Svoboda,DEF,4.53,4.5,,
+Crystal Palace,Jaydee Canvot,DEF,4.53,4.5,4.5,72
+Crystal Palace,Óscar Mingueza,DEF,4.53,4.5,,
+Everton,Adam Aznou,DEF,4.53,4.5,4.5,0
+Fulham,Jorge Cuenca,DEF,4.53,4.5,4.5,39
+Nottingham Forest,Nicolò Savona,DEF,4.53,4.5,4.5,39
+Nottingham Forest,Omar Richards,DEF,4.53,4.5,4.5,0
+Nottingham Forest,Tyler Bindon,DEF,4.53,4.5,,
+Sunderland,Dan Ballard,DEF,4.53,4.5,4.5,116
+Brighton & Hove Albion,Olivier Boscagli,DEF,4.52,4.5,4.5,39
+Chelsea,Tosin Adarabioyo,DEF,4.52,4.5,4.5,34
+Fulham,Issa Diop,DEF,4.52,4.5,4.5,31
+Nottingham Forest,Jair Cunha,DEF,4.52,4.5,4.5,13
+Newcastle United,Fabian Schär,DEF,4.48,4.5,5.5,51
+Chelsea,Levi Colwill,DEF,4.47,4.5,5,8
+Everton,Jarrad Branthwaite,DEF,4.47,4.5,5.5,32
+Hull City,Charlie Hughes,DEF,4.45,4.5,,
+AFC Bournemouth,Veljko Milosavljevic,DEF,4.39,4.5,4.5,19
+Nottingham Forest,Luca Netz,DEF,4.38,4.5,4.5,11
+Brentford,Ethan Pinnock,DEF,4.35,4.5,4.5,14
+Crystal Palace,Borna Sosa,DEF,4.35,4.5,5,6
+Manchester United,Tyler Fredricson,DEF,4.34,4.5,4,1
+Leeds United,Gabriel Gudmundsson,DEF,4.32,4.5,4,68
+Sunderland,Omar Alderete,DEF,4.32,4.5,4,125
+Sunderland,Reinildo Mandava,DEF,4.31,4.5,4,74
+AFC Bournemouth,Julián Araujo,DEF,4.30,4.5,4,0
+AFC Bournemouth,Matai Akinmboni,DEF,4.30,4.5,4,0
+Aston Villa,Lamare Bogarde,DEF,4.30,4.5,4,40
+Brentford,Aaron Hickey,DEF,4.30,4.5,4,37
+Brentford,Benjamin Arthur,DEF,4.30,4.5,4,0
+Brentford,Benjamin Fredrick,DEF,4.30,4.5,4,0
+Crystal Palace,Chadi Riad,DEF,4.30,4.5,4,20
+Leeds United,Isaac Schmidt,DEF,4.30,4.5,4,0
+Leeds United,Jaka Bijol,DEF,4.30,4.5,4,99
+Sunderland,Aji Alese,DEF,4.30,4.5,4,0
+Sunderland,Luke O'Nien,DEF,4.30,4.5,4,26
+Sunderland,Timothée Pembélé,DEF,4.30,4.5,4,0
+Everton,Nathan Patterson,DEF,4.27,4.0,4.5,22
+Ipswich Town,Dara O'Shea,DEF,4.26,4.0,,
+Ipswich Town,Cédric Kipré,DEF,4.25,4.0,,
+Ipswich Town,Darnell Furlong,DEF,4.25,4.0,,
+Ipswich Town,Elkan Baggott,DEF,4.25,4.0,,
+Ipswich Town,Jacob Greaves,DEF,4.24,4.0,,
+Coventry City,Luke Woolfenden,DEF,4.23,4.0,,
+Ipswich Town,Ben Johnson,DEF,4.23,4.0,,
+Leeds United,Sebastiaan Bornauw,DEF,4.23,4.0,4,25
+Brighton & Hove Albion,Diego Coppola,DEF,4.22,4.0,4.5,10
+Aston Villa,Kosta Nedeljkovic,DEF,4.15,4.0,,
+AFC Bournemouth,Max Aarons,DEF,4.11,4.0,,
+Coventry City,Bobby Thomas,DEF,4.05,4.0,,
+Coventry City,Jake Bidwell,DEF,4.05,4.0,,
+Coventry City,Jay Dasilva,DEF,4.05,4.0,,
+Coventry City,Joel Latibeaudiere,DEF,4.05,4.0,,
+Coventry City,Kaine Kesler-Hayden,DEF,4.05,4.0,,
+Coventry City,Liam Kitching,DEF,4.05,4.0,,
+Coventry City,Miguel Ángel Brau,DEF,4.05,4.0,,
+Coventry City,Milan van Ewijk,DEF,4.05,4.0,,
+Hull City,Cody Drameh,DEF,4.05,4.0,,
+Hull City,John Egan,DEF,4.05,4.0,,
+Hull City,Lewie Coyle,DEF,4.05,4.0,,
+Hull City,Matty Jacob,DEF,4.05,4.0,,
+Hull City,Paddy McNair,DEF,4.05,4.0,,
+Hull City,Ryan Giles,DEF,4.05,4.0,,
+Hull City,Semi Ajayi,DEF,4.05,4.0,,
+Ipswich Town,Emersonn,DEF,4.05,4.0,,
+Ipswich Town,Harry Clarke,DEF,4.05,4.0,,
+AFC Bournemouth,Julio Soler,DEF,4.03,4.0,4,3
+Aston Villa,Andrés García,DEF,4.03,4.0,4,5
+Brentford,Jayden Meghoma,DEF,4.03,4.0,4,0
+Brentford,Ji-soo Kim,DEF,4.03,4.0,4,0
+Brighton & Hove Albion,Eiran Cashin,DEF,4.03,4.0,4,0
+Crystal Palace,Caleb Kporha,DEF,4.03,4.0,4,0
+Leeds United,Maximilian Wöber,DEF,4.03,4.0,,
+Newcastle United,Alex Murphy,DEF,4.03,4.0,4,2
+Nottingham Forest,Zach Abbott,DEF,4.03,4.0,4,3
+Sunderland,Arthur Masuaku,DEF,4.03,4.0,4,1
+Sunderland,Jenson Seelt,DEF,4.03,4.0,4,2
+Sunderland,Leo Hjelde,DEF,4.03,4.0,4,0
+Tottenham Hotspur,Guglielmo Vicario,GK,6.03,6.0,5,90
+Arsenal,David Raya,GK,5.99,6.0,5.5,162
+Tottenham Hotspur,Martin Dúbravka,GK,5.58,5.5,4,96
+Manchester United,Altay Bayındır,GK,5.53,5.5,5,11
+Liverpool,Alisson,GK,5.45,5.5,5.5,91
+Coventry City,Ben Wilson,GK,5.38,5.5,,
+Manchester City,Gianluigi Donnarumma,GK,5.30,5.5,5.5,135
+Manchester United,Senne Lammens,GK,5.30,5.5,5,109
+Chelsea,Robert Sánchez,GK,5.23,5.0,5,113
+Manchester City,Marcus Bettinelli,GK,5.08,5.0,4,0
+Manchester United,Dermot Mee,GK,5.08,5.0,4,0
+Manchester United,Tom Heaton,GK,5.08,5.0,4,0
+Tottenham Hotspur,Antonín Kinský,GK,5.08,5.0,4,20
+AFC Bournemouth,Djordje Petrovic,GK,5.00,5.0,4.5,124
+Brentford,Caoimhín Kelleher,GK,5.00,5.0,4.5,143
+Chelsea,Teddy Sharman-Lowe,GK,5.00,5.0,4,0
+Liverpool,Harvey Davies,GK,5.00,5.0,,
+Everton,Jordan Pickford,GK,4.95,5.0,5.5,135
+Crystal Palace,Dean Henderson,GK,4.94,5.0,5,131
+Manchester City,James Trafford,GK,4.89,5.0,5,13
+Chelsea,Filip Jørgensen,GK,4.88,5.0,4.5,9
+Liverpool,Giorgi Mamardashvili,GK,4.85,5.0,4.5,34
+Arsenal,Illan Meslier,GK,4.80,5.0,4.5,0
+Fulham,Bernd Leno,GK,4.80,5.0,5,122
+Tottenham Hotspur,Brandon Austin,GK,4.80,5.0,4,0
+Arsenal,Tommy Setford,GK,4.78,5.0,4,0
+Chelsea,Gabriel Slonina,GK,4.78,5.0,4,0
+Chelsea,Mike Penders,GK,4.78,5.0,4,0
+Aston Villa,Emiliano Martínez,GK,4.72,4.5,5,120
+Newcastle United,Nick Pope,GK,4.72,4.5,5,96
+Nottingham Forest,Matz Sels,GK,4.72,4.5,5,105
+Aston Villa,Marco Bizot,GK,4.50,4.5,4.5,16
+Aston Villa,Oliwier Zych,GK,4.50,4.5,,
+Brighton & Hove Albion,Bart Verbruggen,GK,4.50,4.5,4.5,130
+Brighton & Hove Albion,James Beadle,GK,4.50,4.5,,
+Brighton & Hove Albion,Jason Steele,GK,4.50,4.5,4.5,0
+Everton,Mark Travers,GK,4.50,4.5,4.5,0
+Leeds United,Lucas Perri,GK,4.50,4.5,4.5,43
+Newcastle United,Ewen Jaouen,GK,4.50,4.5,,
+Nottingham Forest,John Victor,GK,4.50,4.5,4,11
+Sunderland,Anthony Patterson,GK,4.50,4.5,4.5,0
+Sunderland,Robin Roefs,GK,4.50,4.5,4.5,136
+AFC Bournemouth,Alex Paulsen,GK,4.28,4.0,4,0
+AFC Bournemouth,Will Dennis,GK,4.28,4.0,4,0
+Aston Villa,Joe Gauci,GK,4.28,4.0,4,0
+Brentford,Ellery Balcombe,GK,4.28,4.0,4,0
+Brentford,Julian Eyestone,GK,4.28,4.0,4,0
+Brentford,Matthew Cox,GK,4.28,4.0,4,0
+Brighton & Hove Albion,Carl Rushworth,GK,4.28,4.0,4,0
+Brighton & Hove Albion,Tom McGill,GK,4.28,4.0,4,0
+Fulham,Benjamin Lecomte,GK,4.28,4.0,4,0
+Leeds United,Alex Cairns,GK,4.28,4.0,4,0
+Newcastle United,Mark Gillespie,GK,4.28,4.0,4,0
+Sunderland,Melker Ellborg,GK,4.27,4.0,4,16
+Liverpool,Freddie Woodman,GK,4.21,4.0,4,6
+Ipswich Town,Alex Palmer,GK,4.20,4.0,,
+Ipswich Town,Christian Walton,GK,4.20,4.0,,
+Ipswich Town,Cieran Slicker,GK,4.20,4.0,,
+Liverpool,Vitezslav Jaros,GK,4.01,4.0,,
+AFC Bournemouth,Fraser Forster,GK,4.00,4.0,4,0
+Arsenal,Kepa Arrizabalaga,GK,4.00,4.0,4.5,2
+Brentford,Hákon Valdimarsson,GK,4.00,4.0,4,1
+Coventry City,Oliver Dovin,GK,4.00,4.0,,
+Crystal Palace,Owen Goodman,GK,4.00,4.0,,
+Crystal Palace,Remi Matthews,GK,4.00,4.0,4,0
+Crystal Palace,Walter Benítez,GK,4.00,4.0,4,7
+Everton,Tom King,GK,4.00,4.0,4,0
+Hull City,Dillon Phillips,GK,4.00,4.0,,
+Hull City,Harvey Cartwright,GK,4.00,4.0,,
+Hull City,Jack Butland,GK,4.00,4.0,,
+Hull City,Thimothée Lo-Tutala,GK,4.00,4.0,,
+Sunderland,Simon Moore,GK,4.00,4.0,4,0

@@ -1,0 +1,14 @@
+﻿{
+    "interval_seconds":  10,
+    "request_timeout_seconds":  8,
+    "homepage_url":  "https://fantasy.premierleague.com/",
+    "api_url":  "https://fantasy.premierleague.com/api/bootstrap-static/",
+    "recipient_email":  "2497929547@qq.com",
+    "smtp_server":  "smtp.gmail.com",
+    "smtp_port":  587,
+    "smtp_username":  "m13580730858@gmail.com",
+    "smtp_password_file":  "smtp-password.dpapi",
+    "state_file":  "state.json",
+    "log_file":  "fpl-monitor.log",
+    "email_subject":  "FPL 官网已更新完成"
+}

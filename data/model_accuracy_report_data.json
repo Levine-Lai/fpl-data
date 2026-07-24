@@ -1,0 +1,139 @@
+{
+  "source_url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+  "generated_date": "2026-07-24",
+  "official_players": 555,
+  "matched_players": 522,
+  "coverage_rate": 0.9405,
+  "gw1_deadline": "2026-08-21T17:30:00Z",
+  "season_started": false,
+  "models": [
+    {
+      "model": "ChatGPT",
+      "n": 522,
+      "mae_continuous": 0.2784,
+      "rmse_continuous": 0.4037,
+      "mae_tier": 0.2548,
+      "rmse_tier": 0.4266,
+      "bias_tier": -0.0747,
+      "exact_rate": 0.5632,
+      "within_half_rate": 0.9483,
+      "within_one_rate": 0.9885,
+      "bins": {
+        "exact": 294,
+        "half": 201,
+        "one": 21,
+        "more": 6
+      },
+      "positions": {
+        "DEF": {
+          "n": 176,
+          "mae": 0.2301,
+          "exact_rate": 0.5852
+        },
+        "FWD": {
+          "n": 63,
+          "mae": 0.4048,
+          "exact_rate": 0.4286
+        },
+        "GK": {
+          "n": 55,
+          "mae": 0.2,
+          "exact_rate": 0.6182
+        },
+        "MID": {
+          "n": 228,
+          "mae": 0.2456,
+          "exact_rate": 0.5702
+        }
+      }
+    },
+    {
+      "model": "Codex",
+      "n": 522,
+      "mae_continuous": 0.28,
+      "rmse_continuous": 0.3692,
+      "mae_tier": 0.2596,
+      "rmse_tier": 0.4041,
+      "bias_tier": -0.0048,
+      "exact_rate": 0.5402,
+      "within_half_rate": 0.9464,
+      "within_one_rate": 0.9962,
+      "bins": {
+        "exact": 282,
+        "half": 212,
+        "one": 26,
+        "more": 2
+      },
+      "positions": {
+        "DEF": {
+          "n": 176,
+          "mae": 0.2557,
+          "exact_rate": 0.5227
+        },
+        "FWD": {
+          "n": 63,
+          "mae": 0.3968,
+          "exact_rate": 0.3968
+        },
+        "GK": {
+          "n": 55,
+          "mae": 0.2636,
+          "exact_rate": 0.4909
+        },
+        "MID": {
+          "n": 228,
+          "mae": 0.2237,
+          "exact_rate": 0.6053
+        }
+      }
+    },
+    {
+      "model": "DeepSeek",
+      "n": 522,
+      "mae_continuous": 0.4036,
+      "rmse_continuous": 0.551,
+      "mae_tier": 0.3908,
+      "rmse_tier": 0.5765,
+      "bias_tier": 0.0077,
+      "exact_rate": 0.4195,
+      "within_half_rate": 0.8487,
+      "within_one_rate": 0.9636,
+      "bins": {
+        "exact": 219,
+        "half": 224,
+        "one": 60,
+        "more": 19
+      },
+      "positions": {
+        "DEF": {
+          "n": 176,
+          "mae": 0.3409,
+          "exact_rate": 0.4716
+        },
+        "FWD": {
+          "n": 63,
+          "mae": 0.4524,
+          "exact_rate": 0.381
+        },
+        "GK": {
+          "n": 55,
+          "mae": 0.3545,
+          "exact_rate": 0.4727
+        },
+        "MID": {
+          "n": 228,
+          "mae": 0.4211,
+          "exact_rate": 0.3772
+        }
+      }
+    }
+  ],
+  "paired_chatgpt_codex": {
+    "chatgpt_wins": 83,
+    "ties": 370,
+    "codex_wins": 69,
+    "non_ties": 152,
+    "sign_test_p_value": 0.2917,
+    "mae_difference_chatgpt_minus_codex": -0.0048
+  }
+}

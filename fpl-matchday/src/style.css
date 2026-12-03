@@ -108,8 +108,16 @@ input::placeholder { color: var(--color-muted); }
 .result { padding: var(--space-lg); }
 .result h2 { display: flex; justify-content: space-between; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-md); }
 .result-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.result-entry { display: grid; align-content: start; gap: var(--space-xs); padding: var(--space-sm); border-radius: var(--radius-sm); background: var(--color-paper); overflow-wrap: anywhere; }
+.result-entry { display: grid; grid-template-rows: auto auto minmax(1.5em, auto) 1fr auto; place-items: center; text-align: center; gap: var(--space-sm); padding: var(--space-md) var(--space-xs); border-radius: var(--radius-sm); background: var(--color-paper); overflow-wrap: anywhere; }
 .result-entry b { font-size: var(--text-title); font-variant-numeric: tabular-nums; }
+.result-entry > small { min-height: 1.5em; }
+.result-switch { display: inline-flex; gap: var(--space-xs); padding: var(--space-xs); margin-bottom: var(--space-lg); border-radius: var(--radius-pill); background: var(--color-soft); }
+.table-wrap { overflow: hidden; }
+.league-table { width: 100%; border-collapse: collapse; text-align: left; }
+.league-table th, .league-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
+.league-table thead { background: var(--color-soft); color: var(--color-muted); }
+.league-table tbody tr + tr { border-top: 1px solid var(--color-line); }
+.league-table th:first-child, .league-table td:first-child, .league-table th:nth-last-child(-n+2):not([scope="row"]), .league-table td:nth-last-child(-n+2) { text-align: center; width: 15%; font-variant-numeric: tabular-nums; }
 .empty { text-align: center; padding: var(--space-3xl) var(--space-lg); }
 .empty-small { padding: var(--space-md); }
 .error-notice, .form-message { color: var(--color-error); font-size: var(--text-small); }
@@ -162,6 +170,8 @@ input::placeholder { color: var(--color-muted); }
   .player strong { font-size: var(--text-small); }
   .match-results { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .standings { gap: var(--space-sm); }
+  .result-entry { gap: var(--space-xs); }
+  .league-table th, .league-table td { padding-inline: var(--space-sm); }
   .total b { font-size: var(--text-title); }
   .auth-shell { padding-inline: var(--space-lg); }
   .auth-card { max-width: 460px; grid-template-columns: minmax(0, 1fr); }

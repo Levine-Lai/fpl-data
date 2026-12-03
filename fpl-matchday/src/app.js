@@ -25,6 +25,8 @@ const mobile = matchMedia('(max-width: 760px)');
 const photoDirectory = `${import.meta.env.BASE_URL}portraits/${portraitIndex.season}/`;
 const anonymousPhoto = `${photoDirectory}${portraitIndex.placeholder}`;
 const unavailablePhotos = new Set(portraitIndex.missing);
+let resultView = new URLSearchParams(location.search).get('view') === 'table' ? 'table' : 'matchday';
+let standings = null;
 
 async function api(path, method = 'GET', body) {
   const headers = {};
@@ -69,6 +71,7 @@ function clearSession() {
   sessionStorage.removeItem(localKey);
   sessionStorage.removeItem(localKey + ':key');
   state.privateKey = null;
+  standings = null;
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null });
 }
 
@@ -111,6 +114,7 @@ async function openRound(id) {
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
   state.tab = round.cutoffPassed ? 'results' : 'picks';
+  if (state.tab === 'results' && resultView === 'table') loadStandings();
   render();
 }
 
@@ -217,7 +221,50 @@ function updateDesktopEditor() {
   else root.querySelector('.workspace').insertAdjacentHTML('beforeend', editor(fixture));
 }
 
+function loadStandings() {
+  if (state.round?.id === 'demo') return;
+  const season = state.round?.id.split('-')[0];
+  if (!season) return;
+  const loading = { season, rows: null };
+  standings = loading;
+  api(`standings/${season}`).then(value => {
+    if (standings !== loading) return;
+    loading.rows = value.standings;
+    if (state.tab === 'results' && resultView === 'table' && state.round?.id.startsWith(`${season}-`)) render();
+  }).catch(error => {
+    if (standings !== loading) return;
+    loading.error = error.message;
+    if (state.tab === 'results' && resultView === 'table' && state.round?.id.startsWith(`${season}-`)) render();
+  });
+}
+
+function renderTable() {
+  const season = state.round.id.split('-')[0];
+  const demo = state.round.id === 'demo';
+  const rows = demo ? state.round.results.totals.map(entry => ({ ...entry, played: 1 }))
+    : standings?.season === season ? standings.rows : null;
+  if (rows === null) {
+    const error = standings?.season === season ? standings.error : null;
+    return `<section class="panel empty"><p>${safe(error || 'Loading standings…')}</p>${error ? '<button class="plain" type="button" data-action="standings-retry">Retry</button>' : ''}</section>`;
+  }
+  if (!rows.length) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
+  let rank = 0;
+  return `<div class="panel table-wrap"><table class="league-table" aria-label="Season standings">
+    <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">GW</th><th scope="col">Pts</th></tr></thead>
+    <tbody>${rows.map((row, index) => {
+      if (row.points !== rows[index - 1]?.points) rank = index + 1;
+      return `<tr><td>${rank}</td><th scope="row">${safe(row.name)}</th><td>${row.played}</td><td>${score(row.points)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
 function renderResults() {
+  return `<nav class="result-switch" aria-label="Result view">
+    <button type="button" class="nav-button ${resultView === 'matchday' ? 'active' : ''}" aria-pressed="${resultView === 'matchday'}" data-action="result-matchday">Matchday</button>
+    <button type="button" class="nav-button ${resultView === 'table' ? 'active' : ''}" aria-pressed="${resultView === 'table'}" data-action="result-table">Table</button>
+  </nav>${resultView === 'table' ? renderTable() : renderMatchday()}`;
+}
+
+function renderMatchday() {
   const result = state.round.results;
   if (!result) {
     const outside = state.round.groupReady && state.round.isMember === false;
@@ -228,7 +275,7 @@ function renderResults() {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
       return `<section class="panel result"><h2>${crest(home)}<span>${safe(formatDate(fixture.kickoff))}</span>${crest(away)}</h2>
-      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player), index < 4)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${entry.bonus ? `<small>${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}</small>` : ''}</div>`).join('')}</div>`}</section>`;
+      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player), index < 4)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b><small>${entry.bonus ? `${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}` : ''}</small></div>`).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
 
@@ -421,8 +468,13 @@ root.addEventListener('click', async event => {
     }
   } else if (action === 'refresh') {
     await (state.round ? openRound(state.round.id) : enter()).catch(showError);
+  } else if (action === 'result-matchday' || action === 'result-table' || action === 'standings-retry') {
+    resultView = action === 'result-matchday' ? 'matchday' : 'table';
+    if (resultView === 'table') loadStandings();
+    render();
   } else if (action === 'picks' || action === 'results') {
     state.tab = action;
+    if (action === 'results' && resultView === 'table') loadStandings();
     render();
   }
 });
@@ -437,9 +489,12 @@ setInterval(async () => {
   if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final) || !state.round.groupReady) {
     const round = await api(`rounds/${state.round.id}`).catch(() => null);
     if (!round || round.id !== state.round?.id) return;
-    if (round.cutoffPassed && !state.round.cutoffPassed) state.tab = 'results';
-    const changed = round.cutoffPassed !== state.round.cutoffPassed || round.resultUpdatedAt !== state.round.resultUpdatedAt || round.groupReady !== state.round.groupReady;
+    const cutoffChanged = round.cutoffPassed !== state.round.cutoffPassed;
+    const finalChanged = round.final !== state.round.final;
+    if (round.cutoffPassed && cutoffChanged) state.tab = 'results';
+    const changed = cutoffChanged || finalChanged || round.resultUpdatedAt !== state.round.resultUpdatedAt || round.groupReady !== state.round.groupReady;
     state.round = round;
+    if ((cutoffChanged || finalChanged) && state.tab === 'results' && resultView === 'table') loadStandings();
     if (changed) render();
   }
 }, 15_000);

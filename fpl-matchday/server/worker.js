@@ -152,6 +152,23 @@ async function route(request, env, context) {
     const { results } = await db.prepare('SELECT id, event, deadline FROM rounds ORDER BY deadline DESC LIMIT 18').all();
     return json({ user: { id: user.id, name: user.name }, rounds: results, now: Date.now() });
   }
+  const table = /^\/api\/standings\/(\d{4})$/.exec(pathname);
+  if (method === 'GET' && table) {
+    const { results } = await db.prepare(`SELECT json_extract(results, '$.scoreboard.totals') AS totals
+      FROM rounds WHERE id LIKE ? AND final = 1 AND results IS NOT NULL AND EXISTS (
+        SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
+      )`).bind(`${table[1]}-%`, user.id).all();
+    const standings = new Map();
+    for (const round of results) {
+      for (const entry of JSON.parse(round.totals)) {
+        const row = standings.get(entry.name) ?? { name: entry.name, played: 0, points: 0 };
+        row.played += 1;
+        row.points += entry.points;
+        standings.set(entry.name, row);
+      }
+    }
+    return json({ standings: [...standings.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name)) });
+  }
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
   if (!match) return failure('Not found', 404);
   const id = match[1];

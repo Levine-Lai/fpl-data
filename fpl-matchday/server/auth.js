@@ -1,3 +1,5 @@
+import { normalizeUsername, validUsername } from '../auth-input.js';
+
 const encoder = new TextEncoder();
 const day = 86_400_000;
 
@@ -21,38 +23,43 @@ export async function account(request, env, input, signup) {
   const ip = await sha(request.headers.get('CF-Connecting-IP') ?? 'local');
   const attempt = await env.DB.prepare(`INSERT INTO login_limits VALUES (?, ?, 1)
     ON CONFLICT(ip_hash, window) DO UPDATE SET count = count + 1 RETURNING count`).bind(ip, window).first();
-  if (attempt.count > 15) return { status: 429, error: 'Too many attempts. Try again later.' };
+  if (attempt.count > 15) return { status: 429, error: '尝试次数过多，请稍后再试。' };
 
-  const name = typeof input.username === 'string' ? input.username.trim().normalize('NFKC') : '';
+  const name = normalizeUsername(input.username);
   const credential = /^[0-9a-f]{64}$/.test(input.credential ?? '') ? input.credential : '';
   const password = credential || (typeof input.password === 'string' ? input.password : '');
-  if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name)) return { status: 400, error: 'Username: 2–24 letters, numbers, or . _ -' };
-  if (!password) return { status: 400, error: 'Enter a password.' };
+  if (!validUsername(name)) return { status: 400, error: '请填写 1–24 个可见字符作为账号。' };
+  if (!password) return { status: 400, error: '请输入密码。' };
+  const token = random(32);
+  const tokenHash = await sha(token);
+  const expires = Date.now() + day * 7;
   let user;
   if (signup) {
     const salt = random(16);
     const passwordDigest = await passwordHash(password, salt);
     user = { id: crypto.randomUUID(), username: name };
     // The deployed schema still requires a unique value in the old invitation column.
-    const insert = await env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
-      VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT DO NOTHING`).bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id).run();
-    if (!insert.meta.changes) return { status: 409, error: 'Username already taken. Pick another or sign in.' };
+    const [insert] = await env.DB.batch([
+      env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING`)
+        .bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id),
+      env.DB.prepare('INSERT INTO sessions SELECT ?, id, ? FROM users WHERE id = ?').bind(tokenHash, expires, user.id),
+    ]);
+    if (!insert.meta.changes) return { status: 409, error: '这个账号已注册，请直接登录或换一个账号。' };
   } else {
     user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ?').bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
-    if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: 'Account upgrade required' };
+    if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: '账号需要更新，请继续登录。' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
-    const digest = await passwordHash(typeof legacyPassword === 'string' ? legacyPassword : '', user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
-    if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: 'Invalid username or password' };
+    const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword ? legacyPassword : password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
+    if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: '账号或密码错误。' };
     if (!modern && credential) {
       const upgraded = `v2$${await passwordHash(credential, user.salt)}`;
       const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').bind(upgraded, user.id, user.password_hash).run();
-      if (!result.meta.changes) return { status: 409, error: 'Please sign in again' };
+      if (!result.meta.changes) return { status: 409, error: '账号刚刚更新，请再登录一次。' };
     }
+    await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(tokenHash, user.id, expires).run();
   }
-  const token = random(32);
-  await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await sha(token), user.id, Date.now() + day * 7).run();
   return { status: 200, token, user: { id: user.id, name: user.username } };
 }
 

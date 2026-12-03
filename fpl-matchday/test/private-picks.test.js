@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { normalizeUsername, validUsername } from '../auth-input.js';
 import { credentials, protectDraft, restoreDraft } from '../src/private-picks.js';
+
+test('registration accepts one-character and mixed-language usernames', () => {
+  assert.equal(normalizeUsername('　Ａ　'), 'A');
+  assert(validUsername('林'));
+  assert(validUsername('Blue 球迷 ⚽'));
+  assert(!validUsername(normalizeUsername('　')));
+  assert(!validUsername('bad\nname'));
+});
 
 test('two devices can restore the same draft without sharing the login credential as the encryption key', async () => {
   const password = 'local-test-only-password';

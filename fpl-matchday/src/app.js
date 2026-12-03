@@ -1,5 +1,6 @@
 import { sealPicks } from '../seal.js';
 import { credentials, protectDraft, restoreDraft } from './private-picks.js';
+import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import './style.css';
 
@@ -25,21 +26,29 @@ const mobile = matchMedia('(max-width: 760px)');
 const photoDirectory = `${import.meta.env.BASE_URL}portraits/${portraitIndex.season}/`;
 const anonymousPhoto = `${photoDirectory}${portraitIndex.placeholder}`;
 const unavailablePhotos = new Set(portraitIndex.missing);
+state.signup = new URLSearchParams(location.search).get('register') === '1';
 let resultView = new URLSearchParams(location.search).get('view') === 'table' ? 'table' : 'matchday';
 let standings = null;
 
 async function api(path, method = 'GET', body) {
+  const auth = path === 'signup' || path === 'login';
   const headers = {};
-  if (body) headers['Content-Type'] = 'application/json';
-  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  if (body) headers['Content-Type'] = auth ? 'text/plain;charset=UTF-8' : 'application/json';
+  if (!auth && state.token) headers.Authorization = `Bearer ${state.token}`;
+  const controller = auth ? new AbortController() : null;
+  const timeout = auth ? setTimeout(() => controller.abort(), 15000) : null;
   let response;
+  let value;
   try {
-    response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: controller?.signal });
+    value = await response.json().catch(() => null);
   } catch {
+    if (auth) throw new Error(controller.signal.aborted ? '请求超时，请重试。若账号已创建，可直接登录。' : '暂时连不上账号服务，请检查网络后重试。');
     throw new Error('Could not reach the server. Check your connection and retry.');
+  } finally {
+    if (timeout !== null) clearTimeout(timeout);
   }
-  const value = await response.json().catch(() => null);
-  if (!value) throw new Error('Service unavailable. Try again.');
+  if (!value) throw new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.');
   if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
   return value;
 }
@@ -119,16 +128,20 @@ async function openRound(id) {
 }
 
 function renderAuth() {
-  const title = state.signup ? 'Sign up' : 'Sign in';
-  root.innerHTML = `<main class="auth-shell"><section class="auth-card">
+  const signup = state.signup;
+  root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
     <div class="auth-side"><div class="brand">${mark()} 球徒困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form" novalidate>
-      <h1>${title}</h1>
-      <label>Username<input name="username" required autocomplete="username" maxlength="24"></label>
-      <label>Password<input name="password" type="password" required autocomplete="${state.signup ? 'new-password' : 'current-password'}"></label>
+      <nav class="auth-tabs" aria-label="账号操作">
+        <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
+        <button type="button" class="nav-button ${signup ? 'active' : ''}" aria-pressed="${signup}" data-action="auth-signup">注册</button>
+      </nav>
+      <h1>${signup ? '创建账号' : '登录账号'}</h1>
+      <label>账号<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label for="auth-password">密码</label>
+      <div class="auth-password"><input id="auth-password" name="password" type="password" required autocomplete="${signup ? 'new-password' : 'current-password'}"><button class="plain" type="button" data-action="password-visibility" aria-controls="auth-password">显示</button></div>
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
-      <button class="primary" type="submit">${title}</button>
-      <button class="plain auth-switch" type="button" data-action="signup">${state.signup ? 'Sign in' : 'Sign up'}</button>
+      <button class="primary" type="submit">${signup ? '立即注册' : '立即登录'}</button>
     </form></section></main>`;
 }
 
@@ -358,14 +371,14 @@ root.addEventListener('submit', async event => {
   const submit = form.querySelector('[type="submit"]');
   const message = form.querySelector('#auth-message');
   const { username, password } = Object.fromEntries(new FormData(form));
-  const name = username.trim().normalize('NFKC');
+  const name = normalizeUsername(username);
   message.textContent = '';
   let invalidField;
-  if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name)) {
-    message.textContent = 'Username: 2–24 letters, numbers, or . _ -';
+  if (!validUsername(name)) {
+    message.textContent = '请填写 1–24 个可见字符作为账号。';
     invalidField = form.elements.username;
   } else if (!password) {
-    message.textContent = 'Enter a password.';
+    message.textContent = '请输入密码。';
     invalidField = form.elements.password;
   }
   if (invalidField) {
@@ -373,12 +386,12 @@ root.addEventListener('submit', async event => {
     return;
   }
   if (!globalThis.crypto?.subtle) {
-    message.textContent = 'Open this page in Safari, Chrome, or Edge and try again.';
+    message.textContent = '请用 Safari、Chrome 或 Edge 打开网页后重试。';
     return;
   }
   submit.disabled = true;
   const actionLabel = submit.textContent;
-  submit.textContent = state.signup ? 'Creating account…' : 'Signing in…';
+  submit.textContent = state.signup ? '正在创建账号…' : '正在登录…';
   try {
     const { credential, privateKey } = await credentials(name, password);
     const fields = { username: name, credential };
@@ -394,7 +407,7 @@ root.addEventListener('submit', async event => {
     sessionStorage.setItem(localKey, state.token);
     state.signup = false;
     state.user = signed.user;
-    await enter().catch(showError);
+    await enter().catch(error => showError(error.status === 401 ? error : new Error('已登录，暂时无法加载赛程。请刷新重试。')));
   } catch (error) {
     submit.disabled = false;
     submit.textContent = actionLabel;
@@ -428,12 +441,21 @@ root.addEventListener('click', async event => {
   const button = event.target.closest('button[data-action]');
   if (!button || state.busy) return;
   const { action, id } = button.dataset;
-  if (action === 'signup') {
-    if (root.querySelector('#auth-form button[type="submit"]')?.disabled) return;
-    state.signup = !state.signup;
+  if (action === 'auth-signup' || action === 'auth-login') {
+    const form = root.querySelector('#auth-form');
+    const signup = action === 'auth-signup';
+    if (form.querySelector('button[type="submit"]').disabled || signup === state.signup) return;
+    const username = form.elements.username.value;
+    state.signup = signup;
     state.message = '';
     render();
-    document.querySelector('input')?.focus();
+    root.querySelector('#auth-form').elements.username.value = username;
+    root.querySelector(`button[data-action="${action}"]`).focus();
+  } else if (action === 'password-visibility') {
+    const input = root.querySelector('#auth-password');
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    button.textContent = reveal ? '隐藏' : '显示';
   } else if (action === 'logout') {
     await api('logout', 'POST').catch(() => {});
     clearSession();

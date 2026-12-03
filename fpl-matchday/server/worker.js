@@ -136,7 +136,7 @@ async function route(request, env, context) {
   }
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);
-    if (!input) return failure('Invalid request', 400);
+    if (!input) return failure('提交内容有误，请重新填写。', 400);
     const signup = pathname === '/api/signup';
     const { status, ...value } = await account(request, env, input, signup);
     if (signup && status === 200) context.waitUntil(fillTestGroup(db));

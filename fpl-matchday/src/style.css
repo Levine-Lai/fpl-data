@@ -138,8 +138,14 @@ input::placeholder { color: var(--color-muted); }
 .auth-form { display: flex; flex-direction: column; align-self: center; padding: var(--space-2xl); gap: var(--space-md); }
 .auth-form h1 { margin-bottom: var(--space-lg); }
 .auth-form label { display: grid; gap: var(--space-xs); font-weight: 700; }
+.auth-register .auth-side { background: var(--color-mint-soft); color: var(--color-brand); }
+.auth-register .brand-mark { background: var(--color-brand); }
+.auth-register .primary { background: var(--color-brand); color: var(--color-white); }
+.auth-register .primary:hover:not(:disabled) { background: var(--color-brand-shade); }
+.auth-register .primary:disabled { background: var(--color-soft); color: var(--color-muted); }
+.auth-tabs { display: inline-flex; align-self: start; padding: var(--space-xs); gap: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-soft); }
+.auth-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); margin-top: calc(-1 * var(--space-sm)); }
 .form-message:empty { display: none; }
-.auth-switch { color: var(--color-brand); }
 @keyframes appear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 760px) {

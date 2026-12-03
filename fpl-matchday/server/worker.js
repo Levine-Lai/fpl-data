@@ -167,13 +167,18 @@ async function route(request, env) {
     if (!round.members) return failure('三人到齐后才能提交', 409);
     const input = await payload(request);
     if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('封存内容无效，请刷新后重试', 400);
+    const previous = input.previousReceipt ?? null;
+    if (previous !== null && (typeof previous !== 'string' || !/^[a-f0-9]{64}$/.test(previous))) {
+      return failure('提交凭据无效，请刷新后重试', 400);
+    }
     const receipt = await sha(input.ciphertext);
     const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at)
       SELECT id, ?, ?, ?, ${dbNow} FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
+        AND (SELECT receipt FROM submissions WHERE round_id = rounds.id AND user_id = ?) IS ?
       ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt, submitted_at = excluded.submitted_at
       RETURNING receipt, submitted_at`)
-      .bind(user.id, input.ciphertext, receipt, id, round.release_round).first();
-    return result ? json(result) : failure('本轮已截止或时间更新，请刷新', 409);
+      .bind(user.id, input.ciphertext, receipt, id, round.release_round, user.id, previous).first();
+    return result ? json(result) : failure('截止时间或选人记录已变更，请刷新后重试', 409);
   }
   return failure('页面不存在', 404);
 }

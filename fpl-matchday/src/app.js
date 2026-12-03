@@ -190,7 +190,9 @@ async function save() {
   render();
   try {
     const sealed = await sealPicks(next, state.round, state.user.id);
-    const receipt = await api(`rounds/${state.round.id}/submission`, 'PUT', { ciphertext: sealed });
+    const receipt = await api(`rounds/${state.round.id}/submission`, 'PUT', {
+      ciphertext: sealed, previousReceipt: state.round.receipt?.receipt ?? null,
+    });
     state.picks = next;
     state.round.receipt = receipt;
     state.draftKnown = true;

@@ -1,5 +1,6 @@
 import { sealPicks } from '../seal.js';
 import { credentials, protectDraft, restoreDraft } from './private-picks.js';
+import portraitIndex from './portrait-index.json';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -17,6 +18,9 @@ const playerFor = id => state.round.snapshot.players.find(player => player.id ==
 const keyFor = () => `${localKey}:${state.user.id}:${state.round.id}`;
 const clock = () => Date.now() + state.timeOffset;
 const mobile = matchMedia('(max-width: 760px)');
+const photoDirectory = `${import.meta.env.BASE_URL}portraits/${portraitIndex.season}/`;
+const anonymousPhoto = `${photoDirectory}${portraitIndex.placeholder}`;
+const unavailablePhotos = new Set(portraitIndex.missing);
 
 async function api(path, method = 'GET', body) {
   const headers = {};
@@ -38,7 +42,12 @@ function crest(team, extra = '') {
 }
 
 function portrait(player, eager = false) {
-  return `<span class="player-photo">${player?.code ? `<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${Number(player.code)}.png" alt="" loading="${eager ? 'eager' : 'lazy'}" width="33" height="39">` : ''}</span>`;
+  const code = Number(player?.code);
+  const local = portraitIndex.assets[code];
+  const src = local ? `${photoDirectory}${local}` : code > 0 && !unavailablePhotos.has(code)
+    ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`
+    : anonymousPhoto;
+  return `<span class="player-photo">${player ? `<img src="${safe(src)}" data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" width="33" height="39">` : ''}</span>`;
 }
 
 function nextDeadline() {
@@ -223,7 +232,14 @@ async function save() {
 }
 
 root.addEventListener('error', event => {
-  if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  if (image.hasAttribute('data-portrait') && !image.dataset.fallback && image.getAttribute('src') !== anonymousPhoto) {
+    image.dataset.fallback = 'true';
+    image.src = anonymousPhoto;
+  } else {
+    image.hidden = true;
+  }
 }, true);
 
 root.addEventListener('load', event => {

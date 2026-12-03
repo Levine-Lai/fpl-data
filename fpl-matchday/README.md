@@ -14,6 +14,8 @@ npm run dev
 
 本地 Worker 的 `INVITE_HASHES` 由三个逗号分隔的 SHA-256 十六进制摘要组成。邀请码是一次性随机值，由运营者单独分发。用户自行注册账号和密码。生产环境通过 `wrangler secret put` 设置摘要。生产构建前配置 `VITE_API_BASE`，指向已部署的 Worker。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。
 
+运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新头像包，需要 Pillow。脚本使用 FPL 当前网页的头像目录，仅发布带透明通道的 WebP。无官方头像的球员显示站内透明占位图。
+
 ## 轮次与计分
 
 - FPL 的 `bootstrap-static` 提供截止时间、球员库和持有率，`fixtures` 提供比赛，`event/{id}/live` 和 `element-summary/{id}` 提供计分和首发信息。队徽使用英超资源。截止时保留此前最近一次成功同步的官方快照，来自官方数据更新时间为准。

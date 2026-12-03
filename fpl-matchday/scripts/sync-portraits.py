@@ -1,0 +1,86 @@
+"""Build a transparent, same-origin WebP pack from the current FPL roster."""
+
+from concurrent.futures import ThreadPoolExecutor
+from argparse import ArgumentParser
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+from time import sleep
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from PIL import Image
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FPL = 'https://fantasy.premierleague.com/api/bootstrap-static/'
+HEADSHOTS = 'https://resources.premierleague.com/premierleague25/photos/players/110x140'
+
+
+def download(url):
+    for delay in (0, 0.5, 1.5):
+        sleep(delay)
+        try:
+            with urlopen(Request(url, headers={'User-Agent': 'FPL Matchday Portrait Sync/1.0'}), timeout=10) as response:
+                return response.read()
+        except HTTPError as error:
+            if error.code in (403, 404):
+                return None
+            if error.code != 429 and error.code < 500:
+                raise
+        except (URLError, TimeoutError):
+            continue
+    raise RuntimeError(f'Could not fetch {url}')
+
+
+def create_asset(code, directory):
+    source = download(f'{HEADSHOTS}/{code}.png')
+    if source is None:
+        return None
+    with Image.open(BytesIO(source)) as official:
+        image = official.convert('RGBA')
+    low, high = image.getchannel('A').getextrema()
+    if low != 0 or high == 0:
+        return None
+    image.thumbnail((110, 140), Image.Resampling.LANCZOS)
+    output = BytesIO()
+    image.save(output, format='WEBP', quality=82, alpha_quality=100, method=4)
+    content = output.getvalue()
+    filename = f'{code}-{sha256(content).hexdigest()[:10]}.webp'
+    (directory / filename).write_bytes(content)
+    return filename
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--resume', action='store_true', help='Reuse files already downloaded during an interrupted refresh')
+    args = parser.parse_args()
+    bootstrap = json.loads(download(FPL))
+    season = bootstrap['events'][0]['deadline_time'][:4]
+    directory = ROOT / 'public' / 'portraits' / season
+    directory.mkdir(parents=True, exist_ok=True)
+    codes = sorted({p['code'] for p in bootstrap['elements'] if p['can_select'] and not p['removed'] and not p['has_temporary_code']})
+    assets = {int(path.name.split('-')[0]): path.name for path in directory.glob('[0-9]*-*.webp')} if args.resume else {}
+    assets = {code: assets[code] for code in codes if code in assets}
+    pending = [code for code in codes if code not in assets]
+    missing = []
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for code, filename in zip(pending, pool.map(lambda code: create_asset(code, directory), pending)):
+            if filename:
+                assets[code] = filename
+            else:
+                missing.append(code)
+    if not assets:
+        raise RuntimeError('No transparent official photos were found')
+    placeholder = create_asset('placeholder', directory)
+    if not placeholder:
+        raise RuntimeError('Official transparent placeholder unavailable')
+    (ROOT / 'src' / 'portrait-index.json').write_text(json.dumps({
+        'season': season, 'placeholder': placeholder, 'assets': assets, 'missing': missing,
+    }, separators=(',', ':')) + '\n', encoding='utf-8')
+    print(f'{season}: {len(assets)} transparent player photos, {len(missing)} unavailable')
+
+
+if __name__ == '__main__':
+    main()

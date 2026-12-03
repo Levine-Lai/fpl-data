@@ -64,8 +64,9 @@ input::placeholder { color: var(--color-muted); }
 .fixture-body { display: flex; flex-direction: column; min-width: 0; text-align: center; line-height: 1.35; }
 .fixture-body strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crest { flex: none; position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; overflow: hidden; border-radius: 50%; background: var(--color-soft); color: var(--color-brand); font: 750 .625rem/1 var(--font-display); }
-.crest img { position: absolute; inset: 0; padding: 3px; width: 34px; height: 34px; object-fit: contain; background: var(--color-soft); opacity: 0; }
-.crest img.loaded { opacity: 1; }
+.crest-art { position: absolute; inset: 0; }
+.crests-ready .crest-art { background-image: url('./media/club-crests.webp'); background-repeat: no-repeat; }
+.crests-ready .crest-packed .crest-short { visibility: hidden; }
 .fixture .crest:last-child { justify-self: end; }
 .editor { display: flex; flex-direction: column; position: sticky; top: var(--space-lg); padding: var(--space-xl); min-width: 0; animation: appear var(--dur-panel) var(--ease-out); }
 .editor-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding-bottom: var(--space-lg); }
@@ -84,8 +85,7 @@ input::placeholder { color: var(--color-muted); }
 .player.selected { border-color: var(--color-brand); background: var(--color-mint-soft); }
 .player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player-photo { display: block; width: 33px; height: 39px; overflow: hidden; }
-.player-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; opacity: 0; }
-.player-photo img.loaded { opacity: 1; }
+.player-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .player-photo img[hidden] { display: none; }
 .position-filters { display: flex; flex-wrap: wrap; gap: var(--space-xs); justify-content: flex-end; }
 .player-pos { display: inline-flex; align-items: center; justify-content: center; color: var(--color-ink); border-radius: var(--radius-sm); min-width: 32px; padding: 2px 5px; font-size: var(--text-small); }
@@ -222,7 +222,6 @@ input::placeholder { color: var(--color-muted); }
   .workspace { grid-template-columns: minmax(210px, 25%) minmax(0, 1fr); }
   .fixture { min-height: clamp(66px, 7vh, 90px); }
   .fixture .crest { width: clamp(34px, 3.3vw, 54px); height: clamp(34px, 3.3vw, 54px); }
-  .fixture .crest img { width: 100%; height: 100%; }
   .editor { padding: clamp(1rem, 2vw, 2.5rem); }
   .editor-tools input { max-width: 440px; }
   .player-grid { max-height: max(260px, calc(100dvh - 565px)); }

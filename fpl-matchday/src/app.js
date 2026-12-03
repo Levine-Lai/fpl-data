@@ -2,6 +2,7 @@ import { sealPicks } from '../seal.js';
 import { credentials, protectDraft, restoreDraft } from './private-picks.js';
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
+import crestIndex from './media/club-crests.json';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -26,6 +27,14 @@ const mobile = matchMedia('(max-width: 760px)');
 const photoDirectory = `${import.meta.env.BASE_URL}portraits/${portraitIndex.season}/`;
 const anonymousPhoto = `${photoDirectory}${portraitIndex.placeholder}`;
 const unavailablePhotos = new Set(portraitIndex.missing);
+const crestPositions = new Map(crestIndex.codes.map((code, index) => {
+  const x = index % crestIndex.columns * 100 / (crestIndex.columns - 1);
+  const y = Math.floor(index / crestIndex.columns) * 100 / Math.max(crestIndex.rows - 1, 1);
+  return [code, `${x}% ${y}%`];
+}));
+const crestSheet = new Image();
+crestSheet.onload = () => document.documentElement.classList.add('crests-ready');
+crestSheet.src = document.querySelector('#crest-preload').href;
 state.signup = new URLSearchParams(location.search).get('register') === '1';
 const adminView = new URLSearchParams(location.search).get('admin') === '1';
 let adminUsers = null;
@@ -60,10 +69,12 @@ function mark() {
   return '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>';
 }
 
-function crest(team, extra = '') {
+function crest(team) {
   if (!team) return '';
-  const src = `${import.meta.env.BASE_URL}badges/${portraitIndex.season}/${Number(team.code)}.svg`;
-  return `<span class="crest ${extra}"><span aria-hidden="true">${safe(team.short)}</span><img src="${safe(src)}" alt="" width="34" height="34" decoding="async"></span>`;
+  const position = crestPositions.get(team.code);
+  const size = `${crestIndex.columns * 100}% ${crestIndex.rows * 100}%`;
+  const art = position ? `<span class="crest-art" style="background-position:${position};background-size:${size}"></span>` : '';
+  return `<span class="crest ${position ? 'crest-packed' : ''}" aria-hidden="true"><span class="crest-short">${safe(team.short)}</span>${art}</span>`;
 }
 
 function portrait(player, eager = false) {
@@ -72,7 +83,7 @@ function portrait(player, eager = false) {
   const src = local ? `${photoDirectory}${local}` : code > 0 && !unavailablePhotos.has(code)
     ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`
     : anonymousPhoto;
-  return `<span class="player-photo">${player ? `<img src="${safe(src)}" data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" width="33" height="39">` : ''}</span>`;
+  return `<span class="player-photo">${player ? `<img src="${safe(src)}" data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
 }
 
 function nextDeadline() {
@@ -191,11 +202,16 @@ function renderAuth() {
     </form></section></main>`;
 }
 
-function fixtureButton(fixture) {
+function fixtureLabel(fixture) {
   const selected = playerFor(state.picks[fixture.id]);
   const [home, away] = fixture.teams.map(teamFor);
+  return `${home.name} vs ${away.name}${selected ? `, picked ${selected.name}` : ''}`;
+}
+
+function fixtureButton(fixture) {
+  const [home, away] = fixture.teams.map(teamFor);
   const opened = state.editor === fixture.id;
-  return `<button class="fixture ${opened ? 'current' : ''} ${selected ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(home.name)} vs ${safe(away.name)}${selected ? `, picked ${safe(selected.name)}` : ''}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
+  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
     <span class="fixture-body"><strong>${safe(formatDate(fixture.kickoff))}</strong></span>
     ${crest(away)}
@@ -214,22 +230,26 @@ function playerButtons(fixture) {
   }).join('');
 }
 
-function editor(fixture) {
-  const [home, away] = fixture.teams.map(teamFor);
+function editorFooter(fixture) {
   const stored = playerFor(state.picks[fixture.id]);
   const isDirty = state.pending !== (stored?.id ?? null);
   const savedElsewhere = state.round.receipt && !state.draftKnown;
   const groupMessage = !state.round.groupReady ? 'Waiting for all three players' : state.round.isMember === false ? 'You are not in this test group' : '';
+  return `<footer class="editor-footer">
+      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message || groupMessage)}</span></div>
+      ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
+      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || groupMessage || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
+    </footer>`;
+}
+
+function editor(fixture) {
+  const [home, away] = fixture.teams.map(teamFor);
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
     <header class="editor-head"><h2>${safe(home.name)} <span>vs</span> ${safe(away.name)}</h2><span class="muted">${safe(formatDate(fixture.kickoff))}</span></header>
     <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search players" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
-    <footer class="editor-footer">
-      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message || groupMessage)}</span></div>
-      ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
-      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || groupMessage || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
-    </footer>
-    ${savedElsewhere ? '<div class="editor-alert">This pick predates private sync. <button class="plain" type="button" data-action="replace">Replace picks</button></div>' : ''}
+    ${editorFooter(fixture)}
+    ${state.round.receipt && !state.draftKnown ? '<div class="editor-alert">This pick predates private sync. <button class="plain" type="button" data-action="replace">Replace picks</button></div>' : ''}
   </section>`;
 }
 
@@ -370,7 +390,10 @@ async function save() {
   if (state.pending === null) delete next[state.editor];
   else next[state.editor] = state.pending;
   state.message = '';
-  render();
+  const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
+  const roundMenu = root.querySelector('#round-select');
+  if (roundMenu) roundMenu.disabled = true;
+  document.querySelector('#save').closest('.editor-footer').outerHTML = editorFooter(fixture);
   try {
     const sealed = await sealPicks(next, state.round, state.user.id);
     const receipt = await api(`rounds/${state.round.id}/submission`, 'PUT', {
@@ -385,7 +408,17 @@ async function save() {
     state.message = error.message;
   } finally {
     state.busy = false;
-    render();
+    const menu = root.querySelector('#round-select');
+    if (menu) menu.disabled = false;
+    const footer = root.querySelector('#save')?.closest('.editor-footer');
+    if (footer) footer.outerHTML = editorFooter(fixture);
+    const count = root.querySelector('.select-count b');
+    if (count) count.textContent = Object.keys(state.picks).length;
+    const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
+    if (button) {
+      button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
+      button.setAttribute('aria-label', fixtureLabel(fixture));
+    }
   }
 }
 
@@ -398,10 +431,6 @@ root.addEventListener('error', event => {
   } else {
     image.hidden = true;
   }
-}, true);
-
-root.addEventListener('load', event => {
-  if (event.target instanceof HTMLImageElement) event.target.classList.add('loaded');
 }, true);
 
 root.addEventListener('transitionend', event => {
@@ -470,7 +499,7 @@ root.addEventListener('input', event => {
 });
 
 root.addEventListener('change', async event => {
-  if (event.target.id === 'round-select') await openRound(event.target.value).catch(showError);
+  if (event.target.id === 'round-select' && !state.busy) await openRound(event.target.value).catch(showError);
 });
 
 function showError(error) {
@@ -594,6 +623,9 @@ setInterval(async () => {
 }, 15_000);
 
 render();
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}image-cache.js`).catch(() => {});
+}
 if (new URLSearchParams(location.search).get('demo') === 'result') openRound('demo').catch(showError);
 else if (state.token && state.privateKey) enter().catch(showError);
 else if (state.token) { clearSession(); render(); }

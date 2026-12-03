@@ -16,7 +16,7 @@ npm run dev
 
 现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。
 
-运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新头像包，需要 Pillow。脚本使用 FPL 当前网页的头像目录，仅发布带透明通道的 WebP。无官方头像的球员显示站内透明占位图。
+运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新透明头像包和队徽，需要 Pillow。随后运行 `node scripts/pack-crests.mjs`，将队徽合成一张预加载的 WebP。无官方头像的球员显示站内透明占位图。生产站点只会持久缓存带内容版本标识的图片资源。
 
 ## 轮次与计分
 

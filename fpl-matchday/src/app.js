@@ -345,6 +345,7 @@ root.addEventListener('submit', async event => {
     sessionStorage.setItem(localKey + ':key', privateKey);
     state.token = signed.token;
     sessionStorage.setItem(localKey, state.token);
+    state.signup = false;
     state.user = signed.user;
     await enter().catch(showError);
   } catch (error) {

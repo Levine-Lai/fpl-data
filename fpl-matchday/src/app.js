@@ -37,8 +37,8 @@ function crest(team, extra = '') {
   return `<span class="crest ${extra}"><span aria-hidden="true">${safe(team.short)}</span><img src="https://resources.premierleague.com/premierleague/badges/t${Number(team.code)}.svg" alt="" width="34" height="34" decoding="async"></span>`;
 }
 
-function portrait(player) {
-  return `<span class="player-photo">${player?.code ? `<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${Number(player.code)}.png" alt="" loading="lazy" width="33" height="39">` : ''}</span>`;
+function portrait(player, eager = false) {
+  return `<span class="player-photo">${player?.code ? `<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${Number(player.code)}.png" alt="" loading="${eager ? 'eager' : 'lazy'}" width="33" height="39">` : ''}</span>`;
 }
 
 function nextDeadline() {
@@ -126,8 +126,8 @@ function playerButtons(fixture) {
     const team = teamFor(teamId);
     const players = state.round.snapshot.players.filter(player => player.team === teamId && (!state.position || player.position === state.position) && `${player.name} ${player.fullName}`.toLocaleLowerCase().includes(query))
       .toSorted((a, b) => b.ownership - a.ownership || a.id - b.id);
-    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map(player => `<button type="button" class="player ${state.pending === player.id ? 'selected' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
-      ${portrait(player)}<span class="player-pos pos-${player.position}">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${safe(player.ownership)}%</span>
+    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player ${state.pending === player.id ? 'selected' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
+      ${portrait(player, index < 4)}<span class="player-pos pos-${player.position}">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${safe(player.ownership)}%</span>
     </button>`).join('') : '<p class="muted empty-small">No players found</p>'}</div></section>`;
   }).join('');
 }
@@ -164,11 +164,11 @@ function renderResults() {
   const result = state.round.results;
   if (!result) return `<section class="panel empty"><p>${state.round.cutoffPassed ? (state.round.groupReady ? 'Revealing picks' : 'Group incomplete') : 'Picks revealed after the deadline'}</p>${state.round.cutoffPassed ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
   return `<section class="standings" aria-label="Standings">${result.totals.map(entry => `<div class="total panel"><strong>${safe(entry.name)}</strong><b>${score(entry.points)}</b></div>`).join('')}</section>
-    <div class="match-results">${result.matches.map(match => {
+    <div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
       return `<section class="panel result"><h2>${crest(home)}<span>${safe(formatDate.format(new Date(fixture.kickoff)))}</span>${crest(away)}</h2>
-      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player))}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${entry.bonus ? `<small>${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}</small>` : ''}</div>`).join('')}</div>`}</section>`;
+      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player), index < 4)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${entry.bonus ? `<small>${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}</small>` : ''}</div>`).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
 

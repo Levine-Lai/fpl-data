@@ -30,8 +30,14 @@ async function api(path, method = 'GET', body) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
-  const response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
-  const value = await response.json();
+  let response;
+  try {
+    response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  } catch {
+    throw new Error('Could not reach the server. Check your connection and retry.');
+  }
+  const value = await response.json().catch(() => null);
+  if (!value) throw new Error('Service unavailable. Try again.');
   if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
   return value;
 }
@@ -112,10 +118,10 @@ function renderAuth() {
   const title = state.signup ? 'Sign up' : 'Sign in';
   root.innerHTML = `<main class="auth-shell"><section class="auth-card">
     <div class="auth-side"><div class="brand">${mark()} 球徒困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
-    <form class="auth-form" id="auth-form">
+    <form class="auth-form" id="auth-form" novalidate>
       <h1>${title}</h1>
       <label>Username<input name="username" required autocomplete="username" maxlength="24"></label>
-      <label>Password<input name="password" type="password" required autocomplete="${state.signup ? 'new-password' : 'current-password'}" minlength="10" maxlength="128"></label>
+      <label>Password<input name="password" type="password" required autocomplete="${state.signup ? 'new-password' : 'current-password'}"></label>
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
       <button class="primary" type="submit">${title}</button>
       <button class="plain auth-switch" type="button" data-action="signup">${state.signup ? 'Sign in' : 'Sign up'}</button>
@@ -150,14 +156,15 @@ function editor(fixture) {
   const stored = playerFor(state.picks[fixture.id]);
   const isDirty = state.pending !== (stored?.id ?? null);
   const savedElsewhere = state.round.receipt && !state.draftKnown;
+  const groupMessage = !state.round.groupReady ? 'Waiting for all three players' : state.round.isMember === false ? 'You are not in this test group' : '';
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
     <header class="editor-head"><h2>${safe(home.name)} <span>vs</span> ${safe(away.name)}</h2><span class="muted">${safe(formatDate(fixture.kickoff))}</span></header>
     <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search players" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     <footer class="editor-footer">
-      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message || (!state.round.groupReady ? 'Waiting for all three players' : ''))}</span></div>
+      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message || groupMessage)}</span></div>
       ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
-      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || !state.round.groupReady || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
+      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || groupMessage || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
     </footer>
     ${savedElsewhere ? '<div class="editor-alert">This pick predates private sync. <button class="plain" type="button" data-action="replace">Replace picks</button></div>' : ''}
   </section>`;
@@ -212,7 +219,10 @@ function updateDesktopEditor() {
 
 function renderResults() {
   const result = state.round.results;
-  if (!result) return `<section class="panel empty"><p>${state.round.cutoffPassed ? (state.round.groupReady ? 'Revealing picks' : 'Group incomplete') : 'Picks revealed after the deadline'}</p>${state.round.cutoffPassed ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+  if (!result) {
+    const outside = state.round.groupReady && state.round.isMember === false;
+    return `<section class="panel empty"><p>${outside ? 'You are not in this test group' : state.round.cutoffPassed ? (state.round.groupReady ? 'Revealing picks' : 'Group incomplete') : 'Picks revealed after the deadline'}</p>${!outside && state.round.cutoffPassed ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+  }
   return `<section class="standings" aria-label="Standings">${result.totals.map(entry => `<div class="total panel"><strong>${safe(entry.name)}</strong><b>${score(entry.points)}</b></div>`).join('')}</section>
     <div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
@@ -242,8 +252,8 @@ function updateSelection() {
     button.setAttribute('aria-pressed', String(selected));
   }
   document.querySelector('#save-selection').textContent = playerFor(state.pending)?.name ?? '';
-  document.querySelector('#save-message').textContent = '';
-  document.querySelector('#save').disabled = state.busy || !state.round.groupReady || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
+  if (state.round.groupReady && state.round.isMember !== false) document.querySelector('#save-message').textContent = '';
+  document.querySelector('#save').disabled = state.busy || !state.round.groupReady || state.round.isMember === false || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
 }
 
 async function save() {
@@ -299,11 +309,32 @@ root.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
   const submit = form.querySelector('[type="submit"]');
+  const message = form.querySelector('#auth-message');
+  const { username, password } = Object.fromEntries(new FormData(form));
+  const name = username.trim().normalize('NFKC');
+  message.textContent = '';
+  let invalidField;
+  if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name)) {
+    message.textContent = 'Username: 2–24 letters, numbers, or . _ -';
+    invalidField = form.elements.username;
+  } else if (!password) {
+    message.textContent = 'Enter a password.';
+    invalidField = form.elements.password;
+  }
+  if (invalidField) {
+    invalidField.focus();
+    return;
+  }
+  if (!globalThis.crypto?.subtle) {
+    message.textContent = 'Open this page in Safari, Chrome, or Edge and try again.';
+    return;
+  }
   submit.disabled = true;
+  const actionLabel = submit.textContent;
+  submit.textContent = state.signup ? 'Creating account…' : 'Signing in…';
   try {
-    const { username, password } = Object.fromEntries(new FormData(form));
-    const { credential, privateKey } = await credentials(username, password);
-    const fields = { username, credential };
+    const { credential, privateKey } = await credentials(name, password);
+    const fields = { username: name, credential };
     let signed;
     try { signed = await api(state.signup ? 'signup' : 'login', 'POST', fields); }
     catch (error) {
@@ -314,10 +345,11 @@ root.addEventListener('submit', async event => {
     sessionStorage.setItem(localKey + ':key', privateKey);
     state.token = signed.token;
     sessionStorage.setItem(localKey, state.token);
-    await enter();
+    state.user = signed.user;
+    await enter().catch(showError);
   } catch (error) {
     submit.disabled = false;
-    const message = document.querySelector('#auth-message');
+    submit.textContent = actionLabel;
     if (message) message.textContent = error.message;
   }
 });
@@ -349,6 +381,7 @@ root.addEventListener('click', async event => {
   if (!button || state.busy) return;
   const { action, id } = button.dataset;
   if (action === 'signup') {
+    if (root.querySelector('#auth-form button[type="submit"]')?.disabled) return;
     state.signup = !state.signup;
     state.message = '';
     render();

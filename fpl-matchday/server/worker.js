@@ -50,11 +50,7 @@ async function sync(env) {
     }
   }
 
-  const { results: members } = await db.prepare('SELECT id, username AS name FROM users ORDER BY id').all();
-  if (members.length === 3) {
-    await db.prepare('UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > ?')
-      .bind(JSON.stringify(members), now).run();
-  }
+  await fillTestGroup(db);
   const { results: pending } = await db.prepare(`SELECT * FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 0
     ORDER BY deadline DESC LIMIT 4`).bind(`${schedule.season}-%`, now).all();
 
@@ -72,6 +68,14 @@ async function sync(env) {
       db.prepare('DELETE FROM sessions WHERE expires <= ?').bind(now),
       db.prepare('DELETE FROM login_limits WHERE window < ?').bind(Math.floor(now / 600_000) - 1),
     ]);
+  }
+}
+
+async function fillTestGroup(db) {
+  const { results: members } = await db.prepare('SELECT id, username AS name FROM users ORDER BY rowid LIMIT 3').all();
+  if (members.length === 3) {
+    await db.prepare(`UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > ${dbNow}`)
+      .bind(JSON.stringify(members)).run();
   }
 }
 
@@ -122,7 +126,7 @@ async function payload(request) {
   }
 }
 
-async function route(request, env) {
+async function route(request, env, context) {
   const { pathname } = new URL(request.url);
   const method = request.method;
   const db = env.DB;
@@ -133,7 +137,9 @@ async function route(request, env) {
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);
     if (!input) return failure('Invalid request', 400);
-    const { status, ...value } = await account(request, env, input, pathname === '/api/signup');
+    const signup = pathname === '/api/signup';
+    const { status, ...value } = await account(request, env, input, signup);
+    if (signup && status === 200) context.waitUntil(fillTestGroup(db));
     return json(value, status);
   }
   const user = await session(request, db);
@@ -151,6 +157,7 @@ async function route(request, env) {
   const id = match[1];
   const round = await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
   if (!round) return failure('Gameweek not found', 404);
+  const isMember = round.members ? JSON.parse(round.members).some(member => member.id === user.id) : false;
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
     const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
@@ -159,8 +166,9 @@ async function route(request, env) {
       snapshot: JSON.parse(round.snapshot), updatedAt: round.snapshot_at,
       cutoffPassed: now >= round.deadline,
       groupReady: Boolean(round.members),
+      isMember,
       resultUpdatedAt: round.result_at,
-      results: now >= round.deadline && round.results ? JSON.parse(round.results).scoreboard : null,
+      results: isMember && now >= round.deadline && round.results ? JSON.parse(round.results).scoreboard : null,
       final: Boolean(round.final),
       receipt,
     });
@@ -168,6 +176,7 @@ async function route(request, env) {
   if (method === 'PUT' && match[2]) {
     if (Date.now() >= round.deadline) return failure('Deadline passed', 409);
     if (!round.members) return failure('Waiting for all three players', 409);
+    if (!isMember) return failure('You are not in this gameweek’s test group.', 403);
     const input = await payload(request);
     if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('Invalid sealed picks. Refresh and retry.', 400);
     const previous = input.previousReceipt ?? null;
@@ -196,7 +205,7 @@ export default {
     if (!allowed) return failure('Origin not allowed', 403);
     let response;
     try {
-      response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env);
+      response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env, context);
       if (request.method === 'GET' && url.pathname === '/api/health') {
         context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure());
       }

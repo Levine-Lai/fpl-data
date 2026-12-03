@@ -26,9 +26,8 @@ export async function account(request, env, input, signup) {
   const name = typeof input.username === 'string' ? input.username.trim().normalize('NFKC') : '';
   const credential = /^[0-9a-f]{64}$/.test(input.credential ?? '') ? input.credential : '';
   const password = credential || (typeof input.password === 'string' ? input.password : '');
-  if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name) || password.length < 10 || password.length > 128) {
-    return { status: 400, error: 'Username: 2–24 characters. Password: 10–128 characters.' };
-  }
+  if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name)) return { status: 400, error: 'Username: 2–24 letters, numbers, or . _ -' };
+  if (!password) return { status: 400, error: 'Enter a password.' };
   let user;
   if (signup) {
     const salt = random(16);
@@ -36,20 +35,15 @@ export async function account(request, env, input, signup) {
     user = { id: crypto.randomUUID(), username: name };
     // The deployed schema still requires a unique value in the old invitation column.
     const insert = await env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
-      SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM users) < 3
+      VALUES (?, ?, ?, ?, ?)
       ON CONFLICT DO NOTHING`).bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id).run();
-    if (!insert.meta.changes) return { status: 409, error: 'Username already taken or group full' };
-    const { results: members } = await env.DB.prepare('SELECT id, username AS name FROM users ORDER BY id').all();
-    if (members.length === 3) {
-      await env.DB.prepare(`UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > unixepoch('subsec') * 1000`)
-        .bind(JSON.stringify(members)).run();
-    }
+    if (!insert.meta.changes) return { status: 409, error: 'Username already taken. Pick another or sign in.' };
   } else {
     user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ?').bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
     if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: 'Account upgrade required' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
-    const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword.length <= 128 ? legacyPassword : '', user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
+    const digest = await passwordHash(typeof legacyPassword === 'string' ? legacyPassword : '', user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
     if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: 'Invalid username or password' };
     if (!modern && credential) {
       const upgraded = `v2$${await passwordHash(credential, user.salt)}`;

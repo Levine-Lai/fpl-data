@@ -14,6 +14,8 @@ npm run dev
 
 用户用自选账号和非空密码注册，注册账号不设名额。现有测试组仍由三位玩家组成。生产构建使用 `VITE_API_BASE=https://fpl-matchday-api.pages.dev`。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。API 入口通过 `npx wrangler pages deploy --cwd api-entry --branch main` 发布，使用服务绑定转发到原 Worker 和数据库。
 
+现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。
+
 运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新头像包，需要 Pillow。脚本使用 FPL 当前网页的头像目录，仅发布带透明通道的 WebP。无官方头像的球员显示站内透明占位图。
 
 ## 轮次与计分

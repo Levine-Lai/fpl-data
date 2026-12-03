@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
-  invitation_hash TEXT NOT NULL UNIQUE
+  invitation_hash TEXT NOT NULL UNIQUE,
+  deleted_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

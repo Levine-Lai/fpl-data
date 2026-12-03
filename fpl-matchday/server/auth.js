@@ -47,7 +47,7 @@ export async function account(request, env, input, signup) {
     ]);
     if (!insert.meta.changes) return { status: 409, error: '这个账号已注册，请直接登录或换一个账号。' };
   } else {
-    user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ?').bind(name).first();
+    user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
     if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: '账号需要更新，请继续登录。' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
@@ -55,10 +55,11 @@ export async function account(request, env, input, signup) {
     if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: '账号或密码错误。' };
     if (!modern && credential) {
       const upgraded = `v2$${await passwordHash(credential, user.salt)}`;
-      const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').bind(upgraded, user.id, user.password_hash).run();
+      const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND deleted_at IS NULL').bind(upgraded, user.id, user.password_hash).run();
       if (!result.meta.changes) return { status: 409, error: '账号刚刚更新，请再登录一次。' };
     }
-    await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(tokenHash, user.id, expires).run();
+    const login = await env.DB.prepare('INSERT INTO sessions SELECT ?, id, ? FROM users WHERE id = ? AND deleted_at IS NULL').bind(tokenHash, expires, user.id).run();
+    if (!login.meta.changes) return { status: 401, error: '账号或密码错误。' };
   }
   return { status: 200, token, user: { id: user.id, name: user.username } };
 }
@@ -68,6 +69,6 @@ export async function session(request, db) {
   if (!match) return null;
   const hash = await sha(match[1]);
   const user = await db.prepare(`SELECT users.id, users.username AS name FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE token_hash = ? AND expires > ?`).bind(hash, Date.now()).first();
+    WHERE token_hash = ? AND expires > ? AND users.deleted_at IS NULL`).bind(hash, Date.now()).first();
   return user ? { ...user, hash } : null;
 }

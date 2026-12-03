@@ -27,6 +27,9 @@ const photoDirectory = `${import.meta.env.BASE_URL}portraits/${portraitIndex.sea
 const anonymousPhoto = `${photoDirectory}${portraitIndex.placeholder}`;
 const unavailablePhotos = new Set(portraitIndex.missing);
 state.signup = new URLSearchParams(location.search).get('register') === '1';
+const adminView = new URLSearchParams(location.search).get('admin') === '1';
+let adminUsers = null;
+let adminError = '';
 let resultView = new URLSearchParams(location.search).get('view') === 'table' ? 'table' : 'matchday';
 let standings = null;
 
@@ -80,6 +83,8 @@ function clearSession() {
   sessionStorage.removeItem(localKey);
   sessionStorage.removeItem(localKey + ':key');
   state.privateKey = null;
+  adminUsers = null;
+  adminError = '';
   standings = null;
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null });
 }
@@ -87,11 +92,52 @@ function clearSession() {
 async function enter() {
   const listing = await api('rounds');
   state.user = listing.user;
+  if (adminView) {
+    render();
+    if (state.user.admin) await loadAdminUsers();
+    return;
+  }
   state.rounds = [...listing.rounds, { id: 'demo', event: 12, deadline: 0, demo: true }];
   state.timeOffset = listing.now - Date.now();
   const round = nextDeadline();
   if (round) await openRound(round.id);
   else render();
+}
+
+async function loadAdminUsers() {
+  try {
+    adminUsers = (await api('admin/users')).users;
+    adminError = '';
+  } catch (error) {
+    if (error.status === 401) clearSession();
+    else adminError = error.message;
+  }
+  render();
+}
+
+function accountMenu() {
+  if (state.demo) return '<a href="./">Back</a>';
+  const link = adminView ? '<a href="./">返回游戏</a>' : state.user.admin ? '<a href="?admin=1">后台</a>' : '';
+  return `<bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
+}
+
+function renderAdmin() {
+  const users = state.user.admin && adminUsers;
+  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${accountMenu()}</div></div></header>
+  <main class="site-main admin-main" lang="zh-CN">
+    <h1>账号管理</h1>
+    ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
+      <p class="admin-error" role="alert">${safe(adminError)}</p>
+      ${users ? `<div class="panel table-wrap"><table class="admin-table" aria-label="注册账号">
+        <thead><tr><th scope="col">注册账号</th><th scope="col">操作</th></tr></thead>
+        <tbody>${users.map(user => `<tr><th scope="row"><bdi>${safe(user.name)}</bdi></th><td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
+      </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
+      <dialog class="panel admin-dialog" aria-labelledby="admin-delete-title">
+        <h2 id="admin-delete-title"></h2>
+        <p>账号将无法再登录，已有比赛记录保留。</p>
+        <div class="admin-dialog-actions"><button class="plain" type="button" data-action="admin-cancel" autofocus>取消</button><button class="primary admin-delete" type="button" data-action="admin-confirm">删除账号</button></div>
+      </dialog>`}
+  </main>`;
 }
 
 async function openRound(id) {
@@ -294,9 +340,10 @@ function renderMatchday() {
 
 function render() {
   if (!state.user) return renderAuth();
+  if (adminView && !state.demo) return renderAdmin();
   const round = state.round;
   const selected = Object.keys(state.picks).length;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${state.demo ? '<a href="./">Back</a>' : '<button class="plain" type="button" data-action="logout" aria-label="Sign out" title="Sign out">↪</button>'}</div></div></header>
+  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${accountMenu()}</div></div></header>
   <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">GW${round.event}</h1>
   <select id="round-select" aria-label="Gameweek">${state.rounds.map(item => `<option value="${safe(item.id)}" ${item.id === round.id ? 'selected' : ''}>${item.demo ? 'GW'+item.event+' Demo' : 'GW'+item.event}</option>`).join('')}</select>
   <span class="deadline">${round.cutoffPassed ? '' : `Deadline ${safe(formatDate(round.deadline))}`}</span></section>
@@ -460,6 +507,31 @@ root.addEventListener('click', async event => {
     await api('logout', 'POST').catch(() => {});
     clearSession();
     render();
+  } else if (action === 'admin-reload') {
+    await loadAdminUsers();
+  } else if (action === 'admin-delete') {
+    const user = adminUsers?.find(item => item.id === id);
+    if (!user) return;
+    const dialog = root.querySelector('.admin-dialog');
+    dialog.dataset.id = user.id;
+    dialog.querySelector('h2').textContent = `删除「${user.name}」？`;
+    dialog.showModal();
+  } else if (action === 'admin-cancel') {
+    button.closest('dialog').close();
+  } else if (action === 'admin-confirm') {
+    const dialog = button.closest('dialog');
+    state.busy = true;
+    button.disabled = true;
+    try {
+      await api(`admin/users/${encodeURIComponent(dialog.dataset.id)}`, 'DELETE');
+      await loadAdminUsers();
+    } catch (error) {
+      if (error.status === 401) clearSession();
+      else adminError = error.message;
+      render();
+    } finally {
+      state.busy = false;
+    }
   } else if (action === 'fixture') {
     state.editor = mobile.matches && state.editor === Number(id) ? null : Number(id);
     state.query = '';
@@ -507,7 +579,7 @@ mobile.addEventListener('change', () => {
 });
 
 setInterval(async () => {
-  if (!state.round || state.busy) return;
+  if (adminView || !state.round || state.busy) return;
   if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final) || !state.round.groupReady) {
     const round = await api(`rounds/${state.round.id}`).catch(() => null);
     if (!round || round.id !== state.round?.id) return;

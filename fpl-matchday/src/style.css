@@ -37,6 +37,8 @@ h3 { font-size: var(--text-body); }
 .brand-mark i:nth-child(3) { height: 13px; }
 .account { display: flex; gap: var(--space-sm); align-items: center; color: var(--color-brand-ink); min-width: 0; }
 .account a { color: inherit; }
+.account-name { max-width: min(29vw, 14rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account a { flex: none; }
 .account .plain { color: var(--color-brand-ink); }
 .account .plain:hover { background: var(--color-brand-shade); }
 .account :focus-visible { outline-color: var(--color-mint); }
@@ -145,6 +147,22 @@ input::placeholder { color: var(--color-muted); }
 .auth-register .primary:disabled { background: var(--color-soft); color: var(--color-muted); }
 .auth-tabs { display: inline-flex; align-self: start; padding: var(--space-xs); gap: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-soft); }
 .auth-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); margin-top: calc(-1 * var(--space-sm)); }
+.admin-main { max-width: 920px; }
+.admin-main h1 { margin-bottom: var(--space-xl); }
+.admin-error { color: var(--color-error); margin-bottom: var(--space-md); }
+.admin-error:empty { display: none; }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table thead { background: var(--color-soft); }
+.admin-table th, .admin-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
+.admin-table td:last-child, .admin-table thead th:last-child { width: 1%; white-space: nowrap; text-align: right; }
+.admin-table tbody tr + tr { border-top: 1px solid var(--color-line); }
+.admin-danger { color: var(--color-error); }
+.admin-dialog { width: min(calc(100% - 2rem), 460px); color: var(--color-ink); padding: var(--space-xl); }
+.admin-dialog::backdrop { background: color-mix(in oklch, var(--color-brand) 42%, transparent); }
+.admin-dialog h2 { margin-bottom: var(--space-sm); overflow-wrap: anywhere; }
+.admin-dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-lg); }
+.admin-delete { color: var(--color-white); background: var(--color-error); }
+.admin-delete:hover:not(:disabled) { color: var(--color-ink); }
 .form-message:empty { display: none; }
 @keyframes appear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 

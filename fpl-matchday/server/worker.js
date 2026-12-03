@@ -72,11 +72,25 @@ async function sync(env) {
 }
 
 async function fillTestGroup(db) {
-  const { results: members } = await db.prepare('SELECT id, username AS name FROM users ORDER BY rowid LIMIT 3').all();
-  if (members.length === 3) {
-    await db.prepare(`UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > ${dbNow}`)
-      .bind(JSON.stringify(members)).run();
-  }
+  await db.prepare(`WITH chosen AS (SELECT id, username FROM users WHERE deleted_at IS NULL ORDER BY rowid LIMIT 3)
+    UPDATE rounds SET members = (SELECT json_group_array(json_object('id', id, 'name', username)) FROM chosen)
+    WHERE members IS NULL AND deadline > ${dbNow} AND (SELECT COUNT(*) FROM chosen) = 3`).run();
+}
+
+async function deleteAccount(db, id) {
+  const [removed] = await db.batch([
+    db.prepare(`UPDATE users SET deleted_at = ${dbNow}, username = char(31) || id,
+      password_hash = '', salt = '', invitation_hash = id WHERE id = ? AND deleted_at IS NULL`).bind(id),
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+    db.prepare(`UPDATE rounds SET members = NULL WHERE final = 0 AND deadline > ${dbNow}
+      AND EXISTS (SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?)
+      AND NOT EXISTS (SELECT 1 FROM submissions WHERE round_id = rounds.id)`).bind(id),
+    db.prepare(`DELETE FROM users WHERE id = ? AND deleted_at IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM submissions WHERE user_id = users.id)
+      AND NOT EXISTS (SELECT 1 FROM rounds, json_each(rounds.members) AS member
+        WHERE json_extract(member.value, '$.id') = users.id)`).bind(id),
+  ]);
+  return removed.meta.changes > 0;
 }
 
 async function settleRound(db, schedule, event, round, now) {
@@ -144,27 +158,45 @@ async function route(request, env, context) {
   }
   const user = await session(request, db);
   if (!user) return failure('Sign in first', 401);
+  const admin = user.id === env.ADMIN_USER_ID;
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
     return json({ ok: true });
   }
   if (method === 'GET' && pathname === '/api/rounds') {
     const { results } = await db.prepare('SELECT id, event, deadline FROM rounds ORDER BY deadline DESC LIMIT 18').all();
-    return json({ user: { id: user.id, name: user.name }, rounds: results, now: Date.now() });
+    return json({ user: { id: user.id, name: user.name, admin }, rounds: results, now: Date.now() });
+  }
+  const adminUser = /^\/api\/admin\/users(?:\/([a-f0-9-]{36}))?$/.exec(pathname);
+  if (adminUser) {
+    if (!admin) return failure('当前账号没有后台权限。', 403);
+    if (method === 'GET' && !adminUser[1]) {
+      const { results } = await db.prepare('SELECT id, username AS name FROM users WHERE deleted_at IS NULL ORDER BY rowid').all();
+      return json({ users: results });
+    }
+    if (method === 'DELETE' && adminUser[1]) {
+      const target = adminUser[1];
+      if (target === user.id) return failure('无法删除当前管理员账号。', 403);
+      if (!await deleteAccount(db, target)) return failure('这个账号已不存在。', 404);
+      context.waitUntil(fillTestGroup(db));
+      return json({ ok: true });
+    }
   }
   const table = /^\/api\/standings\/(\d{4})$/.exec(pathname);
   if (method === 'GET' && table) {
-    const { results } = await db.prepare(`SELECT json_extract(results, '$.scoreboard.totals') AS totals
+    const { results } = await db.prepare(`SELECT members, json_extract(results, '$.scoreboard.totals') AS totals
       FROM rounds WHERE id LIKE ? AND final = 1 AND results IS NOT NULL AND EXISTS (
         SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
       )`).bind(`${table[1]}-%`, user.id).all();
     const standings = new Map();
     for (const round of results) {
+      const memberIds = new Map(JSON.parse(round.members).map(member => [member.name, member.id]));
       for (const entry of JSON.parse(round.totals)) {
-        const row = standings.get(entry.name) ?? { name: entry.name, played: 0, points: 0 };
+        const key = memberIds.get(entry.name) ?? entry.name;
+        const row = standings.get(key) ?? { name: entry.name, played: 0, points: 0 };
         row.played += 1;
         row.points += entry.points;
-        standings.set(entry.name, row);
+        standings.set(key, row);
       }
     }
     return json({ standings: [...standings.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name)) });
@@ -206,9 +238,10 @@ async function route(request, env, context) {
     const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at, private_draft)
       SELECT id, ?, ?, ?, ${dbNow}, ? FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
         AND (SELECT receipt FROM submissions WHERE round_id = rounds.id AND user_id = ?) IS ?
+        AND EXISTS (SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL)
       ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt, submitted_at = excluded.submitted_at, private_draft = excluded.private_draft
       RETURNING receipt, submitted_at`)
-      .bind(user.id, input.ciphertext, receipt, draft, id, round.release_round, user.id, previous).first();
+      .bind(user.id, input.ciphertext, receipt, draft, id, round.release_round, user.id, previous, user.id).first();
     return result ? json(result) : failure('Deadline or picks changed. Refresh and retry.', 409);
   }
   return failure('Not found', 404);
@@ -233,7 +266,7 @@ export default {
     if (origin) {
       response.headers.set('Access-Control-Allow-Origin', origin);
       response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
       response.headers.set('Vary', 'Origin');
     }
     return response;

@@ -126,7 +126,10 @@ async function route(request, env) {
   const { pathname } = new URL(request.url);
   const method = request.method;
   const db = env.DB;
-  if (method === 'GET' && pathname === '/api/health') return json({ ready: Boolean(env.INVITE_HASHES) });
+  if (method === 'GET' && pathname === '/api/health') {
+    await db.prepare('SELECT id FROM users LIMIT 1').first();
+    return json({ ready: true });
+  }
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);
     if (!input) return failure('Invalid request', 400);

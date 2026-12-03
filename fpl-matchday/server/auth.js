@@ -31,17 +31,14 @@ export async function account(request, env, input, signup) {
   }
   let user;
   if (signup) {
-    const invitation = typeof input.invitation === 'string' ? input.invitation.trim() : '';
-    const inviteHash = await sha(invitation);
-    const allowed = (env.INVITE_HASHES ?? '').split(',');
-    if (!allowed.includes(inviteHash)) return { status: 403, error: 'Invalid invite code' };
     const salt = random(16);
     const passwordDigest = await passwordHash(password, salt);
     user = { id: crypto.randomUUID(), username: name };
+    // The deployed schema still requires a unique value in the old invitation column.
     const insert = await env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
       SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM users) < 3
-      ON CONFLICT DO NOTHING`).bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, inviteHash).run();
-    if (!insert.meta.changes) return { status: 409, error: 'Username or invite already used, or group full' };
+      ON CONFLICT DO NOTHING`).bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id).run();
+    if (!insert.meta.changes) return { status: 409, error: 'Username already taken or group full' };
     const { results: members } = await env.DB.prepare('SELECT id, username AS name FROM users ORDER BY id').all();
     if (members.length === 3) {
       await env.DB.prepare(`UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > unixepoch('subsec') * 1000`)

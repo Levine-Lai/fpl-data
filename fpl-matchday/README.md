@@ -1,6 +1,6 @@
 # 球徒困境
 
-三人邀请测试。GitHub Pages 提供页面，Cloudflare Worker 提供账号和积分服务。D1 保存账号、官方快照和加密提交，Durable Object 的闹钟负责同步。打开 `/api/health` 会检查闹钟是否已启动。
+三人测试。GitHub Pages 提供页面，Cloudflare Worker 提供账号和积分服务。D1 保存账号、官方快照和加密提交，Durable Object 的闹钟负责同步。打开 `/api/health` 会检查闹钟是否已启动。
 
 ## 开发
 
@@ -12,7 +12,7 @@ npm run backend
 npm run dev
 ```
 
-本地 Worker 的 `INVITE_HASHES` 由三个逗号分隔的 SHA-256 十六进制摘要组成。邀请码是一次性随机值，由运营者单独分发。用户自行注册账号和密码。生产环境通过 `wrangler secret put` 设置摘要。生产构建前配置 `VITE_API_BASE`，指向已部署的 Worker。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。
+用户用自选账号和密码注册，测试组共三个名额。生产构建前配置 `VITE_API_BASE`，指向已部署的 Worker。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。
 
 运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新头像包，需要 Pillow。脚本使用 FPL 当前网页的头像目录，仅发布带透明通道的 WebP。无官方头像的球员显示站内透明占位图。
 

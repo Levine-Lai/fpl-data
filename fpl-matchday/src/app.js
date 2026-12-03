@@ -110,12 +110,11 @@ function renderAuth() {
     <div class="auth-side"><div class="brand">${mark()} 球徒困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form">
       <h1>${title}</h1>
-      ${state.signup ? '<label>Invite code<input name="invitation" required autocomplete="off" maxlength="128"></label>' : ''}
       <label>Username<input name="username" required autocomplete="username" maxlength="24"></label>
       <label>Password<input name="password" type="password" required autocomplete="${state.signup ? 'new-password' : 'current-password'}" minlength="10" maxlength="128"></label>
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
       <button class="primary" type="submit">${title}</button>
-      <button class="plain auth-switch" type="button" data-action="signup">${state.signup ? 'Sign in' : 'Use an invite code'}</button>
+      <button class="plain auth-switch" type="button" data-action="signup">${state.signup ? 'Sign in' : 'Sign up'}</button>
     </form></section></main>`;
 }
 
@@ -254,9 +253,9 @@ root.addEventListener('submit', async event => {
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = true;
   try {
-    const { username, password, invitation } = Object.fromEntries(new FormData(form));
+    const { username, password } = Object.fromEntries(new FormData(form));
     const { credential, privateKey } = await credentials(username, password);
-    const fields = { username, credential, invitation };
+    const fields = { username, credential };
     let signed;
     try { signed = await api(state.signup ? 'signup' : 'login', 'POST', fields); }
     catch (error) {

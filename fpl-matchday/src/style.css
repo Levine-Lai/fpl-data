@@ -144,7 +144,10 @@ input::placeholder { color: var(--color-muted); }
   .workspace { display: block; }
   .fixture { min-height: 63px; }
   .fixture:not(.current):not(:active):hover { transform: none; }
-  .editor { position: static; padding: var(--space-md); margin: var(--space-xs) 0 var(--space-md); }
+  .fixture-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-out); }
+  .fixture-drawer.is-open { grid-template-rows: 1fr; }
+  .drawer-body { min-height: 0; overflow: hidden; }
+  .editor { position: static; padding: var(--space-md); margin: var(--space-xs) 0 var(--space-md); animation: none; }
   .editor-head { flex-wrap: wrap; gap: var(--space-xs); }
   .editor-head h2 { font-size: var(--text-body); }
   .player-grid { gap: var(--space-sm); max-height: min(46vh, 390px); }

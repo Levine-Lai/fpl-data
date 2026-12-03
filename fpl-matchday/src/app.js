@@ -122,7 +122,7 @@ function fixtureButton(fixture) {
   const selected = playerFor(state.picks[fixture.id]);
   const [home, away] = fixture.teams.map(teamFor);
   const opened = state.editor === fixture.id;
-  return `<button class="fixture ${opened ? 'current' : ''} ${selected ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(home.name)} vs ${safe(away.name)}${selected ? `, picked ${safe(selected.name)}` : ''}" aria-controls="editor-${fixture.id}">
+  return `<button class="fixture ${opened ? 'current' : ''} ${selected ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(home.name)} vs ${safe(away.name)}${selected ? `, picked ${safe(selected.name)}` : ''}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
     <span class="fixture-body"><strong>${safe(formatDate.format(new Date(fixture.kickoff)))}</strong></span>
     ${crest(away)}
@@ -164,9 +164,46 @@ function renderPicks() {
   const active = fixtures.find(fixture => fixture.id === state.editor);
   const inline = mobile.matches;
   return `<div class="workspace">
-    <aside class="fixture-list" aria-label="Fixtures">${fixtures.map(fixture => fixtureButton(fixture) + (inline && active?.id === fixture.id ? editor(fixture) : '')).join('')}</aside>
+    <aside class="fixture-list" aria-label="Fixtures">${fixtures.map(fixture => {
+      if (!inline) return fixtureButton(fixture);
+      const open = active?.id === fixture.id;
+      return `<div class="fixture-row">${fixtureButton(fixture)}<div id="drawer-${fixture.id}" class="fixture-drawer ${open ? 'is-open' : ''}" aria-hidden="${!open}" ${open ? '' : 'inert'}><div class="drawer-body">${open ? editor(fixture) : ''}</div></div></div>`;
+    }).join('')}</aside>
     ${!inline && active ? editor(active) : ''}
   </div>`;
+}
+
+function updateMobileDrawers() {
+  for (const button of root.querySelectorAll('.fixture-row > .fixture')) {
+    const fixtureId = Number(button.dataset.id);
+    const drawer = button.nextElementSibling;
+    const open = fixtureId === state.editor;
+    if (open === drawer.classList.contains('is-open')) continue;
+    if (open) {
+      const fixture = state.round.snapshot.fixtures.find(item => item.id === fixtureId);
+      drawer.firstElementChild.innerHTML = editor(fixture);
+    } else {
+      // Keep closing content visible for the transition without duplicate control IDs.
+      for (const element of drawer.querySelectorAll('[id]')) element.removeAttribute('id');
+    }
+    drawer.classList.toggle('is-open', open);
+    drawer.inert = !open;
+    drawer.setAttribute('aria-hidden', String(!open));
+    button.classList.toggle('current', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+}
+
+function updateDesktopEditor() {
+  for (const button of root.querySelectorAll('.fixture-list > .fixture')) {
+    const open = Number(button.dataset.id) === state.editor;
+    button.classList.toggle('current', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+  const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
+  const previous = root.querySelector('.workspace > .editor');
+  if (previous) previous.outerHTML = editor(fixture);
+  else root.querySelector('.workspace').insertAdjacentHTML('beforeend', editor(fixture));
 }
 
 function renderResults() {
@@ -246,6 +283,13 @@ root.addEventListener('load', event => {
   if (event.target instanceof HTMLImageElement) event.target.classList.add('loaded');
 }, true);
 
+root.addEventListener('transitionend', event => {
+  const drawer = event.target;
+  if (event.propertyName === 'grid-template-rows' && drawer.matches('.fixture-drawer:not(.is-open)')) {
+    drawer.firstElementChild.replaceChildren();
+  }
+});
+
 root.addEventListener('submit', async event => {
   if (event.target.id !== 'auth-form') return;
   event.preventDefault();
@@ -314,8 +358,11 @@ root.addEventListener('click', async event => {
     state.query = '';
     state.pending = state.picks[state.editor] ?? null;
     state.message = '';
-    render();
-    root.querySelector(`[data-action="fixture"][data-id="${id}"]`)?.focus({ preventScroll: true });
+    if (mobile.matches) {
+      updateMobileDrawers();
+    } else {
+      updateDesktopEditor();
+    }
   } else if (action === 'position') {
     state.position = state.position === Number(id) ? 0 : Number(id);
     for (const filter of root.querySelectorAll('[data-action="position"]')) filter.setAttribute('aria-pressed', String(Number(filter.dataset.id) === state.position));

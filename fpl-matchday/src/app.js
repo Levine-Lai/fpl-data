@@ -6,7 +6,11 @@ import './style.css';
 const root = document.querySelector('#app');
 const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
 const localKey = 'matchday-v1';
-const formatDate = new Intl.DateTimeFormat('en-GB', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const matchDate = new Intl.DateTimeFormat('en-GB', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const formatDate = value => {
+  const { month, day, hour, minute } = Object.fromEntries(matchDate.formatToParts(new Date(value)).map(({ type, value }) => [type, value]));
+  return `${month}/${day} ${hour}:${minute}`;
+};
 const formatScore = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 const positions = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 const state = { token: sessionStorage.getItem(localKey), user: null, rounds: [], round: null, editor: null, pending: null, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: sessionStorage.getItem(localKey + ':key') };
@@ -124,7 +128,7 @@ function fixtureButton(fixture) {
   const opened = state.editor === fixture.id;
   return `<button class="fixture ${opened ? 'current' : ''} ${selected ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(home.name)} vs ${safe(away.name)}${selected ? `, picked ${safe(selected.name)}` : ''}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
-    <span class="fixture-body"><strong>${safe(formatDate.format(new Date(fixture.kickoff)))}</strong></span>
+    <span class="fixture-body"><strong>${safe(formatDate(fixture.kickoff))}</strong></span>
     ${crest(away)}
   </button>`;
 }
@@ -147,7 +151,7 @@ function editor(fixture) {
   const isDirty = state.pending !== (stored?.id ?? null);
   const savedElsewhere = state.round.receipt && !state.draftKnown;
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
-    <header class="editor-head"><h2>${safe(home.name)} <span>vs</span> ${safe(away.name)}</h2><span class="muted">${safe(formatDate.format(new Date(fixture.kickoff)))}</span></header>
+    <header class="editor-head"><h2>${safe(home.name)} <span>vs</span> ${safe(away.name)}</h2><span class="muted">${safe(formatDate(fixture.kickoff))}</span></header>
     <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search players" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     <footer class="editor-footer">
@@ -213,7 +217,7 @@ function renderResults() {
     <div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
-      return `<section class="panel result"><h2>${crest(home)}<span>${safe(formatDate.format(new Date(fixture.kickoff)))}</span>${crest(away)}</h2>
+      return `<section class="panel result"><h2>${crest(home)}<span>${safe(formatDate(fixture.kickoff))}</span>${crest(away)}</h2>
       ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player), index < 4)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${entry.bonus ? `<small>${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}</small>` : ''}</div>`).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
@@ -225,7 +229,7 @@ function render() {
   root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${state.demo ? '<a href="./">Back</a>' : '<button class="plain" type="button" data-action="logout" aria-label="Sign out" title="Sign out">↪</button>'}</div></div></header>
   <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">GW${round.event}</h1>
   <select id="round-select" aria-label="Gameweek">${state.rounds.map(item => `<option value="${safe(item.id)}" ${item.id === round.id ? 'selected' : ''}>${item.demo ? 'GW'+item.event+' Demo' : 'GW'+item.event}</option>`).join('')}</select>
-  <span class="deadline">${round.cutoffPassed ? '' : `Deadline ${safe(formatDate.format(new Date(round.deadline)))}`}</span></section>
+  <span class="deadline">${round.cutoffPassed ? '' : `Deadline ${safe(formatDate(round.deadline))}`}</span></section>
   <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? `<button class="nav-button ${state.tab === 'picks' ? 'active' : ''}" type="button" data-action="picks">Pick</button>` : ''}<button class="nav-button ${state.tab === 'results' ? 'active' : ''}" type="button" data-action="results">Result</button></nav>
   ${state.tab === 'picks' ? `<span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span>` : ''}</div>
   ${state.tab === 'picks' ? renderPicks() : renderResults()}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;

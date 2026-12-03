@@ -1,0 +1,208 @@
+import { DurableObject } from 'cloudflare:workers';
+import { releaseAfter } from '../seal.js';
+import { account, session, sha } from './auth.js';
+import { loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
+import { defaultPicks, scoreRound, validPicks } from './game.js';
+import { openSubmissions, validCiphertext } from './timelock.js';
+
+const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
+const minute = 60_000;
+const day = minute * 1440;
+
+export class FplScheduler extends DurableObject {
+  async ensure() {
+    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + 100);
+  }
+
+  async alarm() {
+    try {
+      await sync(this.env);
+    } catch (error) {
+      console.error('FPL sync', error.message);
+    } finally {
+      const now = Date.now();
+      const beforeMinute = Math.ceil((now + 4_000) / minute) * minute - 4_000;
+      await this.ctx.storage.setAlarm(beforeMinute);
+    }
+  }
+}
+
+async function sync(env) {
+  const db = env.DB;
+  const schedule = await loadSchedule();
+  const now = schedule.fetchedAt;
+  const upcoming = schedule.events.find(event => Date.parse(event.deadline_time) > now);
+  const deadline = Date.parse(upcoming?.deadline_time);
+  if (upcoming && deadline - now < 8 * day) {
+    const id = `${schedule.season}-${upcoming.id}`;
+    const snapshot = roundSnapshot(schedule, upcoming);
+    if (snapshot.fixtures.length && snapshot.players.length) {
+      await db.prepare(`INSERT INTO rounds (id, event, deadline, release_round, snapshot, snapshot_at)
+        SELECT ?, ?, ?, ?, ?, ? WHERE ${dbNow} < ?
+        ON CONFLICT(id) DO UPDATE SET
+          deadline = CASE WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = excluded.id)
+            THEN MIN(rounds.deadline, excluded.deadline) ELSE excluded.deadline END,
+          release_round = CASE WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = excluded.id)
+            THEN rounds.release_round ELSE excluded.release_round END,
+          snapshot = excluded.snapshot, snapshot_at = excluded.snapshot_at
+        WHERE ${dbNow} < rounds.deadline AND excluded.snapshot_at >= rounds.snapshot_at`)
+        .bind(id, upcoming.id, deadline, releaseAfter(deadline), JSON.stringify(snapshot), schedule.sourceAt, deadline).run();
+    }
+  }
+
+  const { results: members } = await db.prepare('SELECT id, username AS name FROM users ORDER BY id').all();
+  if (members.length === 3) {
+    await db.prepare('UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > ?')
+      .bind(JSON.stringify(members), now).run();
+  }
+  const { results: pending } = await db.prepare(`SELECT * FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 0
+    ORDER BY deadline DESC LIMIT 4`).bind(`${schedule.season}-%`, now).all();
+
+  for (const round of pending) {
+    const event = schedule.events.find(item => item.id === round.event);
+    if (!event) continue;
+    try {
+      await settleRound(db, schedule, event, round, now);
+    } catch (error) {
+      console.error('FPL round update', round.id, error.message);
+    }
+  }
+  if (new Date(now).getUTCMinutes() === 0) {
+    await db.batch([
+      db.prepare('DELETE FROM sessions WHERE expires <= ?').bind(now),
+      db.prepare('DELETE FROM login_limits WHERE window < ?').bind(Math.floor(now / 600_000) - 1),
+    ]);
+  }
+}
+
+async function settleRound(db, schedule, event, round, now) {
+  if (!round.members) {
+    await db.prepare('UPDATE rounds SET final = 1 WHERE id = ? AND members IS NULL').bind(round.id).run();
+    return;
+  }
+  const snapshot = JSON.parse(round.snapshot);
+  const members = JSON.parse(round.members);
+  let sealed = round.results ? JSON.parse(round.results).picks : null;
+  if (!sealed) {
+    const { results: rows } = await db.prepare('SELECT user_id, ciphertext FROM submissions WHERE round_id = ?').bind(round.id).all();
+    const opened = await openSubmissions(rows, round);
+    sealed = Object.fromEntries(members.map(member => [member.id, validPicks(opened[member.id], snapshot)]));
+  }
+  const ids = [...Object.values(defaultPicks(snapshot)), ...Object.values(sealed).flatMap(picks => Object.values(picks))];
+  const matches = await pointsForRound(schedule, event, snapshot, new Set(ids));
+  const final = Boolean(event.finished && event.data_checked && snapshot.fixtures.every(fixture => matches[fixture.id]));
+  await db.prepare('UPDATE rounds SET results = ?, result_at = ?, final = ? WHERE id = ? AND final = 0 AND (result_at IS NULL OR result_at <= ?)')
+    .bind(JSON.stringify({ picks: sealed, scoreboard: scoreRound(snapshot, members, sealed, matches) }), now, Number(final), round.id, now).run();
+}
+
+const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+const failure = (error, status) => json({ error }, status);
+
+async function payload(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return {};
+  const decoder = new TextDecoder();
+  let length = 0;
+  let content = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > 4200) {
+      await reader.cancel();
+      return null;
+    }
+    content += decoder.decode(value, { stream: true });
+  }
+  try {
+    const parsed = JSON.parse(content + decoder.decode());
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function route(request, env) {
+  const { pathname } = new URL(request.url);
+  const method = request.method;
+  const db = env.DB;
+  if (method === 'GET' && pathname === '/api/health') return json({ ready: Boolean(env.INVITE_HASHES) });
+  if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
+    const input = await payload(request);
+    if (!input) return failure('请求内容无效', 400);
+    const { status, ...value } = await account(request, env, input, pathname === '/api/signup');
+    return json(value, status);
+  }
+  const user = await session(request, db);
+  if (!user) return failure('请先登录', 401);
+  if (method === 'POST' && pathname === '/api/logout') {
+    await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
+    return json({ ok: true });
+  }
+  if (method === 'GET' && pathname === '/api/rounds') {
+    const { results } = await db.prepare('SELECT id, event, deadline FROM rounds ORDER BY deadline DESC LIMIT 18').all();
+    return json({ user: { id: user.id, name: user.name }, rounds: results, now: Date.now() });
+  }
+  const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
+  if (!match) return failure('页面不存在', 404);
+  const id = match[1];
+  const round = await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
+  if (!round) return failure('轮次不存在', 404);
+  if (method === 'GET' && !match[2]) {
+    const now = Date.now();
+    const receipt = await db.prepare('SELECT receipt, submitted_at FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
+    return json({
+      id, event: round.event, deadline: round.deadline, releaseRound: round.release_round, now,
+      snapshot: JSON.parse(round.snapshot), updatedAt: round.snapshot_at,
+      cutoffPassed: now >= round.deadline,
+      groupReady: Boolean(round.members),
+      resultUpdatedAt: round.result_at,
+      results: now >= round.deadline && round.results ? JSON.parse(round.results).scoreboard : null,
+      final: Boolean(round.final),
+      receipt,
+    });
+  }
+  if (method === 'PUT' && match[2]) {
+    if (Date.now() >= round.deadline) return failure('本轮已截止', 409);
+    if (!round.members) return failure('三人到齐后才能提交', 409);
+    const input = await payload(request);
+    if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('封存内容无效，请刷新后重试', 400);
+    const receipt = await sha(input.ciphertext);
+    const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at)
+      SELECT id, ?, ?, ?, ${dbNow} FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
+      ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt, submitted_at = excluded.submitted_at
+      RETURNING receipt, submitted_at`)
+      .bind(user.id, input.ciphertext, receipt, id, round.release_round).first();
+    return result ? json(result) : failure('本轮已截止或时间更新，请刷新', 409);
+  }
+  return failure('页面不存在', 404);
+}
+
+export default {
+  async fetch(request, env, context) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('Origin');
+    const allowed = !origin || origin === url.origin || origin === env.ALLOWED_ORIGIN;
+    if (!allowed) return failure('来源不允许', 403);
+    let response;
+    try {
+      response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env);
+      if (request.method === 'GET' && url.pathname === '/api/health') {
+        context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure());
+      }
+    } catch (error) {
+      console.error('FPL request', request.method, url.pathname, error.constructor.name);
+      response = failure('服务暂时不可用，请重试', 503);
+    }
+    if (origin) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+      response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+      response.headers.set('Vary', 'Origin');
+    }
+    return response;
+  },
+  async scheduled(_controller, env, context) {
+    context.waitUntil(sync(env));
+  },
+};

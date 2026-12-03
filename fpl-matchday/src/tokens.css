@@ -1,0 +1,37 @@
+:root {
+  --color-brand: oklch(25.5% .126 323);
+  --color-brand-light: oklch(41% .185 321);
+  --color-brand-shade: oklch(32% .14 323);
+  --color-mint: oklch(87.9% .226 161);
+  --color-mint-soft: oklch(96% .055 161);
+  --color-paper: oklch(97.6% .014 322);
+  --color-white: oklch(99.8% .005 323);
+  --color-ink: oklch(23% .071 323);
+  --color-muted: oklch(46% .059 322);
+  --color-line: oklch(89.7% .029 323);
+  --color-soft: oklch(94.5% .029 323);
+  --color-error: oklch(47% .2 12);
+  --color-brand-ink: oklch(95% .043 323);
+  --color-pitch: oklch(49% .188 321);
+  --font-display: 'Barlow', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  --font-ui: 'Microsoft YaHei UI', 'PingFang SC', Inter, system-ui, sans-serif;
+  --space-xs: .25rem;
+  --space-sm: .5rem;
+  --space-md: .75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+  --space-3xl: 3rem;
+  --text-small: .8125rem;
+  --text-body: .9375rem;
+  --text-title: 1.25rem;
+  --text-display: 2.125rem;
+  --radius-sm: .75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.7, 0, .84, 0);
+  --dur-fast: 140ms;
+  --dur-panel: 220ms;
+}

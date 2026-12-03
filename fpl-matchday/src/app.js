@@ -38,7 +38,8 @@ function mark() {
 
 function crest(team, extra = '') {
   if (!team) return '';
-  return `<span class="crest ${extra}"><span aria-hidden="true">${safe(team.short)}</span><img src="https://resources.premierleague.com/premierleague/badges/t${Number(team.code)}.svg" alt="" width="34" height="34" decoding="async"></span>`;
+  const src = `${import.meta.env.BASE_URL}badges/${portraitIndex.season}/${Number(team.code)}.svg`;
+  return `<span class="crest ${extra}"><span aria-hidden="true">${safe(team.short)}</span><img src="${safe(src)}" alt="" width="34" height="34" decoding="async"></span>`;
 }
 
 function portrait(player, eager = false) {

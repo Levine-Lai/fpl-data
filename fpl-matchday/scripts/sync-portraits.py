@@ -16,6 +16,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 FPL = 'https://fantasy.premierleague.com/api/bootstrap-static/'
 HEADSHOTS = 'https://resources.premierleague.com/premierleague25/photos/players/110x140'
+BADGES = 'https://resources.premierleague.com/premierleague25/badges'
 
 
 def download(url):
@@ -52,11 +53,29 @@ def create_asset(code, directory):
     return filename
 
 
+def sync_badges(bootstrap):
+    season = bootstrap['events'][0]['deadline_time'][:4]
+    directory = ROOT / 'public' / 'badges' / season
+    directory.mkdir(parents=True, exist_ok=True)
+
+    def save(team):
+        code = int(team['code'])
+        content = download(f'{BADGES}/{code}.svg')
+        if content and b'<svg' in content:
+            (directory / f'{code}.svg').write_bytes(b'\n'.join(line.rstrip() for line in content.splitlines()) + b'\n')
+            return True
+        return False
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        print(f'{sum(pool.map(save, bootstrap["teams"]))} official club crests')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--resume', action='store_true', help='Reuse files already downloaded during an interrupted refresh')
     args = parser.parse_args()
     bootstrap = json.loads(download(FPL))
+    sync_badges(bootstrap)
     season = bootstrap['events'][0]['deadline_time'][:4]
     directory = ROOT / 'public' / 'portraits' / season
     directory.mkdir(parents=True, exist_ok=True)

@@ -129,12 +129,12 @@ async function route(request, env) {
   if (method === 'GET' && pathname === '/api/health') return json({ ready: Boolean(env.INVITE_HASHES) });
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);
-    if (!input) return failure('请求内容无效', 400);
+    if (!input) return failure('Invalid request', 400);
     const { status, ...value } = await account(request, env, input, pathname === '/api/signup');
     return json(value, status);
   }
   const user = await session(request, db);
-  if (!user) return failure('请先登录', 401);
+  if (!user) return failure('Sign in first', 401);
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
     return json({ ok: true });
@@ -144,13 +144,13 @@ async function route(request, env) {
     return json({ user: { id: user.id, name: user.name }, rounds: results, now: Date.now() });
   }
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
-  if (!match) return failure('页面不存在', 404);
+  if (!match) return failure('Not found', 404);
   const id = match[1];
   const round = await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
-  if (!round) return failure('轮次不存在', 404);
+  if (!round) return failure('Gameweek not found', 404);
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
-    const receipt = await db.prepare('SELECT receipt, submitted_at FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
+    const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
     return json({
       id, event: round.event, deadline: round.deadline, releaseRound: round.release_round, now,
       snapshot: JSON.parse(round.snapshot), updatedAt: round.snapshot_at,
@@ -163,24 +163,26 @@ async function route(request, env) {
     });
   }
   if (method === 'PUT' && match[2]) {
-    if (Date.now() >= round.deadline) return failure('本轮已截止', 409);
-    if (!round.members) return failure('三人到齐后才能提交', 409);
+    if (Date.now() >= round.deadline) return failure('Deadline passed', 409);
+    if (!round.members) return failure('Waiting for all three players', 409);
     const input = await payload(request);
-    if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('封存内容无效，请刷新后重试', 400);
+    if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('Invalid sealed picks. Refresh and retry.', 400);
     const previous = input.previousReceipt ?? null;
+    const draft = input.privateDraft ?? null;
+    if (draft !== null && (typeof draft !== 'string' || !/^[A-Za-z0-9+/]{1403}=$/.test(draft))) return failure('Invalid encrypted draft', 400);
     if (previous !== null && (typeof previous !== 'string' || !/^[a-f0-9]{64}$/.test(previous))) {
-      return failure('提交凭据无效，请刷新后重试', 400);
+      return failure('Invalid receipt. Refresh and retry.', 400);
     }
     const receipt = await sha(input.ciphertext);
-    const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at)
-      SELECT id, ?, ?, ?, ${dbNow} FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
+    const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at, private_draft)
+      SELECT id, ?, ?, ?, ${dbNow}, ? FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
         AND (SELECT receipt FROM submissions WHERE round_id = rounds.id AND user_id = ?) IS ?
-      ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt, submitted_at = excluded.submitted_at
+      ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt, submitted_at = excluded.submitted_at, private_draft = excluded.private_draft
       RETURNING receipt, submitted_at`)
-      .bind(user.id, input.ciphertext, receipt, id, round.release_round, user.id, previous).first();
-    return result ? json(result) : failure('截止时间或选人记录已变更，请刷新后重试', 409);
+      .bind(user.id, input.ciphertext, receipt, draft, id, round.release_round, user.id, previous).first();
+    return result ? json(result) : failure('Deadline or picks changed. Refresh and retry.', 409);
   }
-  return failure('页面不存在', 404);
+  return failure('Not found', 404);
 }
 
 export default {
@@ -188,7 +190,7 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
     const allowed = !origin || origin === url.origin || origin === env.ALLOWED_ORIGIN;
-    if (!allowed) return failure('来源不允许', 403);
+    if (!allowed) return failure('Origin not allowed', 403);
     let response;
     try {
       response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env);
@@ -197,7 +199,7 @@ export default {
       }
     } catch (error) {
       console.error('FPL request', request.method, url.pathname, error.constructor.name);
-      response = failure('服务暂时不可用，请重试', 503);
+      response = failure('Service unavailable. Try again.', 503);
     }
     if (origin) {
       response.headers.set('Access-Control-Allow-Origin', origin);

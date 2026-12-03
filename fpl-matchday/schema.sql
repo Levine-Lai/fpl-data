@@ -38,5 +38,6 @@ CREATE TABLE IF NOT EXISTS submissions (
   ciphertext TEXT NOT NULL,
   receipt TEXT NOT NULL,
   submitted_at INTEGER NOT NULL,
+  private_draft TEXT,
   PRIMARY KEY (round_id, user_id)
 );

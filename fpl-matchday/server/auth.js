@@ -21,26 +21,27 @@ export async function account(request, env, input, signup) {
   const ip = await sha(request.headers.get('CF-Connecting-IP') ?? 'local');
   const attempt = await env.DB.prepare(`INSERT INTO login_limits VALUES (?, ?, 1)
     ON CONFLICT(ip_hash, window) DO UPDATE SET count = count + 1 RETURNING count`).bind(ip, window).first();
-  if (attempt.count > 15) return { status: 429, error: '尝试次数过多，请稍后再试' };
+  if (attempt.count > 15) return { status: 429, error: 'Too many attempts. Try again later.' };
 
   const name = typeof input.username === 'string' ? input.username.trim().normalize('NFKC') : '';
-  const password = typeof input.password === 'string' ? input.password : '';
+  const credential = /^[0-9a-f]{64}$/.test(input.credential ?? '') ? input.credential : '';
+  const password = credential || (typeof input.password === 'string' ? input.password : '');
   if (!/^[\p{L}\p{N}_.-]{2,24}$/u.test(name) || password.length < 10 || password.length > 128) {
-    return { status: 400, error: '账号须为 2–24 个字，密码须为 10–128 个字符' };
+    return { status: 400, error: 'Username: 2–24 characters. Password: 10–128 characters.' };
   }
   let user;
   if (signup) {
     const invitation = typeof input.invitation === 'string' ? input.invitation.trim() : '';
     const inviteHash = await sha(invitation);
     const allowed = (env.INVITE_HASHES ?? '').split(',');
-    if (!allowed.includes(inviteHash)) return { status: 403, error: '邀请码无效' };
+    if (!allowed.includes(inviteHash)) return { status: 403, error: 'Invalid invite code' };
     const salt = random(16);
     const passwordDigest = await passwordHash(password, salt);
     user = { id: crypto.randomUUID(), username: name };
     const insert = await env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
       SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM users) < 3
-      ON CONFLICT DO NOTHING`).bind(user.id, name, passwordDigest, salt, inviteHash).run();
-    if (!insert.meta.changes) return { status: 409, error: '账号或邀请码已使用，或测试名额已满' };
+      ON CONFLICT DO NOTHING`).bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, inviteHash).run();
+    if (!insert.meta.changes) return { status: 409, error: 'Username or invite already used, or group full' };
     const { results: members } = await env.DB.prepare('SELECT id, username AS name FROM users ORDER BY id').all();
     if (members.length === 3) {
       await env.DB.prepare(`UPDATE rounds SET members = ? WHERE members IS NULL AND deadline > unixepoch('subsec') * 1000`)
@@ -48,8 +49,16 @@ export async function account(request, env, input, signup) {
     }
   } else {
     user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ?').bind(name).first();
-    const digest = await passwordHash(password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
-    if (!user || !equal(digest, user.password_hash)) return { status: 401, error: '账号或密码错误' };
+    const modern = user?.password_hash.startsWith('v2$');
+    if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: 'Account upgrade required' };
+    const legacyPassword = credential && !modern ? input.legacyPassword : password;
+    const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword.length <= 128 ? legacyPassword : '', user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
+    if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: 'Invalid username or password' };
+    if (!modern && credential) {
+      const upgraded = `v2$${await passwordHash(credential, user.salt)}`;
+      const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').bind(upgraded, user.id, user.password_hash).run();
+      if (!result.meta.changes) return { status: 409, error: 'Please sign in again' };
+    }
   }
   const token = random(32);
   await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await sha(token), user.id, Date.now() + day * 7).run();

@@ -23,6 +23,7 @@ export async function loadSchedule() {
     teams: teams.map(team => ({ id: team.id, name: team.name, short: team.short_name, code: team.code })),
     players: elements.filter(player => player.can_select === true && !player.removed && !player.special).map(player => ({
       id: player.id,
+      code: player.code,
       team: player.team,
       name: player.web_name,
       fullName: [player.first_name, player.second_name].join(' '),

@@ -2,6 +2,7 @@ import { normalizeUsername, validUsername } from '../auth-input.js';
 
 const encoder = new TextEncoder();
 const day = 86_400_000;
+const sessionLifetime = 90 * day;
 
 const hex = bytes => [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 export const sha = async value => hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
@@ -32,7 +33,7 @@ export async function account(request, env, input, signup) {
   if (!password) return { status: 400, error: '请输入密码。' };
   const token = random(32);
   const tokenHash = await sha(token);
-  const expires = Date.now() + day * 7;
+  const expires = Date.now() + sessionLifetime;
   let user;
   if (signup) {
     const salt = random(16);
@@ -64,11 +65,19 @@ export async function account(request, env, input, signup) {
   return { status: 200, token, user: { id: user.id, name: user.username } };
 }
 
-export async function session(request, db) {
+export async function session(request, db, renew = true) {
   const match = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization') ?? '');
   if (!match) return null;
   const hash = await sha(match[1]);
-  const user = await db.prepare(`SELECT users.id, users.username AS name FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE token_hash = ? AND expires > ? AND users.deleted_at IS NULL`).bind(hash, Date.now()).first();
-  return user ? { ...user, hash } : null;
+  const now = Date.now();
+  const user = await db.prepare(`SELECT users.id, users.username AS name, sessions.expires FROM sessions JOIN users ON users.id = sessions.user_id
+    WHERE token_hash = ? AND expires > ? AND users.deleted_at IS NULL`).bind(hash, now).first();
+  if (!user) return null;
+  const { id, name, expires } = user;
+  const nextExpiry = now + sessionLifetime;
+  if (renew && expires <= nextExpiry - day) {
+    await db.prepare('UPDATE sessions SET expires = ? WHERE token_hash = ? AND expires > ? AND expires <= ?')
+      .bind(nextExpiry, hash, now, nextExpiry - day).run();
+  }
+  return { id, name, hash };
 }

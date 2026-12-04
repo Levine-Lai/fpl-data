@@ -152,7 +152,7 @@ async function route(request, env) {
     const { status, ...value } = await account(request, env, input, signup);
     return json(value, status);
   }
-  const user = await session(request, db);
+  const user = await session(request, db, pathname !== '/api/logout');
   if (!user) return failure('Sign in first', 401);
   const admin = user.id === env.ADMIN_USER_ID;
   if (method === 'POST' && pathname === '/api/logout') {

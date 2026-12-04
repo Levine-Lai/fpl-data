@@ -1,5 +1,6 @@
 import { sealPicks } from '../seal.js';
 import { credentials, protectDraft, restoreDraft } from './private-picks.js';
+import { browserSessionKey, forgetSession, rememberSession, restoreSession } from './browser-session.js';
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import crestIndex from './media/club-crests.json';
@@ -16,7 +17,8 @@ const formatDate = value => {
 };
 const formatScore = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 const positions = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
-const state = { token: sessionStorage.getItem(localKey), user: null, rounds: [], round: null, editor: null, pending: null, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: sessionStorage.getItem(localKey + ':key') };
+const savedSession = restoreSession();
+const state = { token: savedSession?.token ?? null, user: null, rounds: [], round: null, editor: null, pending: null, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: savedSession?.privateKey ?? null };
 
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const score = quarters => formatScore.format(quarters / 4);
@@ -38,9 +40,11 @@ crestSheet.onload = () => document.documentElement.classList.add('crests-ready')
 crestSheet.src = document.querySelector('#crest-preload').href;
 const params = new URLSearchParams(location.search);
 state.signup = params.get('register') === '1';
-const adminView = params.get('admin') === '1';
+const isAdminPage = () => new URLSearchParams(location.search).get('admin') === '1';
+let adminView = isAdminPage();
 let adminUsers = null;
 let adminError = '';
+let adminRequest = 0;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'gw' ? 'round' : 'season';
 let standings = null;
@@ -49,9 +53,10 @@ const seasonStanding = () => state.tab === 'standing' && standingScope === 'seas
 
 async function api(path, method = 'GET', body) {
   const auth = path === 'signup' || path === 'login';
+  const token = auth ? null : state.token;
   const headers = {};
   if (body) headers['Content-Type'] = auth ? 'text/plain;charset=UTF-8' : 'application/json';
-  if (!auth && state.token) headers.Authorization = `Bearer ${state.token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   const controller = auth ? new AbortController() : null;
   const timeout = auth ? setTimeout(() => controller.abort(), 15000) : null;
   let response;
@@ -64,6 +69,15 @@ async function api(path, method = 'GET', body) {
     throw new Error('Could not reach the server. Check your connection and retry.');
   } finally {
     if (timeout !== null) clearTimeout(timeout);
+  }
+  if (response.status === 401 && token && path !== 'logout') {
+    const error = '登录状态已失效，请重新登录。';
+    if (state.token === token) {
+      clearSession();
+      state.message = error;
+      render();
+    }
+    throw Object.assign(new Error(error), { status: 401 });
   }
   if (!value) throw new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.');
   if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
@@ -96,44 +110,47 @@ function nextDeadline() {
 }
 
 function clearSession() {
-  sessionStorage.removeItem(localKey);
-  sessionStorage.removeItem(localKey + ':key');
+  forgetSession(state.token);
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
   standings = null;
-  Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null });
+  Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null, signup: false });
 }
 
 async function enter() {
   const listing = await api('rounds');
   state.user = listing.user;
+  state.rounds = [...listing.rounds, { id: 'demo', event: 12, deadline: 0, demo: true }];
+  state.timeOffset = listing.now - Date.now();
   if (adminView) {
     render();
     if (state.user.admin) await loadAdminUsers();
     return;
   }
-  state.rounds = [...listing.rounds, { id: 'demo', event: 12, deadline: 0, demo: true }];
-  state.timeOffset = listing.now - Date.now();
   const round = nextDeadline();
   if (round) await openRound(round.id);
   else render();
 }
 
 async function loadAdminUsers() {
+  const token = state.token;
+  const request = ++adminRequest;
   try {
-    adminUsers = (await api('admin/users')).users;
+    const { users } = await api('admin/users');
+    if (token !== state.token || request !== adminRequest) return;
+    adminUsers = users;
     adminError = '';
   } catch (error) {
-    if (error.status === 401) clearSession();
-    else adminError = error.message;
+    if (token !== state.token || request !== adminRequest) return;
+    adminError = error.message;
   }
-  render();
+  if (adminView && !rulesView()) render();
 }
 
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
-  const link = adminView ? '<a href="./">返回游戏</a>' : state.user.admin ? '<a href="?admin=1">后台</a>' : '';
+  const link = adminView ? '<a href="./" data-admin-route>返回游戏</a>' : state.user.admin ? '<a href="?admin=1" data-admin-route>后台</a>' : '';
   return `<bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
 }
 
@@ -214,6 +231,14 @@ function renderAuth() {
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
       <button class="primary" type="submit">${signup ? '立即注册' : '立即登录'}</button>
     </form></section></main>`;
+}
+
+function renderRestoringSession() {
+  const message = state.message;
+  root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN"><section class="panel empty">
+    <p role="status">${message ? '暂时无法连接，请重试。' : '加载中…'}</p>
+    ${message ? '<button class="plain" type="button" data-action="refresh">重试</button><button class="plain" type="button" data-action="logout">退出登录</button>' : ''}
+  </section></main>`;
 }
 
 function fixtureLabel(fixture) {
@@ -436,7 +461,7 @@ function render() {
     root.innerHTML = siteHeader() + rules;
     return;
   }
-  if (!state.user) return renderAuth();
+  if (!state.user) return state.token ? renderRestoringSession() : renderAuth();
   if (adminView && !state.demo) return renderAdmin();
   const round = state.round;
   const selected = Object.keys(state.picks).length;
@@ -554,10 +579,9 @@ root.addEventListener('submit', async event => {
       if (error.status !== 428 || state.signup) throw error;
       signed = await api('login', 'POST', { ...fields, legacyPassword: password });
     }
-    state.privateKey = privateKey;
-    sessionStorage.setItem(localKey + ':key', privateKey);
-    state.token = signed.token;
-    sessionStorage.setItem(localKey, state.token);
+    const session = { token: signed.token, privateKey };
+    rememberSession(session);
+    Object.assign(state, session);
     state.signup = false;
     state.user = signed.user;
     await enter().catch(error => showError(error.status === 401 ? error : new Error('已登录，暂时无法加载赛程。请刷新重试。')));
@@ -594,7 +618,6 @@ root.addEventListener('change', async event => {
 });
 
 function showError(error) {
-  if (error.status === 401) clearSession();
   state.message = error.message;
   render();
   const alert = document.createElement('p');
@@ -604,7 +627,31 @@ function showError(error) {
   if (state.user) root.querySelector('main').prepend(alert);
 }
 
+function syncAdminRoute() {
+  const next = isAdminPage();
+  if (adminView === next) return;
+  adminView = next;
+  render();
+  window.scrollTo(0, 0);
+  if (!state.user || rulesView()) return;
+  if (adminView) {
+    if (state.user.admin) loadAdminUsers();
+  } else if (!state.round) {
+    const round = nextDeadline();
+    (round ? openRound(round.id) : enter()).catch(showError);
+  }
+}
+
 root.addEventListener('click', async event => {
+  const adminLink = event.target.closest('a[data-admin-route]');
+  if (adminLink && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    if (!state.busy) {
+      history.pushState(null, '', adminLink.href);
+      syncAdminRoute();
+    }
+    return;
+  }
   const button = event.target.closest('button[data-action]');
   if (!button || state.busy) return;
   const { action, id } = button.dataset;
@@ -624,9 +671,10 @@ root.addEventListener('click', async event => {
     input.type = reveal ? 'text' : 'password';
     button.textContent = reveal ? '隐藏' : '显示';
   } else if (action === 'logout') {
-    await api('logout', 'POST').catch(() => {});
+    const signOut = api('logout', 'POST').catch(() => {});
     clearSession();
     render();
+    await signOut;
   } else if (action === 'admin-reload') {
     await loadAdminUsers();
   } else if (action === 'admin-delete') {
@@ -646,8 +694,7 @@ root.addEventListener('click', async event => {
       await api(`admin/users/${encodeURIComponent(dialog.dataset.id)}`, 'DELETE');
       await loadAdminUsers();
     } catch (error) {
-      if (error.status === 401) clearSession();
-      else adminError = error.message;
+      if (error.status !== 401) adminError = error.message;
       render();
     } finally {
       state.busy = false;
@@ -681,6 +728,10 @@ root.addEventListener('click', async event => {
       render();
     }
   } else if (action === 'refresh') {
+    if (state.token && !state.user) {
+      state.message = '';
+      render();
+    }
     await (state.round ? openRound(state.round.id) : enter()).catch(showError);
   } else if (action === 'standings-retry') {
     loadStandings();
@@ -703,6 +754,12 @@ window.addEventListener('hashchange', () => {
   root.querySelector(rulesView() ? '#rules-heading' : '.rules-link')?.focus({ preventScroll: true });
 });
 
+window.addEventListener('popstate', syncAdminRoute);
+
+window.addEventListener('storage', event => {
+  if (!state.demo && event.storageArea === localStorage && (event.key === browserSessionKey || event.key === null)) location.reload();
+});
+
 setInterval(async () => {
   if (adminView || rulesView() || !state.round || state.busy) return;
   if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final)) {
@@ -723,5 +780,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}image-cache.js`).catch(() => {});
 }
 if (params.get('demo') === 'result') openRound('demo').catch(showError);
-else if (state.token && state.privateKey) enter().catch(showError);
-else if (state.token) { clearSession(); render(); }
+else if (state.token) enter().catch(showError);

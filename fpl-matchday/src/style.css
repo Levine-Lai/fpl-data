@@ -129,16 +129,32 @@ input::placeholder { color: var(--color-muted); }
 .result h2 { display: grid; gap: var(--space-xs); justify-items: center; text-align: center; padding-block: var(--space-sm); }
 .result-entries { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.75rem, 1fr); gap: var(--space-sm); min-width: 0; overflow-x: auto; }
 .result-entry { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-paper); overflow-wrap: anywhere; }
+.result-entry-body { display: flex; flex-direction: column; align-items: center; gap: inherit; min-width: 0; width: 100%; }
 .result-entry .player-photo { width: clamp(66px, 7.5vw, 110px); height: auto; aspect-ratio: 110 / 140; }
 .participant-name { font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
 .result-entry.valid-pick { background: var(--color-mint-soft); }
 .result-entry.collision-pick { background: var(--color-collision); }
-.result-pick, .match-total { display: grid; gap: var(--space-xs); width: 100%; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
-.result-pick strong { font-size: var(--text-body); }
-.match-total { position: relative; margin-block-start: auto; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-white); }
-.match-total strong { font-size: var(--text-title); line-height: 1.2; }
-.score-lines { width: 100%; list-style: none; margin: 0; padding: var(--space-xs) 0 0; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.result-pick, .match-total { display: grid; gap: var(--space-xs); width: 100%; font-size: var(--result-detail-text, var(--text-small)); font-variant-numeric: tabular-nums; }
+.result-pick strong { font-size: var(--result-name-text, var(--text-body)); }
+.match-total { position: relative; margin-block-start: auto; align-content: center; min-block-size: calc(1.5 * var(--result-detail-text, var(--text-small)) + 1.2 * var(--result-total-text, var(--text-title)) + 3 * var(--space-xs) + 2px); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-mid); }
+.match-total strong { font-size: var(--result-total-text, var(--text-title)); line-height: 1.2; }
+.score-lines { width: 100%; list-style: none; margin: 0; padding: var(--space-xs) 0 0; font-size: var(--result-detail-text, var(--text-small)); font-variant-numeric: tabular-nums; }
 .score-lines li { display: grid; gap: var(--space-xs); padding-block: var(--space-xs); border-top: 1px solid var(--color-line); }
+@supports (grid-template-rows: subgrid) {
+  .result-entries { grid-template-rows: auto auto; }
+  .result-entry { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-items: start; }
+  .match-total { margin-block-start: 0; align-self: stretch; }
+}
+@media (max-width: 900px) {
+  .result-entries { --result-columns: 3; grid-auto-flow: row; grid-template-columns: repeat(min(var(--result-columns), var(--result-count)), minmax(0, 1fr)); gap: var(--space-xs); overflow: visible; }
+  .result-entry { --result-detail-text: .75rem; --result-name-text: .8125rem; --result-total-text: 1.125rem; gap: var(--space-xs); padding: var(--space-sm) var(--space-xs); }
+  .result-entry .participant-name { font-size: var(--result-name-text); }
+  .result-entry .player-photo { width: min(100%, clamp(48px, 14vw, 78px)); }
+  .match-total { padding-inline: var(--space-xs); }
+}
+@media (min-width: 560px) and (max-width: 900px) {
+  .result-entries { --result-columns: 5; }
+}
 .table-wrap { overflow: hidden; }
 .league-table { width: 100%; border-collapse: collapse; text-align: left; }
 .league-table th, .league-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
@@ -244,7 +260,6 @@ input::placeholder { color: var(--color-muted); }
   .match-results { gap: var(--space-sm); }
   .result { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md); }
   .result h2 .crest { width: 28px; height: 28px; }
-  .result-entry { gap: var(--space-xs); }
   .league-table th, .league-table td { padding-inline: var(--space-sm); }
   .auth-shell { padding-inline: var(--space-lg); }
   .auth-card { max-width: 460px; grid-template-columns: minmax(0, 1fr); }

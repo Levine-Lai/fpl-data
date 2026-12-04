@@ -9,6 +9,7 @@ import { openSubmissions, validCiphertext } from './timelock.js';
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
 const day = minute * 1440;
+const revealDelay = 60 * minute;
 
 export class FplScheduler extends DurableObject {
   async ensure() {
@@ -37,12 +38,16 @@ async function sync(env) {
   const events = new Map(schedule.events.map(event => [event.id, event]));
   const season = `${schedule.season}-%`;
   const upcoming = schedule.events.find(event => Date.parse(event.deadline_time) > now);
-  const deadline = Date.parse(upcoming?.deadline_time);
-  if (upcoming && deadline - now < 8 * day) {
-    const id = `${schedule.season}-${upcoming.id}`;
-    const snapshot = roundSnapshot(schedule, upcoming);
+  const [advanceSeason, advanceThrough] = (env.EARLY_OPEN_THROUGH ?? '').split('-').map(Number);
+  const opening = [];
+  for (const event of schedule.events) {
+    const deadline = Date.parse(event.deadline_time);
+    const early = schedule.season === advanceSeason && event.id <= advanceThrough;
+    if (!(deadline > now && (early || (event === upcoming && deadline - now < 8 * day)))) continue;
+    const id = `${schedule.season}-${event.id}`;
+    const snapshot = roundSnapshot(schedule, event);
     if (snapshot.fixtures.length && snapshot.players.length) {
-      await db.prepare(`INSERT INTO rounds (id, event, deadline, release_round, snapshot, snapshot_at)
+      opening.push(db.prepare(`INSERT INTO rounds (id, event, deadline, release_round, snapshot, snapshot_at)
         SELECT ?, ?, ?, ?, ?, ? WHERE ${dbNow} < ?
         ON CONFLICT(id) DO UPDATE SET
           deadline = CASE WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = excluded.id)
@@ -51,9 +56,10 @@ async function sync(env) {
             THEN rounds.release_round ELSE excluded.release_round END,
           snapshot = excluded.snapshot, snapshot_at = excluded.snapshot_at
         WHERE ${dbNow} < rounds.deadline AND excluded.snapshot_at >= rounds.snapshot_at`)
-        .bind(id, upcoming.id, deadline, releaseAfter(deadline), JSON.stringify(snapshot), schedule.sourceAt, deadline).run();
+        .bind(id, event.id, deadline, releaseAfter(deadline + revealDelay), JSON.stringify(snapshot), schedule.sourceAt, deadline));
     }
   }
+  if (opening.length) await db.batch(opening);
 
   // An official deadline can move earlier even if our next read comes after the new cutoff.
   const { results: open } = await db.prepare('SELECT id, event, deadline FROM rounds WHERE id LIKE ? AND final = 0 AND deadline > ?')
@@ -64,11 +70,11 @@ async function sync(env) {
     await db.prepare(`UPDATE rounds SET deadline = ?, release_round = CASE
       WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = rounds.id) THEN release_round ELSE ? END
       WHERE id = ? AND deadline = ? AND final = 0`)
-      .bind(cutoff, releaseAfter(cutoff), round.id, round.deadline).run();
+      .bind(cutoff, releaseAfter(cutoff + revealDelay), round.id, round.deadline).run();
   }
 
   const { results: pending } = await db.prepare(`SELECT * FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 0
-    ORDER BY deadline DESC LIMIT 4`).bind(season, now).all();
+    ORDER BY deadline DESC LIMIT 4`).bind(season, now - revealDelay).all();
 
   for (const round of pending) {
     const event = events.get(round.event);
@@ -201,11 +207,11 @@ async function route(request, env) {
   const table = /^\/api\/standings\/(\d{4})$/.exec(pathname);
   if (method === 'GET' && table) {
     const { results } = await db.prepare(`SELECT members, json_extract(results, '$.scoreboard.totals') AS totals
-      FROM rounds WHERE id LIKE ? AND final = 1 AND results IS NOT NULL AND (
+      FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 1 AND results IS NOT NULL AND (
         json_extract(results, '$.scoreboard.ruleset') = 'open' OR EXISTS (
           SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
         )
-      )`).bind(`${table[1]}-%`, user.id).all();
+      )`).bind(`${table[1]}-%`, Date.now() - revealDelay, user.id).all();
     const standings = new Map();
     for (const round of results) {
       const memberIds = new Map(JSON.parse(round.members).map(member => [member.name, member.id]));
@@ -239,13 +245,18 @@ async function route(request, env) {
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
     const cutoffPassed = now >= round.deadline;
-    const status = { id, event: round.event, deadline: round.deadline, releaseRound: round.release_round, now,
-      cutoffPassed, resultUpdatedAt: round.result_at, final: Boolean(round.final) };
-    if (watching && (round.result_at ?? 0) === after) return json(status);
-    const scoreboard = cutoffPassed && round.results ? JSON.parse(round.results).scoreboard : null;
-    const mayView = scoreboard?.ruleset === 'open' || JSON.parse(round.members ?? '[]').some(member => member.id === user.id);
+    const revealAt = round.deadline + revealDelay;
+    const visible = now >= revealAt;
+    const resultUpdatedAt = visible ? round.result_at : null;
+    const status = { id, event: round.event, deadline: round.deadline, revealAt, releaseRound: round.release_round, now,
+      cutoffPassed, resultUpdatedAt, final: visible && Boolean(round.final) };
+    if (watching && (resultUpdatedAt ?? 0) === after) return json(status);
+    const scoreboard = visible && round.results ? JSON.parse(round.results).scoreboard : null;
+    const members = JSON.parse(round.members ?? '[]');
+    const mayView = scoreboard?.ruleset === 'open' || members.some(member => member.id === user.id);
+    const positions = new Map(members.map((member, index) => [member.id, index]));
     const result = { privateResult: Boolean(scoreboard && !mayView),
-      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => entry) } : null };
+      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({ ...entry, slot: positions.get(id) })) } : null };
     if (watching) return json({ ...status, ...result });
     const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
     return json({

@@ -3,7 +3,7 @@
   "main": "server/worker.js",
   "compatibility_date": "2026-12-03",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": { "ALLOWED_ORIGIN": "https://levine-lai.github.io" },
+  "vars": { "ALLOWED_ORIGIN": "https://levine-lai.github.io", "EARLY_OPEN_THROUGH": "2026-17" },
   "d1_databases": [{ "binding": "DB", "database_name": "fpl-matchday-beta", "database_id": "f9c3d9f4-9fe4-45cd-9f85-1cd1303d1f44" }],
   "durable_objects": { "bindings": [{ "name": "SCHEDULER", "class_name": "FplScheduler" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FplScheduler"] }]

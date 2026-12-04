@@ -15,13 +15,13 @@ const formatDate = value => {
   const { month, day, hour, minute } = Object.fromEntries(matchDate.formatToParts(new Date(value)).map(({ type, value }) => [type, value]));
   return `${month}/${day} ${hour}:${minute}`;
 };
-const formatScore = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+const formatScore = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const positions = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 const savedSession = restoreSession();
 const state = { token: savedSession?.token ?? null, user: null, rounds: [], round: null, editor: null, pending: null, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: savedSession?.privateKey ?? null };
 
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
-const score = quarters => formatScore.format(quarters / 4);
+const score = quarters => formatScore.format(Math.abs(quarters) < .2 ? 0 : quarters / 4);
 const teamFor = id => state.round.snapshot.teams.find(team => team.id === id);
 const playerFor = id => state.round.snapshot.players.find(player => player.id === id);
 const keyFor = () => `${localKey}:${state.user.id}:${state.round.id}`;
@@ -46,9 +46,10 @@ let adminUsers = null;
 let adminError = '';
 let adminRequest = 0;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
-let standingScope = params.get('scope') === 'gw' ? 'round' : 'season';
+let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
 let standings = null;
 let standingsLastCheck = 0;
+const expandedStanding = new Set();
 let prepareTimer;
 let preparedSubmission;
 const rulesView = () => location.hash === '#rules';
@@ -113,7 +114,7 @@ function portrait(player, eager = false) {
 }
 
 function nextDeadline() {
-  return state.rounds.find(round => round.deadline > clock()) ?? state.rounds[0];
+  return state.rounds.findLast(round => round.deadline > clock()) ?? state.rounds[0];
 }
 
 function clearSession() {
@@ -124,6 +125,7 @@ function clearSession() {
   adminUsers = null;
   adminError = '';
   standings = null;
+  expandedStanding.clear();
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null, signup: false });
 }
 
@@ -259,7 +261,7 @@ function fixtureLabel(fixture) {
 function fixtureButton(fixture) {
   const [home, away] = fixture.teams.map(teamFor);
   const opened = state.editor === fixture.id;
-  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
+  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''} ${pendingPick(fixture.id) ? 'pending-pick' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
     <span class="fixture-body"><strong>${safe(formatDate(fixture.kickoff))}</strong></span>
     ${crest(away)}
@@ -272,7 +274,7 @@ function playerButtons(fixture) {
     const team = teamFor(teamId);
     const players = state.round.snapshot.players.filter(player => player.team === teamId && (!state.position || player.position === state.position) && `${player.name} ${player.fullName}`.toLocaleLowerCase().includes(query))
       .toSorted((a, b) => b.ownership - a.ownership || a.id - b.id);
-    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player ${state.pending === player.id ? 'selected' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
+    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player ${state.pending === player.id ? 'selected' : ''} ${state.picks[fixture.id] === player.id ? 'saved' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
       ${portrait(player, index < 4)}<span class="player-pos pos-${player.position}">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${safe(player.ownership)}%</span>
     </button>`).join('') : '<p class="muted empty-small">No players found</p>'}</div></section>`;
   }).join('');
@@ -377,12 +379,8 @@ function renderTable() {
   const round = state.round;
   const scope = seasonStanding();
   if (!scope) {
-    const rows = round.results?.totals;
-    if (!rows?.length || (!round.final && !round.results.matches.some(match => match.scored && !match.void))) {
-      const message = round.privateResult ? 'This gameweek was limited to its test group' : round.final && !rows?.length ? 'No submissions' : 'No scores yet';
-      return `<section class="panel empty"><p>${message}</p></section>`;
-    }
-    return `${scoreStatus(round)}${rankTable(rows, `GW${round.event} standings`, false)}`;
+    if (!round.results?.totals.length) return resultWaiting(round);
+    return `${scoreStatus(round)}${rankTable(round.results.totals, `GW${round.event} standings`, false)}`;
   }
   const season = standingSeason();
   if (!season && !state.demo) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
@@ -405,13 +403,29 @@ function rankTable(rows, label, season) {
       const scoreKey = row.exact?.join('/') ?? String(row.points);
       if (scoreKey !== previous) rank = index + 1;
       previous = scoreKey;
-      return `<tr><td>${rank}</td><th class="league-player" scope="row"><bdi>${safe(row.name)}</bdi></th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>`;
+      const name = `<bdi class="participant-name">${safe(row.name)}</bdi>`;
+      const id = `standing-player-${index}`;
+      const key = `${state.round.id}:${row.slot ?? row.name}`;
+      const open = !season && expandedStanding.has(key);
+      const player = season ? name : `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>`;
+      return `<tr><td>${rank}</td><th class="league-player" scope="row">${player}</th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>${season ? '' : standingDetails(row, id, open)}`;
     }).join('')}</tbody></table></div>`;
+}
+
+function standingDetails(row, id, open) {
+  const items = state.round.results.matches.map(match => {
+    const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
+    const [home, away] = fixture.teams.map(teamFor);
+    const entry = row.slot === undefined ? match.entries.find(item => item.name === row.name) : match.entries[row.slot];
+    const points = match.void || entry?.player === null ? score(0) : match.scored && entry ? score(entry.points ?? (entry.earned + entry.bonus)) : '—';
+    return `<li><span class="standing-match" aria-label="${safe(home.name)} vs ${safe(away.name)}" title="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}</span><b>${points}</b></li>`;
+  }).join('');
+  return `<tr class="standing-detail${open ? ' is-open' : ''}" aria-hidden="${!open}"><td colspan="3"><div class="standing-drawer" id="${id}"><div><ul class="standing-contributions">${items}</ul></div></div></td></tr>`;
 }
 
 function calculation(source) {
   const adjusted = score(source.points);
-  if (source.boosted) return `${source.base} × 1.5 = ${adjusted}`;
+  if (source.boosted) return `${score(source.base * 4)} × 1.5 = ${adjusted}`;
   return source.subPending ? `${adjusted} · Start pending` : adjusted;
 }
 
@@ -421,18 +435,19 @@ function renderBreakdown(entry, shares) {
     if (!entry.bonus) return '';
     return `<ul class="score-lines"><li><span>${selected}</span><span>${score(entry.earned)}</span></li><li><span>${safe(playerFor(entry.from)?.name ?? '')}</span><span>${score(entry.bonus)}</span></li></ul>`;
   }
-  const own = `${calculation(entry.choice)}${entry.choice.count > 1 ? ` · ${entry.choice.count} picks → 0` : ''}`;
+  const own = entry.choice.count > 1 ? '同时被选中' : calculation(entry.choice);
   return `<ul class="score-lines"><li><span>${selected}</span><span>${own}</span></li>${(entry.choice.count === 1 ? shares : []).map(source => {
     const result = score(source.points / source.divisor);
-    const equal = source.points * 100 % (source.divisor * 4) === 0 ? '=' : '≈';
+    const equal = source.points * 10 % (source.divisor * 4) === 0 ? '=' : '≈';
     return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${score(source.points)} ÷ ${source.divisor} ${equal} ${result}</span></li>`;
   }).join('')}${entry.capped ? `<li><span>Match cap</span><span>${score(entry.points)}</span></li>` : ''}</ul>`;
 }
 
 function renderResultEntry(entry, match, eager) {
   const status = match.scored && entry.choice ? (entry.choice.count === 1 ? 'valid-pick' : 'collision-pick') : '';
-  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><span class="muted">${safe(entry.name)}</span><span class="muted">No pick</span><b>0</b></article>`;
-  return `<article class="result-entry ${status}"><span class="muted">${safe(entry.name)}</span>
+  const name = `<bdi class="participant-name muted">${safe(entry.name)}</bdi>`;
+  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick">${name}<span class="muted">No pick</span><b>${score(0)}</b></article>`;
+  return `<article class="result-entry ${status}">${name}
     ${portrait(playerFor(entry.player), eager)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
     <b>${match.scored ? score(entry.points ?? (entry.earned + entry.bonus)) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
 }
@@ -446,22 +461,21 @@ function scoreStatus(round) {
   return `<p class="standing-status muted">${status}${time}</p>`;
 }
 
+function resultWaiting(round, allowRefresh = false) {
+  const reveal = round.revealAt ?? round.deadline + 3_600_000;
+  const waiting = clock() < reveal;
+  const message = round.privateResult ? 'This gameweek was limited to its test group'
+    : round.final ? 'No submissions' : waiting ? `Picks reveal ${formatDate(reveal)}` : 'Revealing picks';
+  return `<section class="panel empty"><p>${safe(message)}</p>${allowRefresh && !waiting && !round.final && !round.privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+}
+
 function renderMatchday() {
   const result = state.round.results;
-  if (!result) {
-    const { privateResult, cutoffPassed, final } = state.round;
-    const message = privateResult ? 'This gameweek was limited to its test group'
-      : !cutoffPassed ? 'Picks revealed after the deadline' : final ? 'No submissions' : 'Revealing picks';
-    return `<section class="panel empty"><p>${message}</p>${cutoffPassed && !final && !privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
-  }
-  if (!result.totals.length) return '<section class="panel empty"><p>No submissions</p></section>';
-  const hasScores = result.matches.some(match => match.scored && !match.void) || state.round.final;
-  return `${scoreStatus(state.round)}<section class="standings" aria-label="Standings">${result.totals.map(entry => `<div class="total panel"><strong>${safe(entry.name)}</strong><b>${hasScores ? score(entry.points) : '—'}</b></div>`).join('')}</section>
-    <div class="match-results">${result.matches.map((match, index) => {
+  if (!result?.totals.length) return resultWaiting(state.round, true);
+  return `${scoreStatus(state.round)}<div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
-      const time = safe(formatDate(match.kickoff ?? fixture.kickoff));
-      return `<section class="panel result"><h2>${crest(home)}<span>${time}${match.status === 'live' ? '<small>Live</small>' : ''}</span>${crest(away)}</h2>
+      return `<section class="panel result"><h2 aria-label="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span>vs</span>${crest(away)}</h2>
       ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries" data-fixture="${match.fixture}" aria-label="${safe(home.name)} vs ${safe(away.name)} picks" tabindex="0">${match.entries.map(entry => renderResultEntry(entry, match, index === 0)).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
@@ -496,12 +510,25 @@ function render() {
   ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
-function updateSelection() {
+function pendingPick(fixture) {
+  return state.editor === fixture && state.pending !== null && state.pending !== state.picks[fixture];
+}
+
+function syncPickHighlights() {
   for (const button of root.querySelectorAll('.player')) {
-    const selected = Number(button.dataset.id) === state.pending;
+    const player = Number(button.dataset.id);
+    const selected = player === state.pending;
     button.classList.toggle('selected', selected);
+    button.classList.toggle('saved', player === state.picks[state.editor]);
     button.setAttribute('aria-pressed', String(selected));
   }
+  for (const button of root.querySelectorAll('.fixture.pending-pick, .fixture.current')) {
+    button.classList.toggle('pending-pick', pendingPick(Number(button.dataset.id)));
+  }
+}
+
+function updateSelection() {
+  syncPickHighlights();
   document.querySelector('#save-selection').textContent = playerFor(state.pending)?.name ?? '';
   document.querySelector('#save-message').textContent = '';
   const button = document.querySelector('#save');
@@ -583,6 +610,7 @@ async function save() {
       button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
       button.setAttribute('aria-label', fixtureLabel(fixture));
     }
+    syncPickHighlights();
   }
 }
 
@@ -771,6 +799,7 @@ root.addEventListener('click', async event => {
     } else {
       updateDesktopEditor();
     }
+    syncPickHighlights();
   } else if (action === 'position') {
     state.position = state.position === Number(id) ? 0 : Number(id);
     for (const filter of root.querySelectorAll('[data-action="position"]')) filter.setAttribute('aria-pressed', String(Number(filter.dataset.id) === state.position));
@@ -798,9 +827,17 @@ root.addEventListener('click', async event => {
   } else if (action === 'standings-retry') {
     loadStandings();
     render();
+  } else if (action === 'standing-player') {
+    const key = button.dataset.key;
+    const open = !expandedStanding.delete(key);
+    if (open) expandedStanding.add(key);
+    const detail = document.getElementById(button.getAttribute('aria-controls')).closest('tr');
+    detail.classList.toggle('is-open', open);
+    detail.setAttribute('aria-hidden', String(!open));
+    button.setAttribute('aria-expanded', String(open));
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
-    const latest = action === 'results' && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
+    const latest = (action === 'results' || (action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
       await openRound(latest.id).catch(showError);
       return;
@@ -830,7 +867,11 @@ window.addEventListener('storage', event => {
 function updateScoreView() {
   if (adminView || rulesView()) return;
   const standing = root.querySelector('#standing-content');
-  if (standing && !seasonStanding()) standing.innerHTML = renderTable();
+  if (standing && !seasonStanding()) {
+    const key = document.activeElement?.dataset.key;
+    standing.innerHTML = renderTable();
+    if (key) [...standing.querySelectorAll('.standing-player')].find(button => button.dataset.key === key)?.focus({ preventScroll: true });
+  }
   const result = root.querySelector('#result-content');
   if (!result) return;
   const scroll = new Map([...result.querySelectorAll('.result-entries')].map(row => [row.dataset.fixture, row.scrollLeft]));
@@ -872,7 +913,8 @@ async function refreshLiveScores(force = false) {
       if (deadline) deadline.textContent = `Deadline ${formatDate(round.deadline)}`;
     }
     if (round.final && seasonStanding()) loadStandings(true);
-    if (round.final !== previous.final || round.resultUpdatedAt !== previous.resultUpdatedAt) updateScoreView();
+    if (round.final !== previous.final || round.resultUpdatedAt !== previous.resultUpdatedAt ||
+      (previous.now < round.revealAt && round.now >= round.revealAt)) updateScoreView();
   } catch { /* Keep the most recent scores through a temporary outage. */ }
   finally { roundPolling = false; }
 }

@@ -150,6 +150,7 @@ input::placeholder { color: var(--color-muted); }
 .rules-panel h2 { margin-bottom: var(--space-sm); }
 .rules-panel ul { margin: 0; padding-inline-start: 1.35em; }
 .rules-panel li + li { margin-top: var(--space-xs); }
+.rules-panel mark { color: inherit; background: var(--color-gk); padding-inline: .1em; border-radius: .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rules-example { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--radius-sm); background: var(--color-paper); }
 .empty { text-align: center; padding: var(--space-3xl) var(--space-lg); }
 .empty-small { padding: var(--space-md); }

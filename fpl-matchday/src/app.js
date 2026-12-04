@@ -429,27 +429,48 @@ function calculation(source) {
   return source.subPending ? `${adjusted} · Start pending` : adjusted;
 }
 
-function renderBreakdown(entry, shares) {
-  const selected = safe(playerFor(entry.player)?.name ?? '—');
-  if (!entry.choice) {
-    if (!entry.bonus) return '';
-    return `<ul class="score-lines"><li><span>${selected}</span><span>${score(entry.earned)}</span></li><li><span>${safe(playerFor(entry.from)?.name ?? '')}</span><span>${score(entry.bonus)}</span></li></ul>`;
-  }
-  const own = entry.choice.count > 1 ? '同时被选中' : calculation(entry.choice);
-  return `<ul class="score-lines"><li><span>${selected}</span><span>${own}</span></li>${(entry.choice.count === 1 ? shares : []).map(source => {
-    const result = score(source.points / source.divisor);
+function pickCalculation(entry) {
+  const choice = entry.choice;
+  if (!choice) return `<span>${score(entry.earned)}</span>`;
+  if (choice.count === 1) return `<span>${calculation(choice)}</span>`;
+  const adjustment = choice.boosted || choice.subPending ? `<span>${calculation(choice)}</span>` : '';
+  return `${adjustment}<span>${score(choice.points)}*同时被选中=${score(0)}</span>`;
+}
+
+function renderShares(shares) {
+  if (!shares.length) return '';
+  return `<ul class="score-lines">${shares.map(source => {
+    const result = score(source.amount);
     const equal = source.points * 10 % (source.divisor * 4) === 0 ? '=' : '≈';
-    return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${score(source.points)} ÷ ${source.divisor} ${equal} ${result}</span></li>`;
-  }).join('')}${entry.capped ? `<li><span>Match cap</span><span>${score(entry.points)}</span></li>` : ''}</ul>`;
+    const split = source.divisor ? `${score(source.points)} ÷ ${source.divisor} ${equal} ${result}` : result;
+    return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${split}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+function matchTotal(total, parts = [], capped = false) {
+  const terms = parts.length > 1 || capped ? parts : [];
+  const expression = terms.map((points, index) => {
+    if (!index) return score(points);
+    return `${points < 0 ? ' − ' : ' + '}${score(Math.abs(points))}`;
+  }).join('');
+  const tenths = points => Math.round(Number(score(points).replaceAll(',', '')) * 10);
+  const approximate = !capped && parts.reduce((sum, points) => sum + tenths(points), 0) !== tenths(total ?? 0);
+  const note = capped ? ' · Match cap' : approximate ? ' ≈' : '';
+  return `<div class="match-total">${expression ? `<span>${expression}${note}</span>` : ''}<strong><span class="sr-only">Total </span>${total === null ? '—' : score(total)}</strong></div>`;
 }
 
 function renderResultEntry(entry, match, eager) {
   const status = match.scored && entry.choice ? (entry.choice.count === 1 ? 'valid-pick' : 'collision-pick') : '';
   const name = `<bdi class="participant-name muted">${safe(entry.name)}</bdi>`;
-  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick">${name}<span class="muted">No pick</span><b>${score(0)}</b></article>`;
+  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick">${name}<span class="muted">No pick</span>${matchTotal(0)}</article>`;
+  const player = playerFor(entry.player);
+  const shares = (entry.choice?.count === 1 ? match.shares ?? [] : []).map(source => ({ ...source, amount: source.points / source.divisor }));
+  if (!entry.choice && entry.bonus) shares.push({ player: entry.from, amount: entry.bonus });
+  const total = match.scored ? matchTotal(entry.points ?? (entry.earned + entry.bonus), [entry.earned, ...shares.map(source => source.amount)], entry.capped) : matchTotal(null);
   return `<article class="result-entry ${status}">${name}
-    ${portrait(playerFor(entry.player), eager)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
-    <b>${match.scored ? score(entry.points ?? (entry.earned + entry.bonus)) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
+    ${portrait(player, eager)}<div class="result-pick"><strong>${safe(player?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
+    ${match.scored ? pickCalculation(entry) : ''}</div>
+    ${match.scored ? renderShares(shares) : ''}${total}</article>`;
 }
 
 function scoreStatus(round) {

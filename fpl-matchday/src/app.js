@@ -138,7 +138,7 @@ function accountMenu() {
 }
 
 function siteHeader() {
-  const brand = `${mark()} 球途困境`;
+  const brand = `${mark()} Chosen 1`;
   return `<header class="site-head"><div class="site-bar">
     <div class="site-identity">${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
     <nav aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav></div>
@@ -148,7 +148,7 @@ function siteHeader() {
 
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球途困境</div><div class="account">${accountMenu()}</div></div></header>
+  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} Chosen 1</div><div class="account">${accountMenu()}</div></div></header>
   <main class="site-main admin-main" lang="zh-CN">
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
@@ -201,7 +201,7 @@ async function openRound(id) {
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><div class="brand">${mark()} 球途困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="auth-side"><div class="brand">${mark()} Chosen 1</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
@@ -390,7 +390,7 @@ function renderBreakdown(entry, shares) {
     const result = score(source.points / source.divisor);
     const equal = source.points * 100 % (source.divisor * 4) === 0 ? '=' : '≈';
     return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted ? `<span>${calculation(source)}</span>` : ''}<span>${score(source.points)} ÷ ${source.divisor} ${equal} ${result}</span></li>`;
-  }).join('')}</ul>`;
+  }).join('')}${entry.capped ? `<li><span>Match cap</span><span>${score(entry.points)}</span></li>` : ''}</ul>`;
 }
 
 function renderResultEntry(entry, match, eager) {
@@ -398,7 +398,7 @@ function renderResultEntry(entry, match, eager) {
   if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><span class="muted">${safe(entry.name)}</span><span class="muted">No pick</span><b>0</b></article>`;
   return `<article class="result-entry ${status}"><span class="muted">${safe(entry.name)}</span>
     ${portrait(playerFor(entry.player), eager)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
-    <b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
+    <b>${match.scored ? score(entry.points ?? (entry.earned + entry.bonus)) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
 }
 
 function renderMatchday() {

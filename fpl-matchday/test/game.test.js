@@ -26,10 +26,37 @@ test('one unique pick gets all the collided points, including negatives and subs
   const picks = { a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 5 }, c: { 101: 3, 102: 5 } };
   const results = { 101: { points: { 2: { base: 3, sub: true }, 3: { base: 6 } } }, 102: { points: { 2: { base: 1 }, 5: { base: -2, sub: true } } } };
   const { totals, matches } = scoreRound(snapshot, members, picks, results);
-  assert.deepEqual(totals.map(({ name, points }) => [name, points]), [['c', 42], ['b', 0], ['a', -4]]);
+  assert.deepEqual(totals.map(({ name, points }) => [name, points]), [['c', 42], ['b', 0], ['a', -8]]);
   assert.deepEqual(matches[0].shares, [{ player: 2, base: 3, boosted: true, points: 18, count: 2, divisor: 1 }]);
-  assert.equal(matches[1].entries[0].bonus, -8);
+  assert.deepEqual(matches[1].shares, [{ player: 5, base: -2, boosted: true, points: -12, count: 2, divisor: 1 }]);
+  assert.equal(matches[1].entries[0].bonus, -12);
   assert.equal(matches[1].entries[1].earned, 0);
+});
+
+test('cap each fixture after signed shares and keep exact gameweek totals', () => {
+  const five = [...members, { id: 'd', name: 'd' }, { id: 'e', name: 'e' }];
+  const expanded = { ...snapshot, players: [...snapshot.players, { id: 6, team: 1 }, { id: 7, team: 1 }] };
+  const picks = {
+    a: { 101: 2 }, b: { 101: 2 }, c: { 101: 3, 102: 5 }, d: { 101: 6 }, e: { 101: 7, 102: 4 },
+  };
+  const { totals, matches } = scoreRound(expanded, five, picks, {
+    101: { points: { 2: { base: 4 }, 3: { base: 19 }, 6: { base: 18 }, 7: { base: 20 } } },
+    102: { points: { 4: { base: 20 }, 5: { base: -16, sub: true } } },
+  });
+  assert.deepEqual(matches[0].entries.map(({ points, capped }) => [points, !!capped]), [
+    [0, false], [0, false], [80, true], [232 / 3, false], [80, true],
+  ]);
+  assert.equal(matches[1].entries[2].points, -96);
+  assert.equal(matches[1].entries[4].capped, undefined);
+  const scored = Object.fromEntries(totals.map(({ id, exact }) => [id, exact]));
+  assert.deepEqual(scored, { a: ['0', '1'], b: ['0', '1'], c: ['-16', '1'], d: ['232', '3'], e: ['160', '1'] });
+});
+
+test('share the full score of a collided player before capping the recipient', () => {
+  const picks = { a: { 101: 2 }, b: { 101: 2 }, c: { 101: 3 } };
+  const { matches } = scoreRound(snapshot, members, picks, { 101: { points: { 2: { base: 16, sub: true }, 3: { base: -5 } } } });
+  assert.equal(matches[0].shares[0].points, 96);
+  assert.equal(matches[0].entries[2].points, 76);
 });
 
 test('every distinct collision is split once and exact fractions add across gameweeks', () => {

@@ -1,5 +1,8 @@
 import { addScore, compareScore, serializeScore } from './score-math.js';
 
+export const fixturePointLimit = 20;
+const quarterPointLimit = fixturePointLimit * 4;
+
 export function validPicks(input, snapshot) {
   const { fixtures, players } = snapshot;
   const clubs = new Map(fixtures.map(fixture => [String(fixture.id), fixture.teams]));
@@ -24,6 +27,7 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
       player: submissions[index][fixture.id] ?? null,
       earned: 0,
       bonus: 0,
+      points: 0,
       choice: null,
     }));
     const shares = [];
@@ -39,7 +43,7 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
       const divisor = [...chosen.values()].filter(selectors => selectors.length === 1).length;
       for (const [player, selectors] of chosen) {
         const base = result.points[player]?.base ?? 0;
-        const boosted = base > 0 && Boolean(result.points[player]?.sub);
+        const boosted = Boolean(result.points[player]?.sub);
         const points = base * (boosted ? 6 : 4);
         const source = { player, base, boosted, points, count: selectors.length };
         for (const entry of selectors) {
@@ -53,7 +57,11 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
         const eligible = entry.choice?.count === 1;
         const parts = eligible ? divisor : 1;
         if (eligible) entry.bonus = shared / divisor;
-        const numerator = entry.earned * parts + (eligible ? shared : 0);
+        const raw = entry.earned * parts + (eligible ? shared : 0);
+        const limit = quarterPointLimit * parts;
+        const numerator = Math.min(raw, limit);
+        entry.points = numerator / parts;
+        if (raw > limit) entry.capped = true;
         totals[index].sum = addScore(totals[index].sum, [BigInt(numerator), BigInt(parts)]);
       });
     }

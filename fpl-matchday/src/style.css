@@ -79,7 +79,8 @@ input::placeholder { color: var(--color-muted); }
 .fixture { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; text-align: left; padding: var(--space-sm) var(--space-lg); min-height: 67px; background: var(--color-white); border: 1px solid var(--color-line); border-radius: var(--radius-pill); }
 .fixture:hover { transform: translateX(2px); }
 .fixture.current { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-white); }
-.fixture.picked .fixture-body { text-decoration: underline; text-decoration-color: var(--color-mint); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.fixture.picked { background: var(--color-mint-soft); color: var(--color-ink); border-color: var(--color-def); }
+.fixture.picked.current { border-color: var(--color-brand); }
 .fixture-body { display: flex; flex-direction: column; min-width: 0; text-align: center; line-height: 1.35; }
 .fixture-body strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crest { flex: none; position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; color: inherit; font: 750 .625rem/1 var(--font-display); }

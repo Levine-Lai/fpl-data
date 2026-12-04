@@ -232,6 +232,10 @@ async function route(request, env) {
       CASE WHEN result_at <> ? THEN results END AS results, members FROM rounds WHERE id = ?`).bind(after, id).first()
     : await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
   if (!round) return failure('Gameweek not found', 404);
+  if (method === 'GET' && match[2]) {
+    const saved = await db.prepare('SELECT receipt, submitted_at FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
+    return json(saved ?? { receipt: null, submitted_at: null });
+  }
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
     const cutoffPassed = now >= round.deadline;
@@ -294,6 +298,7 @@ export default {
       response.headers.set('Access-Control-Allow-Origin', origin);
       response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+      if (request.method === 'OPTIONS') response.headers.set('Access-Control-Max-Age', '600');
       response.headers.set('Vary', 'Origin');
     }
     return response;

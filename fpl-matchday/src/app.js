@@ -49,25 +49,31 @@ if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'gw' ? 'round' : 'season';
 let standings = null;
 let standingsLastCheck = 0;
+let prepareTimer;
+let preparedSubmission;
 const rulesView = () => location.hash === '#rules';
 const seasonStanding = () => state.tab === 'standing' && standingScope === 'season';
 
-async function api(path, method = 'GET', body) {
+async function api(path, method = 'GET', body, timeoutMs) {
   const auth = path === 'signup' || path === 'login';
   const token = auth ? null : state.token;
   const headers = {};
   if (body) headers['Content-Type'] = auth ? 'text/plain;charset=UTF-8' : 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  const controller = auth ? new AbortController() : null;
-  const timeout = auth ? setTimeout(() => controller.abort(), 15000) : null;
+  const limit = timeoutMs ?? (auth ? 15_000 : 0);
+  const controller = limit ? new AbortController() : null;
+  const timeout = controller ? setTimeout(() => controller.abort(), limit) : null;
   let response;
   let value;
   try {
-    response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: controller?.signal });
-    value = await response.json().catch(() => null);
+    response = await fetch(`${apiBase}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: method === 'GET' ? 'no-store' : 'default', signal: controller?.signal });
+    value = await response.json().catch(error => {
+      if (controller?.signal.aborted) throw error;
+      return null;
+    });
   } catch {
     if (auth) throw new Error(controller.signal.aborted ? '请求超时，请重试。若账号已创建，可直接登录。' : '暂时连不上账号服务，请检查网络后重试。');
-    throw new Error('Could not reach the server. Check your connection and retry.');
+    throw Object.assign(new Error('Could not reach the server. Check your connection and retry.'), { retryable: true });
   } finally {
     if (timeout !== null) clearTimeout(timeout);
   }
@@ -80,7 +86,7 @@ async function api(path, method = 'GET', body) {
     }
     throw Object.assign(new Error(error), { status: 401 });
   }
-  if (!value) throw new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.');
+  if (!value) throw Object.assign(new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.'), { retryable: response.ok || response.status >= 500 });
   if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
   return value;
 }
@@ -112,6 +118,8 @@ function nextDeadline() {
 
 function clearSession() {
   forgetSession(state.token);
+  clearTimeout(prepareTimer);
+  preparedSubmission = null;
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
@@ -496,25 +504,65 @@ function updateSelection() {
   }
   document.querySelector('#save-selection').textContent = playerFor(state.pending)?.name ?? '';
   document.querySelector('#save-message').textContent = '';
-  document.querySelector('#save').disabled = state.busy || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
+  const button = document.querySelector('#save');
+  button.disabled = state.busy || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
+  clearTimeout(prepareTimer);
+  if (!button.disabled) {
+    prepareTimer = setTimeout(() => {
+      if (button.isConnected && !button.disabled) prepareSubmission(editedPicks()).catch(() => {});
+    }, 100);
+  }
+}
+
+function editedPicks() {
+  const next = { ...state.picks };
+  if (state.pending === null) delete next[state.editor];
+  else next[state.editor] = state.pending;
+  return next;
+}
+
+function prepareSubmission(picks) {
+  const { round, user, privateKey } = state;
+  const key = JSON.stringify([round.id, round.deadline, round.releaseRound, user.id, picks]);
+  if (preparedSubmission?.key === key) return preparedSubmission.promise;
+  const promise = Promise.all([sealPicks(picks, round, user.id), protectDraft(picks, privateKey, keyFor())])
+    .then(([ciphertext, privateDraft]) => ({ ciphertext, privateDraft }))
+    .catch(error => {
+      if (preparedSubmission?.promise === promise) preparedSubmission = null;
+      throw error;
+    });
+  preparedSubmission = { key, promise };
+  return promise;
+}
+
+async function submitWithReceipt(path, submission) {
+  try {
+    return await api(path, 'PUT', submission, 8_000);
+  } catch (error) {
+    if (!error.retryable && !(error.status >= 500) && error.status !== 409) throw error;
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(submission.ciphertext));
+    const expected = [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    const saved = await api(path, 'GET', undefined, 3_000).catch(() => null);
+    if (saved?.receipt === expected) return saved;
+    if (error.status === 409) throw error;
+    throw new Error('Save not confirmed. Try again.');
+  }
 }
 
 async function save() {
   if (state.busy || state.round.cutoffPassed) return;
   state.busy = true;
-  const next = { ...state.picks };
-  if (state.pending === null) delete next[state.editor];
-  else next[state.editor] = state.pending;
+  clearTimeout(prepareTimer);
+  const next = editedPicks();
   state.message = '';
   const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
+  const path = `rounds/${state.round.id}/submission`;
   const roundMenu = root.querySelector('#round-select');
   if (roundMenu) roundMenu.disabled = true;
   document.querySelector('#save').closest('.editor-footer').outerHTML = editorFooter(fixture);
   try {
-    const sealed = await sealPicks(next, state.round, state.user.id);
-    const receipt = await api(`rounds/${state.round.id}/submission`, 'PUT', {
-      ciphertext: sealed, privateDraft: await protectDraft(next, state.privateKey, keyFor()), previousReceipt: state.round.receipt?.receipt ?? null,
-    });
+    const sealed = await prepareSubmission(next);
+    const receipt = await submitWithReceipt(path, { ...sealed, previousReceipt: state.round.receipt?.receipt ?? null });
     state.picks = next;
     state.round.receipt = receipt;
     state.draftKnown = true;

@@ -18,6 +18,7 @@ export async function loadSchedule() {
     events,
     season: new Date(events[0].deadline_time).getUTCFullYear(),
     fixtures: fixtureData.data,
+    fixturesAt: fixtureData.sourceAt,
     fetchedAt: Math.max(boot.fetched, fixtureData.fetched),
     sourceAt,
     teams: teams.map(team => ({ id: team.id, name: team.name, short: team.short_name, code: team.code })),
@@ -46,33 +47,79 @@ export function roundSnapshot(schedule, event) {
 
 export async function pointsForRound(schedule, event, snapshot, interested) {
   const fixtures = new Map(schedule.fixtures.map(fixture => [fixture.id, fixture]));
-  const results = {};
+  const matches = {};
+  const candidates = new Set();
   for (const fixture of snapshot.fixtures) {
     const current = fixtures.get(fixture.id);
-    if (current && current.event !== event.id) results[fixture.id] = { void: true };
-    else if (current?.finished || current?.finished_provisional) results[fixture.id] = { points: {} };
+    if (!current) continue;
+    if (current.event !== event.id) {
+      matches[fixture.id] = { void: true };
+      continue;
+    }
+    const kickoff = current.kickoff_time ?? fixture.kickoff;
+    const status = current.finished ? 'finished' : current.finished_provisional ? 'provisional' : current.started ? 'live' : 'pending';
+    matches[fixture.id] = { status, kickoff };
+    if (status !== 'pending' || Date.parse(kickoff) <= schedule.fetchedAt) candidates.add(fixture.id);
   }
-  if (!Object.values(results).some(result => result.points)) return results;
-  const { data } = await official(`event/${event.id}/live/`);
+  if (!candidates.size) return { matches, sourceAt: null };
+  const { data, sourceAt } = await official(`event/${event.id}/live/`);
+  if (!Array.isArray(data.elements)) throw new Error('FPL live scores unavailable');
   for (const player of data.elements) {
-    if (!interested.has(player.id)) continue;
-    const played = player.explain.filter(line => line.stats.some(stat => stat.identifier === 'minutes' && stat.value > 0));
-    const lines = player.explain.filter(line => results[line.fixture]?.points);
-    if (!lines.length) continue;
-    let history;
-    if (played.length > 1 && player.stats.starts > 0 && player.stats.starts < played.length) {
-      const summary = await official(`element-summary/${player.id}/`);
-      history = new Map(summary.data.history.map(match => [match.fixture, match]));
-    }
-    for (const line of lines) {
-      const minutes = line.stats.find(stat => stat.identifier === 'minutes')?.value ?? 0;
-      const starts = history?.get(line.fixture)?.starts;
-      if (history && minutes > 0 && starts === undefined) throw new Error('FPL fixture starts unavailable');
-      results[line.fixture].points[player.id] = {
-        base: line.stats.reduce((sum, stat) => sum + stat.points, 0),
-        sub: minutes > 0 && (history ? starts === 0 : Number(player.stats.starts) === 0),
-      };
+    for (const line of player.explain ?? []) {
+      if (!candidates.has(line.fixture) || !line.stats?.some(stat => (stat.identifier === 'minutes' && stat.value > 0) || stat.points)) continue;
+      const match = matches[line.fixture];
+      match.points ??= {};
+      if (match.status === 'pending') match.status = 'live';
     }
   }
-  return results;
+  const selected = data.elements.filter(player => interested.has(player.id));
+  for (let offset = 0; offset < selected.length; offset += 5) {
+    await Promise.all(selected.slice(offset, offset + 5).map(async player => {
+      const lines = (player.explain ?? []).filter(line => matches[line.fixture]?.points && Array.isArray(line.stats));
+      if (!lines.length) return;
+      const started = await startingFixtures(player);
+      for (const line of lines) {
+        const starts = started.get(line.fixture);
+        matches[line.fixture].points[player.id] = {
+          base: line.stats.reduce((sum, stat) => sum + (Number.isFinite(stat.points) ? stat.points : 0), 0),
+          sub: played(line) ? (starts === undefined ? null : !starts) : false,
+        };
+      }
+    }));
+  }
+  return { matches, sourceAt: Object.values(matches).some(match => match.points) ? sourceAt : null };
+}
+
+function played(line) {
+  return line.stats?.some(stat => stat.identifier === 'minutes' && stat.value > 0);
+}
+
+async function startingFixtures(player) {
+  const appearances = (player.explain ?? []).filter(played).map(line => line.fixture);
+  const starts = player.stats?.starts;
+  if (starts === 0 || starts === appearances.length) return new Map(appearances.map(id => [id, starts !== 0]));
+  const history = new Map();
+  if (!appearances.length) return history;
+  try {
+    const summary = await official(`element-summary/${player.id}/`);
+    for (const match of summary.data.history) {
+      if (appearances.includes(match.fixture) && (match.starts === 0 || match.starts === 1) && match.minutes > 0) {
+        history.set(match.fixture, Boolean(match.starts));
+      }
+    }
+  } catch { /* Live points can still be shown while FPL confirms individual starts. */ }
+  const remaining = appearances.filter(id => !history.has(id));
+  const remainingStarts = starts - [...history.values()].filter(Boolean).length;
+  if (remainingStarts === 0 || remainingStarts === remaining.length) {
+    for (const id of remaining) history.set(id, remainingStarts !== 0);
+  }
+  return history;
+}
+
+export function confirmedRound(event, snapshot, matches) {
+  return Boolean(event.finished && event.data_checked && snapshot.fixtures.every(({ id }) => {
+    const match = matches[id];
+    return match?.void || (match?.status === 'finished' && match.points &&
+      Object.values(match.points).every(line => line.sub !== null || line.base === 0));
+  }));
 }

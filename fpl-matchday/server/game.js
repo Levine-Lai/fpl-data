@@ -42,10 +42,12 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
       }
       const divisor = [...chosen.values()].filter(selectors => selectors.length === 1).length;
       for (const [player, selectors] of chosen) {
-        const base = result.points[player]?.base ?? 0;
-        const boosted = Boolean(result.points[player]?.sub);
+        const line = result.points[player];
+        const base = line?.base ?? 0;
+        const boosted = line?.sub === true;
         const points = base * (boosted ? 6 : 4);
         const source = { player, base, boosted, points, count: selectors.length };
+        if (line?.sub === null && base !== 0) source.subPending = true;
         for (const entry of selectors) {
           entry.choice = source;
           if (selectors.length === 1) entry.earned = points;
@@ -65,7 +67,7 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
         totals[index].sum = addScore(totals[index].sum, [BigInt(numerator), BigInt(parts)]);
       });
     }
-    return { fixture: fixture.id, entries, shares, void: result?.void ?? false, scored: Boolean(result?.points) || Boolean(result?.void) };
+    return { fixture: fixture.id, status: result?.status, kickoff: result?.kickoff, entries, shares, void: result?.void ?? false, scored: Boolean(result?.points) || Boolean(result?.void) };
   });
   return {
     ruleset: 'open',

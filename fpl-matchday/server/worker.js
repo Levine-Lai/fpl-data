@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { releaseAfter } from '../seal.js';
 import { account, session, sha } from './auth.js';
-import { loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
+import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
@@ -16,14 +16,16 @@ export class FplScheduler extends DurableObject {
   }
 
   async alarm() {
+    const next = Math.ceil((Date.now() + 4_000) / minute) * minute - 4_000;
+    await this.ctx.storage.setAlarm(next);
+    if (this.running) return;
+    this.running = true;
     try {
       await sync(this.env);
     } catch (error) {
       console.error('FPL sync', error.message);
     } finally {
-      const now = Date.now();
-      const beforeMinute = Math.ceil((now + 4_000) / minute) * minute - 4_000;
-      await this.ctx.storage.setAlarm(beforeMinute);
+      this.running = false;
     }
   }
 }
@@ -32,6 +34,8 @@ async function sync(env) {
   const db = env.DB;
   const schedule = await loadSchedule();
   const now = schedule.fetchedAt;
+  const events = new Map(schedule.events.map(event => [event.id, event]));
+  const season = `${schedule.season}-%`;
   const upcoming = schedule.events.find(event => Date.parse(event.deadline_time) > now);
   const deadline = Date.parse(upcoming?.deadline_time);
   if (upcoming && deadline - now < 8 * day) {
@@ -51,11 +55,23 @@ async function sync(env) {
     }
   }
 
+  // An official deadline can move earlier even if our next read comes after the new cutoff.
+  const { results: open } = await db.prepare('SELECT id, event, deadline FROM rounds WHERE id LIKE ? AND final = 0 AND deadline > ?')
+    .bind(season, now).all();
+  for (const round of open) {
+    const cutoff = Date.parse(events.get(round.event)?.deadline_time);
+    if (!(cutoff < round.deadline)) continue;
+    await db.prepare(`UPDATE rounds SET deadline = ?, release_round = CASE
+      WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = rounds.id) THEN release_round ELSE ? END
+      WHERE id = ? AND deadline = ? AND final = 0`)
+      .bind(cutoff, releaseAfter(cutoff), round.id, round.deadline).run();
+  }
+
   const { results: pending } = await db.prepare(`SELECT * FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 0
-    ORDER BY deadline DESC LIMIT 4`).bind(`${schedule.season}-%`, now).all();
+    ORDER BY deadline DESC LIMIT 4`).bind(season, now).all();
 
   for (const round of pending) {
-    const event = schedule.events.find(item => item.id === round.event);
+    const event = events.get(round.event);
     if (!event) continue;
     try {
       await settleRound(db, schedule, event, round, now);
@@ -104,10 +120,15 @@ async function settleRound(db, schedule, event, round, now) {
     }));
   }
   const ids = new Set(Object.values(sealed).flatMap(picks => Object.values(picks)));
-  const matches = members.length ? await pointsForRound(schedule, event, snapshot, ids) : {};
-  const final = !members.length || Boolean(event.finished && event.data_checked && snapshot.fixtures.every(fixture => matches[fixture.id]));
+  const { matches, sourceAt } = members.length ? await pointsForRound(schedule, event, snapshot, ids) : { matches: {}, sourceAt: null };
+  if (schedule.fixturesAt < previous?.fixturesAt || (sourceAt !== null && sourceAt < previous?.scoreboard?.fplUpdatedAt)) return;
+  if (previous?.scoreboard?.matches?.some(match => match.scored && !match.void && !matches[match.fixture]?.points && !matches[match.fixture]?.void)) return;
+  const final = !members.length || confirmedRound(event, snapshot, matches);
+  const scoreboard = { ...scoreRound(snapshot, members, sealed, matches), fplUpdatedAt: sourceAt };
+  const stored = JSON.stringify({ picks: sealed, scoreboard, fixturesAt: schedule.fixturesAt });
+  if (!final && stored === round.results) return;
   await db.prepare('UPDATE rounds SET members = ?, results = ?, result_at = ?, final = ? WHERE id = ? AND final = 0 AND (result_at IS NULL OR result_at <= ?)')
-    .bind(JSON.stringify(members), JSON.stringify({ picks: sealed, scoreboard: scoreRound(snapshot, members, sealed, matches) }), now, Number(final), round.id, now).run();
+    .bind(JSON.stringify(members), stored, now, Number(final), round.id, now).run();
 }
 
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -138,7 +159,7 @@ async function payload(request) {
 }
 
 async function route(request, env) {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
   const method = request.method;
   const db = env.DB;
   if (method === 'GET' && pathname === '/api/health') {
@@ -160,7 +181,7 @@ async function route(request, env) {
     return json({ ok: true });
   }
   if (method === 'GET' && pathname === '/api/rounds') {
-    const { results } = await db.prepare('SELECT id, event, deadline FROM rounds ORDER BY deadline DESC LIMIT 18').all();
+    const { results } = await db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18').all();
     return json({ user: { id: user.id, name: user.name, admin }, rounds: results, now: Date.now() });
   }
   const adminUser = /^\/api\/admin\/users(?:\/([a-f0-9-]{36}))?$/.exec(pathname);
@@ -203,22 +224,29 @@ async function route(request, env) {
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
   if (!match) return failure('Not found', 404);
   const id = match[1];
-  const round = await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
+  const watching = method === 'GET' && !match[2] && searchParams.has('after');
+  const cursor = searchParams.get('after');
+  const after = /^\d{1,16}$/.test(cursor ?? '') ? Number(cursor) : 0;
+  const round = watching
+    ? await db.prepare(`SELECT id, event, deadline, release_round, final, result_at,
+      CASE WHEN result_at <> ? THEN results END AS results, members FROM rounds WHERE id = ?`).bind(after, id).first()
+    : await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
   if (!round) return failure('Gameweek not found', 404);
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
     const cutoffPassed = now >= round.deadline;
+    const status = { id, event: round.event, deadline: round.deadline, releaseRound: round.release_round, now,
+      cutoffPassed, resultUpdatedAt: round.result_at, final: Boolean(round.final) };
+    if (watching && (round.result_at ?? 0) === after) return json(status);
     const scoreboard = cutoffPassed && round.results ? JSON.parse(round.results).scoreboard : null;
     const mayView = scoreboard?.ruleset === 'open' || JSON.parse(round.members ?? '[]').some(member => member.id === user.id);
+    const result = { privateResult: Boolean(scoreboard && !mayView),
+      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => entry) } : null };
+    if (watching) return json({ ...status, ...result });
     const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
     return json({
-      id, event: round.event, deadline: round.deadline, releaseRound: round.release_round, now,
+      ...status, ...result,
       snapshot: JSON.parse(round.snapshot), updatedAt: round.snapshot_at,
-      cutoffPassed,
-      privateResult: Boolean(scoreboard && !mayView),
-      resultUpdatedAt: round.result_at,
-      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => entry) } : null,
-      final: Boolean(round.final),
       receipt,
     });
   }
@@ -255,8 +283,8 @@ export default {
     let response;
     try {
       response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env);
-      if (request.method === 'GET' && url.pathname === '/api/health') {
-        context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure());
+      if (request.method === 'GET' && response.ok && ['/api/health', '/api/rounds'].includes(url.pathname)) {
+        context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure().catch(error => console.error('FPL scheduler', error.message)));
       }
     } catch (error) {
       console.error('FPL request', request.method, url.pathname, error.constructor.name);

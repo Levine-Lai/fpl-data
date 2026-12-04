@@ -16,7 +16,7 @@ export class FplScheduler extends DurableObject {
   }
 
   async alarm() {
-    const next = Math.ceil((Date.now() + 4_000) / minute) * minute - 4_000;
+    const next = (Math.floor((Date.now() + 4_000) / minute) + 1) * minute - 4_000;
     await this.ctx.storage.setAlarm(next);
     if (this.running) return;
     this.running = true;

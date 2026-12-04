@@ -39,7 +39,7 @@ state.signup = new URLSearchParams(location.search).get('register') === '1';
 const adminView = new URLSearchParams(location.search).get('admin') === '1';
 let adminUsers = null;
 let adminError = '';
-let resultView = new URLSearchParams(location.search).get('view') === 'table' ? 'table' : 'matchday';
+if (['standing', 'table'].includes(new URLSearchParams(location.search).get('view'))) state.tab = 'standing';
 let standings = null;
 
 async function api(path, method = 'GET', body) {
@@ -134,7 +134,7 @@ function accountMenu() {
 
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${accountMenu()}</div></div></header>
+  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球途困境</div><div class="account">${accountMenu()}</div></div></header>
   <main class="site-main admin-main" lang="zh-CN">
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
@@ -179,15 +179,15 @@ async function openRound(id) {
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
-  state.tab = round.cutoffPassed ? 'results' : 'picks';
-  if (state.tab === 'results' && resultView === 'table') loadStandings();
+  if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
+  if (state.tab === 'standing') loadStandings();
   render();
 }
 
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><div class="brand">${mark()} 球徒困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="auth-side"><div class="brand">${mark()} 球途困境</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
@@ -234,11 +234,10 @@ function editorFooter(fixture) {
   const stored = playerFor(state.picks[fixture.id]);
   const isDirty = state.pending !== (stored?.id ?? null);
   const savedElsewhere = state.round.receipt && !state.draftKnown;
-  const groupMessage = !state.round.groupReady ? 'Waiting for all three players' : state.round.isMember === false ? 'You are not in this test group' : '';
   return `<footer class="editor-footer">
-      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message || groupMessage)}</span></div>
+      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message)}</span></div>
       ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
-      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || groupMessage || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
+      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
     </footer>`;
 }
 
@@ -309,11 +308,11 @@ function loadStandings() {
   api(`standings/${season}`).then(value => {
     if (standings !== loading) return;
     loading.rows = value.standings;
-    if (state.tab === 'results' && resultView === 'table' && state.round?.id.startsWith(`${season}-`)) render();
+    if (state.tab === 'standing' && state.round?.id.startsWith(`${season}-`)) render();
   }).catch(error => {
     if (standings !== loading) return;
     loading.error = error.message;
-    if (state.tab === 'results' && resultView === 'table' && state.round?.id.startsWith(`${season}-`)) render();
+    if (state.tab === 'standing' && state.round?.id.startsWith(`${season}-`)) render();
   });
 }
 
@@ -328,33 +327,58 @@ function renderTable() {
   }
   if (!rows.length) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
   let rank = 0;
+  let previous;
   return `<div class="panel table-wrap"><table class="league-table" aria-label="Season standings">
     <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">GW</th><th scope="col">Pts</th></tr></thead>
     <tbody>${rows.map((row, index) => {
-      if (row.points !== rows[index - 1]?.points) rank = index + 1;
+      const scoreKey = row.exact?.join('/') ?? String(row.points);
+      if (scoreKey !== previous) rank = index + 1;
+      previous = scoreKey;
       return `<tr><td>${rank}</td><th scope="row">${safe(row.name)}</th><td>${row.played}</td><td>${score(row.points)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
 }
 
-function renderResults() {
-  return `<nav class="result-switch" aria-label="Result view">
-    <button type="button" class="nav-button ${resultView === 'matchday' ? 'active' : ''}" aria-pressed="${resultView === 'matchday'}" data-action="result-matchday">Matchday</button>
-    <button type="button" class="nav-button ${resultView === 'table' ? 'active' : ''}" aria-pressed="${resultView === 'table'}" data-action="result-table">Table</button>
-  </nav>${resultView === 'table' ? renderTable() : renderMatchday()}`;
+function calculation(source) {
+  const adjusted = score(source.points);
+  return source.boosted ? `${source.base} × 1.5 = ${adjusted}` : adjusted;
+}
+
+function renderBreakdown(entry, shares) {
+  const selected = safe(playerFor(entry.player)?.name ?? '—');
+  if (!entry.choice) {
+    if (!entry.bonus) return '';
+    return `<ul class="score-lines"><li><span>${selected}</span><span>${score(entry.earned)}</span></li><li><span>${safe(playerFor(entry.from)?.name ?? '')}</span><span>${score(entry.bonus)}</span></li></ul>`;
+  }
+  const own = `${calculation(entry.choice)}${entry.choice.count > 1 ? ` · ${entry.choice.count} picks → 0` : ''}`;
+  return `<ul class="score-lines"><li><span>${selected}</span><span>${own}</span></li>${(entry.choice.count === 1 ? shares : []).map(source => {
+    const result = score(source.points / source.divisor);
+    const equal = source.points * 100 % (source.divisor * 4) === 0 ? '=' : '≈';
+    return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted ? `<span>${calculation(source)}</span>` : ''}<span>${score(source.points)} ÷ ${source.divisor} ${equal} ${result}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+function renderResultEntry(entry, match, eager) {
+  const status = match.scored && entry.choice ? (entry.choice.count === 1 ? 'valid-pick' : 'collision-pick') : '';
+  return `<article class="result-entry ${status}"><span class="muted">${safe(entry.name)}</span>
+    ${portrait(playerFor(entry.player), eager)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
+    <b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
 }
 
 function renderMatchday() {
   const result = state.round.results;
   if (!result) {
-    const outside = state.round.groupReady && state.round.isMember === false;
-    return `<section class="panel empty"><p>${outside ? 'You are not in this test group' : state.round.cutoffPassed ? (state.round.groupReady ? 'Revealing picks' : 'Group incomplete') : 'Picks revealed after the deadline'}</p>${!outside && state.round.cutoffPassed ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+    const { privateResult, cutoffPassed, final } = state.round;
+    const message = privateResult ? 'This gameweek was limited to its test group'
+      : !cutoffPassed ? 'Picks revealed after the deadline' : final ? 'No submissions' : 'Revealing picks';
+    return `<section class="panel empty"><p>${message}</p>${cutoffPassed && !final && !privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
   }
+  if (!result.totals.length) return '<section class="panel empty"><p>No submissions</p></section>';
   return `<section class="standings" aria-label="Standings">${result.totals.map(entry => `<div class="total panel"><strong>${safe(entry.name)}</strong><b>${score(entry.points)}</b></div>`).join('')}</section>
     <div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
       return `<section class="panel result"><h2>${crest(home)}<span>${safe(formatDate(fixture.kickoff))}</span>${crest(away)}</h2>
-      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries">${match.entries.map(entry => `<div class="result-entry"><span class="muted">${safe(entry.name)}</span>${portrait(playerFor(entry.player), index < 4)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong><b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b><small>${entry.bonus ? `${score(entry.earned)} + ${score(entry.bonus)} from ${safe(playerFor(entry.from)?.name)}` : ''}</small></div>`).join('')}</div>`}</section>`;
+      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries" aria-label="${safe(home.name)} vs ${safe(away.name)} picks" tabindex="0">${match.entries.map(entry => renderResultEntry(entry, match, index === 0)).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
 
@@ -363,13 +387,13 @@ function render() {
   if (adminView && !state.demo) return renderAdmin();
   const round = state.round;
   const selected = Object.keys(state.picks).length;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球徒困境</div><div class="account">${accountMenu()}</div></div></header>
+  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球途困境</div><div class="account">${accountMenu()}</div></div></header>
   <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">GW${round.event}</h1>
   <select id="round-select" aria-label="Gameweek">${state.rounds.map(item => `<option value="${safe(item.id)}" ${item.id === round.id ? 'selected' : ''}>${item.demo ? 'GW'+item.event+' Demo' : 'GW'+item.event}</option>`).join('')}</select>
   <span class="deadline">${round.cutoffPassed ? '' : `Deadline ${safe(formatDate(round.deadline))}`}</span></section>
-  <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? `<button class="nav-button ${state.tab === 'picks' ? 'active' : ''}" type="button" data-action="picks">Pick</button>` : ''}<button class="nav-button ${state.tab === 'results' ? 'active' : ''}" type="button" data-action="results">Result</button></nav>
+  <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? `<button class="nav-button ${state.tab === 'picks' ? 'active' : ''}" type="button" data-action="picks">Pick</button>` : ''}<button class="nav-button ${state.tab === 'results' ? 'active' : ''}" type="button" data-action="results">Result</button><button class="nav-button ${state.tab === 'standing' ? 'active' : ''}" type="button" data-action="standing">Standing</button></nav>
   ${state.tab === 'picks' ? `<span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span>` : ''}</div>
-  ${state.tab === 'picks' ? renderPicks() : renderResults()}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
+  ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? renderTable() : renderMatchday()}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
 function updateSelection() {
@@ -379,8 +403,8 @@ function updateSelection() {
     button.setAttribute('aria-pressed', String(selected));
   }
   document.querySelector('#save-selection').textContent = playerFor(state.pending)?.name ?? '';
-  if (state.round.groupReady && state.round.isMember !== false) document.querySelector('#save-message').textContent = '';
-  document.querySelector('#save').disabled = state.busy || !state.round.groupReady || state.round.isMember === false || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
+  document.querySelector('#save-message').textContent = '';
+  document.querySelector('#save').disabled = state.busy || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
 }
 
 async function save() {
@@ -591,13 +615,12 @@ root.addEventListener('click', async event => {
     }
   } else if (action === 'refresh') {
     await (state.round ? openRound(state.round.id) : enter()).catch(showError);
-  } else if (action === 'result-matchday' || action === 'result-table' || action === 'standings-retry') {
-    resultView = action === 'result-matchday' ? 'matchday' : 'table';
-    if (resultView === 'table') loadStandings();
+  } else if (action === 'standings-retry') {
+    loadStandings();
     render();
-  } else if (action === 'picks' || action === 'results') {
+  } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
-    if (action === 'results' && resultView === 'table') loadStandings();
+    if (action === 'standing') loadStandings();
     render();
   }
 });
@@ -609,15 +632,15 @@ mobile.addEventListener('change', () => {
 
 setInterval(async () => {
   if (adminView || !state.round || state.busy) return;
-  if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final) || !state.round.groupReady) {
+  if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final)) {
     const round = await api(`rounds/${state.round.id}`).catch(() => null);
     if (!round || round.id !== state.round?.id) return;
     const cutoffChanged = round.cutoffPassed !== state.round.cutoffPassed;
     const finalChanged = round.final !== state.round.final;
-    if (round.cutoffPassed && cutoffChanged) state.tab = 'results';
-    const changed = cutoffChanged || finalChanged || round.resultUpdatedAt !== state.round.resultUpdatedAt || round.groupReady !== state.round.groupReady;
+    if (round.cutoffPassed && cutoffChanged && state.tab === 'picks') state.tab = 'results';
+    const changed = cutoffChanged || finalChanged || round.resultUpdatedAt !== state.round.resultUpdatedAt;
     state.round = round;
-    if ((cutoffChanged || finalChanged) && state.tab === 'results' && resultView === 'table') loadStandings();
+    if (finalChanged && state.tab === 'standing') loadStandings();
     if (changed) render();
   }
 }, 15_000);

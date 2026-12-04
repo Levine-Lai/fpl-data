@@ -40,5 +40,6 @@ CREATE TABLE IF NOT EXISTS submissions (
   receipt TEXT NOT NULL,
   submitted_at INTEGER NOT NULL,
   private_draft TEXT,
+  player_name TEXT,
   PRIMARY KEY (round_id, user_id)
 );

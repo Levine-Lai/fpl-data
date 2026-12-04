@@ -9,6 +9,7 @@
   --color-brand-shade: oklch(32% .14 323);
   --color-mint: oklch(87.9% .226 161);
   --color-mint-soft: oklch(96% .055 161);
+  --color-collision: oklch(95.5% .04 15);
   --color-paper: oklch(97.6% .014 322);
   --color-white: oklch(99.8% .005 323);
   --color-ink: oklch(23% .071 323);

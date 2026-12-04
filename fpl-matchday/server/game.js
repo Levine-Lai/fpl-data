@@ -1,3 +1,5 @@
+import { addScore, compareScore, serializeScore } from './score-math.js';
+
 export function validPicks(input, snapshot) {
   const { fixtures, players } = snapshot;
   const clubs = new Map(fixtures.map(fixture => [String(fixture.id), fixture.teams]));
@@ -24,7 +26,7 @@ export function defaultPicks(snapshot) {
 export function scoreRound(snapshot, members, sealed, matchResults) {
   const defaults = defaultPicks(snapshot);
   const submissions = members.map(member => validPicks(sealed[member.id], snapshot));
-  const totals = members.map(member => ({ name: member.name, points: 0 }));
+  const totals = members.map(member => ({ id: member.id, name: member.name, sum: [0n, 1n] }));
   const matches = snapshot.fixtures.map(fixture => {
     const result = matchResults[fixture.id];
     const entries = members.map((member, index) => ({
@@ -33,10 +35,11 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
       auto: submissions[index][fixture.id] === undefined,
       earned: 0,
       bonus: 0,
-      from: null,
+      choice: null,
     }));
+    const shares = [];
 
-    if (result?.points && !result.void && members.length === 3) {
+    if (result?.points && !result.void) {
       const chosen = new Map();
       for (const entry of entries) {
         if (entry.player === null) continue;
@@ -44,22 +47,32 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
         selectors.push(entry);
         chosen.set(entry.player, selectors);
       }
+      const divisor = [...chosen.values()].filter(selectors => selectors.length === 1).length;
       for (const [player, selectors] of chosen) {
-        const points = result.points[player]?.base ?? 0;
-        const quarters = points * (points > 0 && result.points[player]?.sub ? 6 : 4);
-        if (quarters < 0 || selectors.length === 1) {
-          for (const entry of selectors) entry.earned += quarters;
-        } else if (quarters > 0 && selectors.length === 2) {
-          const recipient = entries.find(entry => entry.player !== player);
-          recipient.bonus += quarters / 2;
-          recipient.from = player;
+        const base = result.points[player]?.base ?? 0;
+        const boosted = base > 0 && Boolean(result.points[player]?.sub);
+        const points = base * (boosted ? 6 : 4);
+        const source = { player, base, boosted, points, count: selectors.length };
+        for (const entry of selectors) {
+          entry.choice = source;
+          if (selectors.length === 1) entry.earned = points;
         }
+        if (selectors.length > 1 && points !== 0 && divisor > 0) shares.push({ ...source, divisor });
       }
+      const shared = shares.reduce((sum, item) => sum + item.points, 0);
+      entries.forEach((entry, index) => {
+        const eligible = entry.choice?.count === 1;
+        const parts = eligible ? divisor : 1;
+        if (eligible) entry.bonus = shared / divisor;
+        const numerator = entry.earned * parts + (eligible ? shared : 0);
+        totals[index].sum = addScore(totals[index].sum, [BigInt(numerator), BigInt(parts)]);
+      });
     }
-    entries.forEach((entry, index) => {
-      totals[index].points += entry.earned + entry.bonus;
-    });
-    return { fixture: fixture.id, entries, void: result?.void ?? false, scored: Boolean(result?.points) || Boolean(result?.void) };
+    return { fixture: fixture.id, entries, shares, void: result?.void ?? false, scored: Boolean(result?.points) || Boolean(result?.void) };
   });
-  return { totals: totals.toSorted((a, b) => b.points - a.points), matches };
+  return {
+    ruleset: 'open',
+    totals: totals.toSorted((a, b) => compareScore(b.sum, a.sum)).map(({ id, name, sum }) => ({ id, name, ...serializeScore(sum) })),
+    matches,
+  };
 }

@@ -1,6 +1,6 @@
-# 球徒困境
+# 球途困境
 
-三人测试。GitHub Pages 提供页面，Cloudflare Worker 提供账号和积分服务。D1 保存账号、官方快照和加密提交，Durable Object 的闹钟负责同步。打开 `/api/health` 会检查闹钟是否已启动。
+GitHub Pages 提供页面，Cloudflare Worker 提供账号和积分服务。D1 保存账号、官方快照和加密提交，Durable Object 的闹钟负责同步。打开 `/api/health` 会检查闹钟是否已启动。
 
 ## 开发
 
@@ -12,17 +12,17 @@ npm run backend
 npm run dev
 ```
 
-用户用自选账号和非空密码注册，注册账号不设名额。现有测试组仍由三位玩家组成。生产构建使用 `VITE_API_BASE=https://fpl-matchday-api.pages.dev`。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。API 入口通过 `npx wrangler pages deploy --cwd api-entry --branch main` 发布，使用服务绑定转发到原 Worker 和数据库。
+用户用自选账号和非空密码注册，注册账号不设名额。每轮按截止前至少保存一个有效选择的账号结算。生产构建使用 `VITE_API_BASE=https://fpl-matchday-api.pages.dev`。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。API 入口通过 `npx wrangler pages deploy --cwd api-entry --branch main` 发布，使用服务绑定转发到原 Worker 和数据库。
 
-现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。
+升级旧数据库时先应用 `migrate-open-rounds.sql`。现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。
 
 运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新透明头像包和队徽，需要 Pillow。随后运行 `node scripts/pack-crests.mjs`，将队徽合成一张预加载的 WebP。无官方头像的球员显示站内透明占位图。生产站点只会持久缓存带内容版本标识的图片资源。
 
 ## 轮次与计分
 
 - FPL 的 `bootstrap-static` 提供截止时间、球员库和持有率，`fixtures` 提供比赛，`event/{id}/live` 和 `element-summary/{id}` 提供计分和首发信息。队徽使用英超资源。截止时保留此前最近一次成功同步的官方快照，来自官方数据更新时间为准。
-- 每场一个位置。空位从该场 FPL 可选、可用或出场存疑的球员中按持有率降序补齐。同持有率按 FPL 球员 ID 升序。比赛移出本轮即撤销该场得分。
-- 正分只归单选者，或在撞选时按 50% 给唯一没选的组员。正分替补登场乘 1.5。负分由实际选择该球员的人承担，整数四分之一分运算保留精度。
+- 每场选一名球员。同轮双赛按场分别选择。已提交账号的空位从该场 FPL 可选、可用或出场存疑的球员中按持有率降序补齐。同持有率按 FPL 球员 ID 升序。比赛移出本轮即撤销该场得分。
+- 每场独选者获得自己所选球员的得分。每名被撞选的球员，其正分或负分均由当场所有独选者平分。撞选者得 0 分。没有独选者时不分配分数。正分替补登场乘 1.5。累计积分使用精确分数排名。
 - 截止时间取 FPL 轮次。遇到官方提前截止，以新时间为准。收到了封存后若官方把截止推迟，仍须沿用先前的截止时间，避免旧名单可解密之后继续收选人。
 
 ## 选人保密

@@ -102,18 +102,20 @@ input::placeholder { color: var(--color-muted); }
 .save-status { flex: 1; min-width: 0; display: grid; color: var(--color-muted); font-size: var(--text-small); }
 #save-selection { color: var(--color-ink); font-weight: 725; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .editor-alert { margin-top: var(--space-sm); font-size: var(--text-small); color: var(--color-muted); }
-.standings, .match-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
-.standings { margin-bottom: var(--space-xl); }
+.standings, .match-results { display: grid; gap: var(--space-lg); }
+.standings { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); margin-bottom: var(--space-xl); }
 .total { display: grid; text-align: center; gap: var(--space-xs); padding: var(--space-md); overflow-wrap: anywhere; }
 .total b { font-size: var(--text-display); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.match-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.result { padding: var(--space-lg); }
-.result h2 { display: flex; justify-content: space-between; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-md); }
-.result-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.result-entry { display: grid; grid-template-rows: auto auto minmax(1.5em, auto) 1fr auto; place-items: center; text-align: center; gap: var(--space-sm); padding: var(--space-md) var(--space-xs); border-radius: var(--radius-sm); background: var(--color-paper); overflow-wrap: anywhere; }
+.match-results { grid-template-columns: minmax(0, 1fr); }
+.result { display: grid; grid-template-columns: 10.25rem minmax(0, 1fr); gap: var(--space-lg); align-items: start; padding: var(--space-lg); }
+.result h2 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-xs); align-items: center; text-align: center; }
+.result-entries { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.75rem, 1fr); gap: var(--space-sm); min-width: 0; overflow-x: auto; }
+.result-entry { display: grid; grid-template-rows: auto auto auto auto 1fr; justify-items: center; align-items: start; text-align: center; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-paper); overflow-wrap: anywhere; }
+.result-entry.valid-pick { background: var(--color-mint-soft); }
+.result-entry.collision-pick { background: var(--color-collision); }
 .result-entry b { font-size: var(--text-title); font-variant-numeric: tabular-nums; }
-.result-entries:has(.result-entry > small:not(:empty)) .result-entry > small { min-height: 3em; }
-.result-switch { display: inline-flex; gap: var(--space-xs); padding: var(--space-xs); margin-bottom: var(--space-lg); border-radius: var(--radius-pill); background: var(--color-soft); }
+.score-lines { align-self: start; width: 100%; list-style: none; margin: 0; padding: var(--space-xs) 0 0; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.score-lines li { display: grid; gap: var(--space-xs); padding-block: var(--space-xs); border-top: 1px solid var(--color-line); }
 .table-wrap { overflow: hidden; }
 .league-table { width: 100%; border-collapse: collapse; text-align: left; }
 .league-table th, .league-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
@@ -192,8 +194,10 @@ input::placeholder { color: var(--color-muted); }
   .position-filters { justify-content: flex-start; }
   .position-filters .player-pos { min-height: 40px; }
   .player strong { font-size: var(--text-small); }
-  .match-results { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .match-results { gap: var(--space-sm); }
   .standings { gap: var(--space-sm); }
+  .result { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md); }
+  .result h2 { grid-template-columns: auto auto auto; justify-content: space-between; }
   .result-entry { gap: var(--space-xs); }
   .league-table th, .league-table td { padding-inline: var(--space-sm); }
   .total b { font-size: var(--text-title); }

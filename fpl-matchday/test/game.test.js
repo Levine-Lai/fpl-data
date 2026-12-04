@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultPicks, scoreRound, validPicks } from '../server/game.js';
+import { addScore, compareScore, deserializeScore } from '../server/score-math.js';
 import { releaseAfter, sealPicks } from '../seal.js';
 import { validCiphertext } from '../server/timelock.js';
 import { roundTime } from 'tlock-js';
@@ -22,13 +23,37 @@ test('auto-select by eligible ownership, break equal percentages by FPL ID', () 
   assert.deepEqual(validPicks({ 101: 5, 102: 2, 109: 2 }, snapshot), { 102: 2 });
 });
 
-test('half of substitute points goes to the third entry in addition to their own pick', () => {
+test('one unique pick gets all the collided points, including negatives and substitute boosts', () => {
   const picks = { a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 5 }, c: { 101: 3, 102: 5 } };
   const results = { 101: { points: { 2: { base: 3, sub: true }, 3: { base: 6 } } }, 102: { points: { 2: { base: 1 }, 5: { base: -2, sub: true } } } };
   const { totals, matches } = scoreRound(snapshot, members, picks, results);
-  assert.deepEqual(totals, [{ name: 'c', points: 25 }, { name: 'a', points: 4 }, { name: 'b', points: -8 }]);
-  assert.equal(matches[0].entries[2].bonus, 9);
-  assert.equal(matches[1].entries[0].earned, 4);
+  assert.deepEqual(totals.map(({ name, points }) => [name, points]), [['c', 42], ['b', 0], ['a', -4]]);
+  assert.deepEqual(matches[0].shares, [{ player: 2, base: 3, boosted: true, points: 18, count: 2, divisor: 1 }]);
+  assert.equal(matches[1].entries[0].bonus, -8);
+  assert.equal(matches[1].entries[1].earned, 0);
+});
+
+test('every distinct collision is split once and exact fractions add across gameweeks', () => {
+  const five = [...members, { id: 'd', name: 'd' }, { id: 'e', name: 'e' }];
+  const expanded = {
+    ...snapshot,
+    players: [...snapshot.players, ...[6, 7, 8].map(id => ({ id, team: 1 }))],
+  };
+  const picks = {
+    a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 2 }, c: { 101: 3, 102: 6 },
+    d: { 101: 7, 102: 6 }, e: { 101: 8, 102: 7 },
+  };
+  const { totals, matches } = scoreRound(expanded, five, picks, {
+    101: { points: { 2: { base: 1 } } },
+    102: { points: { 2: { base: -2 }, 6: { base: 3 }, 7: { base: 1 } } },
+  });
+  assert.deepEqual(matches[0].shares.map(({ player, divisor }) => [player, divisor]), [[2, 3]]);
+  assert.deepEqual(matches[1].shares.map(({ player, points, divisor }) => [player, points, divisor]), [[2, -8, 1], [6, 12, 1]]);
+  assert.deepEqual(matches[1].entries.map(({ earned, bonus }) => earned + bonus), [0, 0, 0, 0, 8]);
+  assert.deepEqual(totals.find(({ id }) => id === 'c').exact, ['4', '3']);
+  assert.deepEqual(totals[0].exact, ['28', '3']);
+  const sum = addScore(deserializeScore(totals[0]), addScore([4n, 3n], [-2n, 3n]));
+  assert.equal(compareScore(sum, [10n, 1n]), 0);
 });
 
 test('empty slots auto-pick, triple picks void positive points and postponed fixtures void all scores', () => {

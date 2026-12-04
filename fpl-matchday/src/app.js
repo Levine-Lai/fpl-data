@@ -3,6 +3,7 @@ import { credentials, protectDraft, restoreDraft } from './private-picks.js';
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import crestIndex from './media/club-crests.json';
+import { rules } from './rules.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -35,12 +36,16 @@ const crestPositions = new Map(crestIndex.codes.map((code, index) => {
 const crestSheet = new Image();
 crestSheet.onload = () => document.documentElement.classList.add('crests-ready');
 crestSheet.src = document.querySelector('#crest-preload').href;
-state.signup = new URLSearchParams(location.search).get('register') === '1';
-const adminView = new URLSearchParams(location.search).get('admin') === '1';
+const params = new URLSearchParams(location.search);
+state.signup = params.get('register') === '1';
+const adminView = params.get('admin') === '1';
 let adminUsers = null;
 let adminError = '';
-if (['standing', 'table'].includes(new URLSearchParams(location.search).get('view'))) state.tab = 'standing';
+if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
+let standingScope = params.get('scope') === 'gw' ? 'round' : 'season';
 let standings = null;
+const rulesView = () => location.hash === '#rules';
+const seasonStanding = () => state.tab === 'standing' && standingScope === 'season';
 
 async function api(path, method = 'GET', body) {
   const auth = path === 'signup' || path === 'login';
@@ -132,6 +137,15 @@ function accountMenu() {
   return `<bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
 }
 
+function siteHeader() {
+  const brand = `${mark()} 球途困境`;
+  return `<header class="site-head"><div class="site-bar">
+    <div class="site-identity">${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
+    <nav aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav></div>
+    ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
+  </div></header>`;
+}
+
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
   root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球途困境</div><div class="account">${accountMenu()}</div></div></header>
@@ -180,7 +194,7 @@ async function openRound(id) {
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
   if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
-  if (state.tab === 'standing') loadStandings();
+  if (seasonStanding()) loadStandings();
   render();
 }
 
@@ -299,42 +313,64 @@ function updateDesktopEditor() {
   else root.querySelector('.workspace').insertAdjacentHTML('beforeend', editor(fixture));
 }
 
+function standingSeason() {
+  const round = state.round?.id === 'demo' ? state.rounds.find(item => !item.demo) : state.round;
+  return round?.id.split('-')[0];
+}
+
 function loadStandings() {
-  if (state.round?.id === 'demo') return;
-  const season = state.round?.id.split('-')[0];
+  const season = standingSeason();
   if (!season) return;
   const loading = { season, rows: null };
   standings = loading;
+  const updateTable = () => {
+    const content = root.querySelector('#standing-content');
+    if (content && seasonStanding() && standingSeason() === season) content.innerHTML = renderTable();
+  };
   api(`standings/${season}`).then(value => {
     if (standings !== loading) return;
     loading.rows = value.standings;
-    if (state.tab === 'standing' && state.round?.id.startsWith(`${season}-`)) render();
+    updateTable();
   }).catch(error => {
     if (standings !== loading) return;
     loading.error = error.message;
-    if (state.tab === 'standing' && state.round?.id.startsWith(`${season}-`)) render();
+    updateTable();
   });
 }
 
 function renderTable() {
-  const season = state.round.id.split('-')[0];
-  const demo = state.round.id === 'demo';
-  const rows = demo ? state.round.results.totals.map(entry => ({ ...entry, played: 1 }))
+  const round = state.round;
+  const scope = seasonStanding();
+  if (!scope) {
+    const rows = round.results?.totals;
+    if (!rows?.length || (!round.final && !round.results.matches.some(match => match.scored && !match.void))) {
+      const message = round.privateResult ? 'This gameweek was limited to its test group' : round.final && !rows?.length ? 'No submissions' : 'No scores yet';
+      return `<section class="panel empty"><p>${message}</p></section>`;
+    }
+    return `${round.final ? '' : '<p class="standing-status muted">Provisional</p>'}${rankTable(rows, `GW${round.event} standings`, false)}`;
+  }
+  const season = standingSeason();
+  if (!season && !state.demo) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
+  const rows = state.demo ? round.results.totals.map(entry => ({ ...entry, played: 1 }))
     : standings?.season === season ? standings.rows : null;
   if (rows === null) {
     const error = standings?.season === season ? standings.error : null;
     return `<section class="panel empty"><p>${safe(error || 'Loading standings…')}</p>${error ? '<button class="plain" type="button" data-action="standings-retry">Retry</button>' : ''}</section>`;
   }
   if (!rows.length) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
+  return rankTable(rows, 'Season standings', true);
+}
+
+function rankTable(rows, label, season) {
   let rank = 0;
   let previous;
-  return `<div class="panel table-wrap"><table class="league-table" aria-label="Season standings">
-    <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">GW</th><th scope="col">Pts</th></tr></thead>
+  return `<div class="panel table-wrap"><table class="league-table" aria-label="${label}">
+    <thead><tr><th scope="col">Pos</th><th class="league-player" scope="col">Player</th>${season ? '<th scope="col">GW</th>' : ''}<th scope="col">Pts</th></tr></thead>
     <tbody>${rows.map((row, index) => {
       const scoreKey = row.exact?.join('/') ?? String(row.points);
       if (scoreKey !== previous) rank = index + 1;
       previous = scoreKey;
-      return `<tr><td>${rank}</td><th scope="row">${safe(row.name)}</th><td>${row.played}</td><td>${score(row.points)}</td></tr>`;
+      return `<tr><td>${rank}</td><th class="league-player" scope="row"><bdi>${safe(row.name)}</bdi></th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
 }
 
@@ -359,6 +395,7 @@ function renderBreakdown(entry, shares) {
 
 function renderResultEntry(entry, match, eager) {
   const status = match.scored && entry.choice ? (entry.choice.count === 1 ? 'valid-pick' : 'collision-pick') : '';
+  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><span class="muted">${safe(entry.name)}</span><span class="muted">No pick</span><b>0</b></article>`;
   return `<article class="result-entry ${status}"><span class="muted">${safe(entry.name)}</span>
     ${portrait(playerFor(entry.player), eager)}<strong>${safe(playerFor(entry.player)?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
     <b>${match.scored ? score(entry.earned + entry.bonus) : '—'}</b>${match.scored ? renderBreakdown(entry, match.shares) : ''}</article>`;
@@ -382,18 +419,34 @@ function renderMatchday() {
     }).join('')}</div>`;
 }
 
+function roundPicker() {
+  const all = seasonStanding();
+  const options = state.rounds.map(item =>
+    `<option value="${safe(item.id)}" ${!all && item.id === state.round.id ? 'selected' : ''}>GW${item.event}${item.demo ? ' Demo' : ''}</option>`).join('');
+  return `<span class="round-picker"><select id="round-select" aria-label="${state.tab === 'standing' ? 'Standings period' : 'Gameweek'}">${state.tab === 'standing' ? `<option value="all" ${all ? 'selected' : ''}>All GWs</option>` : ''}${options}</select></span>`;
+}
+
+function gameTab(tab, label) {
+  const active = state.tab === tab;
+  return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}">${label}</button>`;
+}
+
 function render() {
+  if (rulesView()) {
+    root.innerHTML = siteHeader() + rules;
+    return;
+  }
   if (!state.user) return renderAuth();
   if (adminView && !state.demo) return renderAdmin();
   const round = state.round;
   const selected = Object.keys(state.picks).length;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} 球途困境</div><div class="account">${accountMenu()}</div></div></header>
-  <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">GW${round.event}</h1>
-  <select id="round-select" aria-label="Gameweek">${state.rounds.map(item => `<option value="${safe(item.id)}" ${item.id === round.id ? 'selected' : ''}>${item.demo ? 'GW'+item.event+' Demo' : 'GW'+item.event}</option>`).join('')}</select>
-  <span class="deadline">${round.cutoffPassed ? '' : `Deadline ${safe(formatDate(round.deadline))}`}</span></section>
-  <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? `<button class="nav-button ${state.tab === 'picks' ? 'active' : ''}" type="button" data-action="picks">Pick</button>` : ''}<button class="nav-button ${state.tab === 'results' ? 'active' : ''}" type="button" data-action="results">Result</button><button class="nav-button ${state.tab === 'standing' ? 'active' : ''}" type="button" data-action="standing">Standing</button></nav>
+  root.innerHTML = `${siteHeader()}
+  <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
+  ${roundPicker()}
+  ${!round.cutoffPassed && state.tab !== 'standing' ? `<span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>` : ''}</section>
+  <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
   ${state.tab === 'picks' ? `<span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span>` : ''}</div>
-  ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? renderTable() : renderMatchday()}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
+  ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : renderMatchday()}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
 function updateSelection() {
@@ -523,7 +576,21 @@ root.addEventListener('input', event => {
 });
 
 root.addEventListener('change', async event => {
-  if (event.target.id === 'round-select' && !state.busy) await openRound(event.target.value).catch(showError);
+  const select = event.target;
+  if (select.id !== 'round-select' || state.busy) return;
+  const restoreFocus = document.activeElement === select;
+  const id = select.value;
+  if (state.tab === 'standing') standingScope = id === 'all' ? 'season' : 'round';
+  if (id === 'all') {
+    loadStandings();
+    render();
+  } else if (id === state.round.id) {
+    render();
+  } else {
+    select.disabled = true;
+    await openRound(id).catch(showError);
+  }
+  if (restoreFocus) root.querySelector('#round-select')?.focus({ preventScroll: true });
 });
 
 function showError(error) {
@@ -620,7 +687,7 @@ root.addEventListener('click', async event => {
     render();
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
-    if (action === 'standing') loadStandings();
+    if (seasonStanding()) loadStandings();
     render();
   }
 });
@@ -630,8 +697,14 @@ mobile.addEventListener('change', () => {
   render();
 });
 
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+  root.querySelector(rulesView() ? '#rules-heading' : '.rules-link')?.focus({ preventScroll: true });
+});
+
 setInterval(async () => {
-  if (adminView || !state.round || state.busy) return;
+  if (adminView || rulesView() || !state.round || state.busy) return;
   if ((!state.round.cutoffPassed && clock() >= state.round.deadline) || (state.round.cutoffPassed && !state.round.final)) {
     const round = await api(`rounds/${state.round.id}`).catch(() => null);
     if (!round || round.id !== state.round?.id) return;
@@ -640,7 +713,7 @@ setInterval(async () => {
     if (round.cutoffPassed && cutoffChanged && state.tab === 'picks') state.tab = 'results';
     const changed = cutoffChanged || finalChanged || round.resultUpdatedAt !== state.round.resultUpdatedAt;
     state.round = round;
-    if (finalChanged && state.tab === 'standing') loadStandings();
+    if (finalChanged && seasonStanding()) loadStandings();
     if (changed) render();
   }
 }, 15_000);
@@ -649,6 +722,6 @@ render();
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}image-cache.js`).catch(() => {});
 }
-if (new URLSearchParams(location.search).get('demo') === 'result') openRound('demo').catch(showError);
+if (params.get('demo') === 'result') openRound('demo').catch(showError);
 else if (state.token && state.privateKey) enter().catch(showError);
 else if (state.token) { clearSession(); render(); }

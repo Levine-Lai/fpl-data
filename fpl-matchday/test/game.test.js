@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultPicks, scoreRound, validPicks } from '../server/game.js';
+import { scoreRound, validPicks } from '../server/game.js';
 import { addScore, compareScore, deserializeScore } from '../server/score-math.js';
 import { releaseAfter, sealPicks } from '../seal.js';
 import { validCiphertext } from '../server/timelock.js';
@@ -10,16 +10,15 @@ import { beaconInfo } from '../seal.js';
 const snapshot = {
   fixtures: [{ id: 101, teams: [1, 2] }, { id: 102, teams: [1, 3] }],
   players: [
-    { id: 2, team: 1, ownership: 40, autoEligible: true },
-    { id: 3, team: 2, ownership: 40, autoEligible: true },
-    { id: 4, team: 3, ownership: 67, autoEligible: false },
-    { id: 5, team: 3, ownership: 32, autoEligible: true },
+    { id: 2, team: 1, ownership: 40 },
+    { id: 3, team: 2, ownership: 40 },
+    { id: 4, team: 3, ownership: 67 },
+    { id: 5, team: 3, ownership: 32 },
   ],
 };
 const members = ['a', 'b', 'c'].map(id => ({ id, name: id }));
 
-test('auto-select by eligible ownership, break equal percentages by FPL ID', () => {
-  assert.deepEqual(defaultPicks(snapshot), { 101: 2, 102: 2 });
+test('accept only players on teams in the specified fixture', () => {
   assert.deepEqual(validPicks({ 101: 5, 102: 2, 109: 2 }, snapshot), { 102: 2 });
 });
 
@@ -56,10 +55,18 @@ test('every distinct collision is split once and exact fractions add across game
   assert.equal(compareScore(sum, [10n, 1n]), 0);
 });
 
-test('empty slots auto-pick, triple picks void positive points and postponed fixtures void all scores', () => {
-  const results = { 101: { points: { 2: { base: 4 } } }, 102: { void: true } };
-  const { matches, totals } = scoreRound(snapshot, members, { a: { 101: 2 } }, results);
-  assert.deepEqual(matches[0].entries.map(entry => entry.auto), [false, true, true]);
+test('empty slots stay empty and cannot cause a collision or receive a share', () => {
+  const results = { 101: { points: { 2: { base: 4 } } }, 102: { points: { 2: { base: -3 } } } };
+  const { matches, totals } = scoreRound(snapshot, members, { a: { 101: 2, 102: 2 }, b: { 102: 2 }, c: {} }, results);
+  assert.deepEqual(matches[0].entries.map(entry => entry.player), [2, null, null]);
+  assert.deepEqual(matches[1].entries.map(entry => entry.player), [2, 2, null]);
+  assert.deepEqual(matches[1].shares, []);
+  assert.deepEqual(totals.map(entry => entry.points), [16, 0, 0]);
+});
+
+test('fully collided and postponed fixtures award zero points', () => {
+  const picks = Object.fromEntries(members.map(({ id }) => [id, { 101: 2, 102: 5 }]));
+  const { matches, totals } = scoreRound(snapshot, members, picks, { 101: { points: { 2: { base: 5 } } }, 102: { void: true } });
   assert.equal(matches[1].void, true);
   assert(totals.every(entry => entry.points === 0));
 });

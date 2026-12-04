@@ -14,25 +14,14 @@ export function validPicks(input, snapshot) {
   return picks;
 }
 
-export function defaultPicks(snapshot) {
-  const ranked = snapshot.players
-    .filter(player => player.autoEligible)
-    .toSorted((a, b) => b.ownership - a.ownership || a.id - b.id);
-  return Object.fromEntries(snapshot.fixtures.map(fixture => [
-    fixture.id, ranked.find(player => fixture.teams.includes(player.team))?.id ?? null,
-  ]));
-}
-
 export function scoreRound(snapshot, members, sealed, matchResults) {
-  const defaults = defaultPicks(snapshot);
   const submissions = members.map(member => validPicks(sealed[member.id], snapshot));
   const totals = members.map(member => ({ id: member.id, name: member.name, sum: [0n, 1n] }));
   const matches = snapshot.fixtures.map(fixture => {
     const result = matchResults[fixture.id];
     const entries = members.map((member, index) => ({
       name: member.name,
-      player: submissions[index][fixture.id] ?? defaults[fixture.id],
-      auto: submissions[index][fixture.id] === undefined,
+      player: submissions[index][fixture.id] ?? null,
       earned: 0,
       bonus: 0,
       choice: null,

@@ -30,7 +30,6 @@ export async function loadSchedule() {
       position: player.element_type,
       ownership: Number(player.selected_by_percent) || 0,
       status: player.status,
-      autoEligible: ['a', 'd'].includes(player.status),
     })),
   };
 }

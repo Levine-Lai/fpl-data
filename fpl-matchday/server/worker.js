@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { releaseAfter } from '../seal.js';
 import { account, session, sha } from './auth.js';
 import { loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
-import { defaultPicks, scoreRound, validPicks } from './game.js';
+import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 
@@ -103,8 +103,8 @@ async function settleRound(db, schedule, event, round, now) {
       id: row.user_id, name: row.player_name ?? oldNames.get(row.user_id) ?? row.username,
     }));
   }
-  const ids = [...Object.values(defaultPicks(snapshot)), ...Object.values(sealed).flatMap(picks => Object.values(picks))];
-  const matches = members.length ? await pointsForRound(schedule, event, snapshot, new Set(ids)) : {};
+  const ids = new Set(Object.values(sealed).flatMap(picks => Object.values(picks)));
+  const matches = members.length ? await pointsForRound(schedule, event, snapshot, ids) : {};
   const final = !members.length || Boolean(event.finished && event.data_checked && snapshot.fixtures.every(fixture => matches[fixture.id]));
   await db.prepare('UPDATE rounds SET members = ?, results = ?, result_at = ?, final = ? WHERE id = ? AND final = 0 AND (result_at IS NULL OR result_at <= ?)')
     .bind(JSON.stringify(members), JSON.stringify({ picks: sealed, scoreboard: scoreRound(snapshot, members, sealed, matches) }), now, Number(final), round.id, now).run();

@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { releaseAfter } from '../seal.js';
+import { picksRevealAt, releaseAfter } from '../seal.js';
 import { account, session, sha } from './auth.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
@@ -9,11 +9,13 @@ import { openSubmissions, validCiphertext } from './timelock.js';
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
 const day = minute * 1440;
-const revealDelay = 60 * minute;
 
 export class FplScheduler extends DurableObject {
-  async ensure() {
-    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + 100);
+  async ensure(publish = false) {
+    const now = Date.now();
+    const alarm = await this.ctx.storage.getAlarm();
+    const expedite = publish && !this.running && now - (this.lastRun ?? 0) >= 10_000 && alarm > now + 100;
+    if (alarm === null || expedite) await this.ctx.storage.setAlarm(now + 100);
   }
 
   async alarm() {
@@ -21,6 +23,7 @@ export class FplScheduler extends DurableObject {
     await this.ctx.storage.setAlarm(next);
     if (this.running) return;
     this.running = true;
+    this.lastRun = Date.now();
     try {
       await sync(this.env);
     } catch (error) {
@@ -33,6 +36,7 @@ export class FplScheduler extends DurableObject {
 
 async function sync(env) {
   const db = env.DB;
+  await publishDuePicks(db, Date.now());
   const schedule = await loadSchedule();
   const now = schedule.fetchedAt;
   const events = new Map(schedule.events.map(event => [event.id, event]));
@@ -56,7 +60,7 @@ async function sync(env) {
             THEN rounds.release_round ELSE excluded.release_round END,
           snapshot = excluded.snapshot, snapshot_at = excluded.snapshot_at
         WHERE ${dbNow} < rounds.deadline AND excluded.snapshot_at >= rounds.snapshot_at`)
-        .bind(id, event.id, deadline, releaseAfter(deadline + revealDelay), JSON.stringify(snapshot), schedule.sourceAt, deadline));
+        .bind(id, event.id, deadline, releaseAfter(deadline), JSON.stringify(snapshot), schedule.sourceAt, deadline));
     }
   }
   if (opening.length) await db.batch(opening);
@@ -70,15 +74,15 @@ async function sync(env) {
     await db.prepare(`UPDATE rounds SET deadline = ?, release_round = CASE
       WHEN EXISTS (SELECT 1 FROM submissions WHERE round_id = rounds.id) THEN release_round ELSE ? END
       WHERE id = ? AND deadline = ? AND final = 0`)
-      .bind(cutoff, releaseAfter(cutoff + revealDelay), round.id, round.deadline).run();
+      .bind(cutoff, releaseAfter(cutoff), round.id, round.deadline).run();
   }
 
   const { results: pending } = await db.prepare(`SELECT * FROM rounds WHERE id LIKE ? AND deadline <= ? AND final = 0
-    ORDER BY deadline DESC LIMIT 4`).bind(season, now - revealDelay).all();
+    ORDER BY deadline DESC LIMIT 4`).bind(season, now).all();
 
   for (const round of pending) {
     const event = events.get(round.event);
-    if (!event) continue;
+    if (!event || now < picksRevealAt(round.deadline, round.release_round)) continue;
     try {
       await settleRound(db, schedule, event, round, now);
     } catch (error) {
@@ -109,22 +113,44 @@ async function deleteAccount(db, id) {
   return removed.meta.changes > 0;
 }
 
+async function readRoundPicks(db, round, snapshot) {
+  const { results: rows } = await db.prepare(`SELECT user_id, ciphertext, player_name, users.username
+    FROM submissions JOIN users ON users.id = submissions.user_id
+    WHERE round_id = ? AND submitted_at < ? ORDER BY submitted_at, user_id`).bind(round.id, round.deadline).all();
+  const opened = await openSubmissions(rows, round);
+  const sealed = Object.fromEntries(rows.map(row => [row.user_id, validPicks(opened[row.user_id], snapshot)]).filter(([, picks]) => Object.keys(picks).length));
+  const oldNames = new Map(JSON.parse(round.members ?? '[]').map(member => [member.id, member.name]));
+  const members = rows.filter(row => sealed[row.user_id]).map(row => ({
+    id: row.user_id, name: row.player_name ?? oldNames.get(row.user_id) ?? row.username,
+  }));
+  return { sealed, members };
+}
+
+async function publishDuePicks(db, now) {
+  const { results: due } = await db.prepare(`SELECT id, deadline, release_round, snapshot, members FROM rounds
+    WHERE deadline <= ? AND final = 0 AND results IS NULL ORDER BY deadline DESC LIMIT 4`).bind(now).all();
+  for (const round of due) {
+    if (now < picksRevealAt(round.deadline, round.release_round)) continue;
+    try {
+      const snapshot = JSON.parse(round.snapshot);
+      const { sealed, members } = await readRoundPicks(db, round, snapshot);
+      const scoreboard = { ...scoreRound(snapshot, members, sealed, {}), fplUpdatedAt: null };
+      const stored = JSON.stringify({ picks: sealed, scoreboard });
+      await db.prepare(`UPDATE rounds SET members = ?, results = ?, result_at = ?
+        WHERE id = ? AND deadline = ? AND release_round = ? AND final = 0 AND results IS NULL`)
+        .bind(JSON.stringify(members), stored, now, round.id, round.deadline, round.release_round).run();
+    } catch (error) {
+      console.error('Picks publish', round.id, error.message);
+    }
+  }
+}
+
 async function settleRound(db, schedule, event, round, now) {
   const snapshot = JSON.parse(round.snapshot);
-  let members = JSON.parse(round.members ?? '[]');
   const previous = round.results ? JSON.parse(round.results) : null;
-  let sealed = previous?.scoreboard?.ruleset === 'open' ? previous.picks : null;
-  if (!sealed) {
-    const { results: rows } = await db.prepare(`SELECT user_id, ciphertext, player_name, users.username
-      FROM submissions JOIN users ON users.id = submissions.user_id
-      WHERE round_id = ? AND submitted_at < ? ORDER BY submitted_at, user_id`).bind(round.id, round.deadline).all();
-    const opened = await openSubmissions(rows, round);
-    sealed = Object.fromEntries(rows.map(row => [row.user_id, validPicks(opened[row.user_id], snapshot)]).filter(([, picks]) => Object.keys(picks).length));
-    const oldNames = new Map(members.map(member => [member.id, member.name]));
-    members = rows.filter(row => sealed[row.user_id]).map(row => ({
-      id: row.user_id, name: row.player_name ?? oldNames.get(row.user_id) ?? row.username,
-    }));
-  }
+  const { sealed, members } = previous?.scoreboard?.ruleset === 'open'
+    ? { sealed: previous.picks, members: JSON.parse(round.members ?? '[]') }
+    : await readRoundPicks(db, round, snapshot);
   const ids = new Set(Object.values(sealed).flatMap(picks => Object.values(picks)));
   const { matches, sourceAt } = members.length ? await pointsForRound(schedule, event, snapshot, ids) : { matches: {}, sourceAt: null };
   if (schedule.fixturesAt < previous?.fixturesAt || (sourceAt !== null && sourceAt < previous?.scoreboard?.fplUpdatedAt)) return;
@@ -164,7 +190,7 @@ async function payload(request) {
   }
 }
 
-async function route(request, env) {
+async function route(request, env, context) {
   const { pathname, searchParams } = new URL(request.url);
   const method = request.method;
   const db = env.DB;
@@ -204,7 +230,7 @@ async function route(request, env) {
           ELSE s.pick_count END AS pickCount
           FROM users u LEFT JOIN submissions s ON s.user_id = u.id AND s.round_id = ?
           LEFT JOIN rounds r ON r.id = s.round_id WHERE u.deleted_at IS NULL ORDER BY u.rowid`)
-          .bind(Date.now() - revealDelay, roundId).all();
+          .bind(Date.now(), roundId).all();
         return json({ users: results });
       }
       const { results } = await db.prepare('SELECT id, username AS name FROM users WHERE deleted_at IS NULL ORDER BY rowid').all();
@@ -224,7 +250,7 @@ async function route(request, env) {
         json_extract(results, '$.scoreboard.ruleset') = 'open' OR EXISTS (
           SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
         )
-      )`).bind(`${table[1]}-%`, Date.now() - revealDelay, user.id).all();
+      )`).bind(`${table[1]}-%`, Date.now(), user.id).all();
     const standings = new Map();
     for (const round of results) {
       const memberIds = new Map(JSON.parse(round.members).map(member => [member.name, member.id]));
@@ -273,11 +299,14 @@ async function route(request, env) {
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
     const cutoffPassed = now >= round.deadline;
-    const revealAt = round.deadline + revealDelay;
+    const revealAt = picksRevealAt(round.deadline, round.release_round);
     const visible = now >= revealAt;
     const resultUpdatedAt = visible ? round.result_at : null;
     const status = { id, event: round.event, deadline: round.deadline, revealAt, releaseRound: round.release_round, now,
       cutoffPassed, resultUpdatedAt, final: visible && Boolean(round.final) };
+    if (visible && resultUpdatedAt === null && !round.final) {
+      context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure(true).catch(error => console.error('Picks scheduler', error.message)));
+    }
     if (watching && (resultUpdatedAt ?? 0) === after) return json(status);
     const scoreboard = visible && round.results ? JSON.parse(round.results).scoreboard : null;
     const members = JSON.parse(round.members ?? '[]');
@@ -327,7 +356,7 @@ export default {
     if (!allowed) return failure('Origin not allowed', 403);
     let response;
     try {
-      response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env);
+      response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await route(request, env, context);
       if (request.method === 'GET' && response.ok && ['/api/health', '/api/rounds'].includes(url.pathname)) {
         context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure().catch(error => console.error('FPL scheduler', error.message)));
       }

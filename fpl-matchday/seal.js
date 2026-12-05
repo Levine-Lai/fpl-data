@@ -1,7 +1,8 @@
-import { Buffer, defaultChainInfo, roundAt, timelockEncrypt } from 'tlock-js';
+import { Buffer, defaultChainInfo, roundAt, roundTime, timelockEncrypt } from 'tlock-js';
 
 export const beaconInfo = defaultChainInfo;
 export const releaseAfter = deadline => roundAt(deadline, beaconInfo) + 1;
+export const picksRevealAt = (deadline, releaseRound) => Math.max(deadline, roundTime(beaconInfo, releaseRound));
 
 export async function sealPicks(picks, round, userId) {
   const payload = JSON.stringify({ round: round.id, user: userId, picks });

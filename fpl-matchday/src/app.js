@@ -547,7 +547,7 @@ function scoreStatus(round) {
 }
 
 function resultWaiting(round, allowRefresh = false) {
-  const reveal = round.revealAt ?? round.deadline + 3_600_000;
+  const reveal = round.revealAt ?? round.deadline;
   const waiting = clock() < reveal;
   const empty = round.final || round.results?.totals.length === 0;
   const message = round.privateResult ? 'This gameweek was limited to its test group'

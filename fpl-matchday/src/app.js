@@ -187,7 +187,7 @@ function siteHeader() {
   const brand = `${mark()} Chosen 1`;
   return `<header class="site-head"><div class="site-bar">
     ${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
-    <nav class="site-navigation" aria-label="站点导航">${!rulesView() && (adminView ? state.user?.admin : state.round) ? roundPicker() : ''}<a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav>
+    <nav class="site-navigation" aria-label="站点导航">${!rulesView() && adminView && state.user?.admin ? roundPicker() : ''}<a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav>
     ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
   </div></header>`;
 }
@@ -543,10 +543,10 @@ function roundPicker() {
   const rounds = adminView ? weekly : [...weekly, ...state.rounds.filter(round => round.demo)];
   if (!rounds.length) return '';
   const options = rounds.map(item => `<option value="${safe(item.id)}" ${!all && item.id === selected ? 'selected' : ''}>GW${item.event}${item.demo ? ' Demo' : ''}</option>`).join('');
-  const arrow = (id, label, icon) => `<button class="round-arrow" type="button" data-action="round-step" data-id="${safe(id || '')}" aria-label="${label}" ${!id || state.busy ? 'disabled' : ''}>${icon}</button>`;
-  return `<div class="round-navigation">${arrow(index > 0 && weekly[index - 1].id, 'Previous gameweek', '‹')}
+  const arrow = (id, direction, label) => `<button class="round-arrow round-arrow-${direction}" type="button" data-action="round-step" data-id="${safe(id || '')}" aria-label="${label}" ${!id || state.busy ? 'disabled' : ''}></button>`;
+  return `<div class="round-navigation">${arrow(index > 0 && weekly[index - 1].id, 'previous', 'Previous gameweek')}
     <span class="round-picker"><select id="round-select" aria-label="${standingsPicker ? 'Standings period' : 'Gameweek'}" ${state.busy ? 'disabled' : ''}>${standingsPicker ? `<option value="all" ${all ? 'selected' : ''}>All GWs</option>` : ''}${options}</select></span>
-    ${arrow(index >= 0 && weekly[index + 1]?.id, 'Next gameweek', '›')}</div>`;
+    ${arrow(index >= 0 && weekly[index + 1]?.id, 'next', 'Next gameweek')}</div>`;
 }
 
 function gameTab(tab, label) {
@@ -565,9 +565,11 @@ function render() {
   const selected = Object.keys(state.picks).length;
   root.innerHTML = `${siteHeader()}
   <main class="site-main">${round ? `<h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
-  <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
-  ${state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}</div>
-  ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
+  <div class="gameweek-layout">
+    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${!round.cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
+    <div class="gameweek-content">${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
+    ${state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
+  </div>` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
 function pendingPick(fixture) {

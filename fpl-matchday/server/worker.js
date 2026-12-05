@@ -129,7 +129,7 @@ async function settleRound(db, schedule, event, round, now) {
   const { matches, sourceAt } = members.length ? await pointsForRound(schedule, event, snapshot, ids) : { matches: {}, sourceAt: null };
   if (schedule.fixturesAt < previous?.fixturesAt || (sourceAt !== null && sourceAt < previous?.scoreboard?.fplUpdatedAt)) return;
   if (previous?.scoreboard?.matches?.some(match => match.scored && !match.void && !matches[match.fixture]?.points && !matches[match.fixture]?.void)) return;
-  const final = !members.length || confirmedRound(event, snapshot, matches);
+  const final = members.length ? confirmedRound(event, snapshot, matches) : Boolean(event.finished && event.data_checked);
   const scoreboard = { ...scoreRound(snapshot, members, sealed, matches), fplUpdatedAt: sourceAt };
   const stored = JSON.stringify({ picks: sealed, scoreboard, fixturesAt: schedule.fixturesAt });
   if (!final && stored === round.results) return;
@@ -194,6 +194,19 @@ async function route(request, env) {
   if (adminUser) {
     if (!admin) return failure('当前账号没有后台权限。', 403);
     if (method === 'GET' && !adminUser[1]) {
+      const roundId = searchParams.get('round');
+      if (roundId !== null) {
+        if (!/^\d{4}-\d{1,3}$/.test(roundId)) return failure('无效轮次。', 400);
+        const { results } = await db.prepare(`SELECT u.id, u.username AS name, CASE
+          WHEN s.user_id IS NULL OR s.submitted_at >= r.deadline THEN 0
+          WHEN r.deadline <= ? AND json_extract(r.results, '$.scoreboard.ruleset') = 'open'
+            THEN (SELECT COUNT(*) FROM json_each(r.results, '$.picks."' || u.id || '"'))
+          ELSE s.pick_count END AS pickCount
+          FROM users u LEFT JOIN submissions s ON s.user_id = u.id AND s.round_id = ?
+          LEFT JOIN rounds r ON r.id = s.round_id WHERE u.deleted_at IS NULL ORDER BY u.rowid`)
+          .bind(Date.now() - revealDelay, roundId).all();
+        return json({ users: results });
+      }
       const { results } = await db.prepare('SELECT id, username AS name FROM users WHERE deleted_at IS NULL ORDER BY rowid').all();
       return json({ users: results });
     }
@@ -239,8 +252,18 @@ async function route(request, env) {
     : await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
   if (!round) return failure('Gameweek not found', 404);
   if (method === 'GET' && match[2]) {
-    const saved = await db.prepare('SELECT receipt, submitted_at FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
+    const saved = await db.prepare('SELECT receipt, submitted_at, pick_count FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
     return json(saved ?? { receipt: null, submitted_at: null });
+  }
+  if (method === 'PATCH' && match[2]) {
+    const input = await payload(request);
+    const count = input?.pickCount;
+    if (!/^[a-f0-9]{64}$/.test(input?.receipt ?? '') || !Number.isInteger(count) || count < 0 || count > JSON.parse(round.snapshot).fixtures.length) {
+      return failure('Invalid pick count', 400);
+    }
+    await db.prepare('UPDATE submissions SET pick_count = ? WHERE round_id = ? AND user_id = ? AND receipt = ? AND pick_count IS NULL')
+      .bind(count, id, user.id, input.receipt).run();
+    return json({ ok: true });
   }
   if (method === 'GET' && !match[2]) {
     const now = Date.now();
@@ -258,7 +281,7 @@ async function route(request, env) {
     const result = { privateResult: Boolean(scoreboard && !mayView),
       results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({ ...entry, slot: positions.get(id) })) } : null };
     if (watching) return json({ ...status, ...result });
-    const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
+    const receipt = await db.prepare('SELECT receipt, submitted_at, private_draft, pick_count FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
     return json({
       ...status, ...result,
       snapshot: JSON.parse(round.snapshot), updatedAt: round.snapshot_at,
@@ -271,19 +294,21 @@ async function route(request, env) {
     if (!validCiphertext(input?.ciphertext, round.release_round)) return failure('Invalid sealed picks. Refresh and retry.', 400);
     const previous = input.previousReceipt ?? null;
     const draft = input.privateDraft ?? null;
+    const count = input.pickCount ?? null;
+    if (count !== null && (!Number.isInteger(count) || count < 0 || count > JSON.parse(round.snapshot).fixtures.length)) return failure('Invalid pick count', 400);
     if (draft !== null && (typeof draft !== 'string' || !/^[A-Za-z0-9+/]{1403}=$/.test(draft))) return failure('Invalid encrypted draft', 400);
     if (previous !== null && (typeof previous !== 'string' || !/^[a-f0-9]{64}$/.test(previous))) {
       return failure('Invalid receipt. Refresh and retry.', 400);
     }
     const receipt = await sha(input.ciphertext);
-    const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at, private_draft, player_name)
-      SELECT id, ?, ?, ?, ${dbNow}, ?, ? FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
+    const result = await db.prepare(`INSERT INTO submissions (round_id, user_id, ciphertext, receipt, submitted_at, private_draft, player_name, pick_count)
+      SELECT id, ?, ?, ?, ${dbNow}, ?, ?, ? FROM rounds WHERE id = ? AND release_round = ? AND ${dbNow} < deadline
         AND (SELECT receipt FROM submissions WHERE round_id = rounds.id AND user_id = ?) IS ?
         AND EXISTS (SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL)
       ON CONFLICT(round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt,
-        submitted_at = excluded.submitted_at, private_draft = excluded.private_draft, player_name = excluded.player_name
-      RETURNING receipt, submitted_at`)
-      .bind(user.id, input.ciphertext, receipt, draft, user.name, id, round.release_round, user.id, previous, user.id).first();
+        submitted_at = excluded.submitted_at, private_draft = excluded.private_draft, player_name = excluded.player_name, pick_count = excluded.pick_count
+      RETURNING receipt, submitted_at, pick_count`)
+      .bind(user.id, input.ciphertext, receipt, draft, user.name, count, id, round.release_round, user.id, previous, user.id).first();
     return result ? json(result) : failure('Deadline or picks changed. Refresh and retry.', 409);
   }
   return failure('Not found', 404);
@@ -308,7 +333,7 @@ export default {
     if (origin) {
       response.headers.set('Access-Control-Allow-Origin', origin);
       response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       if (request.method === 'OPTIONS') response.headers.set('Access-Control-Max-Age', '600');
       response.headers.set('Vary', 'Origin');
     }

@@ -16,6 +16,8 @@ npm run dev
 
 升级旧数据库时先应用 `migrate-open-rounds.sql`。现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。
 
+已部署的数据库通过 `migrate-pick-count.sql` 增加提交数量字段。后台按轮显示账号及已选球员数量。公布赛果前，数量由玩家浏览器随加密提交报告。旧提交由玩家重新打开该轮时补报，赛果公布后以解密校验后的名单核对数量。
+
 运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新透明头像包和队徽，需要 Pillow。随后运行 `node scripts/pack-crests.mjs`，将队徽合成一张预加载的 WebP。无官方头像的球员显示站内透明占位图。生产站点只会持久缓存带内容版本标识的图片资源。
 
 ## 轮次与计分

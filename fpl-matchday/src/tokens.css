@@ -16,6 +16,8 @@
   --color-muted: oklch(46% .059 322);
   --color-line: oklch(89.7% .029 323);
   --color-soft: oklch(94.5% .029 323);
+  --color-disabled: oklch(93% .004 323);
+  --color-disabled-ink: oklch(47% .011 323);
   --color-error: oklch(47% .2 12);
   --color-brand-ink: oklch(95% .043 323);
   --color-pitch: oklch(49% .188 321);

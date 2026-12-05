@@ -41,5 +41,6 @@ CREATE TABLE IF NOT EXISTS submissions (
   submitted_at INTEGER NOT NULL,
   private_draft TEXT,
   player_name TEXT,
+  pick_count INTEGER CHECK (pick_count IS NULL OR pick_count >= 0),
   PRIMARY KEY (round_id, user_id)
 );

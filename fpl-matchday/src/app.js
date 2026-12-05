@@ -45,6 +45,9 @@ let adminView = isAdminPage();
 let adminUsers = null;
 let adminError = '';
 let adminRequest = 0;
+let adminRoundId = null;
+let roundRequest = 0;
+let followGameweek = true;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
 let standings = null;
@@ -113,8 +116,11 @@ function portrait(player, eager = false) {
   return `<span class="player-photo">${player ? `<img src="${safe(src)}" data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
 }
 
-function nextDeadline() {
-  return state.rounds.findLast(round => round.deadline > clock()) ?? state.rounds[0];
+function defaultRound() {
+  const now = clock();
+  const latestStarted = state.rounds.find(round => !round.demo && round.deadline <= now);
+  return latestStarted && !latestStarted.final ? latestStarted
+    : state.rounds.findLast(round => !round.demo && round.deadline > now) ?? latestStarted ?? state.rounds[0];
 }
 
 function clearSession() {
@@ -124,22 +130,30 @@ function clearSession() {
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
+  adminRoundId = null;
+  followGameweek = true;
   standings = null;
   expandedStanding.clear();
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null, signup: false });
 }
 
-async function enter() {
+async function loadRoundList() {
+  const token = state.token;
   const listing = await api('rounds');
+  if (token !== state.token) return;
   state.user = listing.user;
   state.rounds = [...listing.rounds, { id: 'demo', event: 12, deadline: 0, demo: true }];
   state.timeOffset = listing.now - Date.now();
+}
+
+async function enter() {
+  await loadRoundList();
   if (adminView) {
     render();
     if (state.user.admin) await loadAdminUsers();
     return;
   }
-  const round = nextDeadline();
+  const round = defaultRound();
   if (round) await openRound(round.id);
   else render();
 }
@@ -147,8 +161,12 @@ async function enter() {
 async function loadAdminUsers() {
   const token = state.token;
   const request = ++adminRequest;
+  const current = state.round?.id === 'demo' ? null : state.round?.id;
+  const fallback = defaultRound();
+  adminRoundId ??= current ?? (fallback?.demo ? null : fallback?.id);
+  const round = adminRoundId ? `?round=${encodeURIComponent(adminRoundId)}` : '';
   try {
-    const { users } = await api('admin/users');
+    const { users } = await api(`admin/users${round}`);
     if (token !== state.token || request !== adminRequest) return;
     adminUsers = users;
     adminError = '';
@@ -168,22 +186,22 @@ function accountMenu() {
 function siteHeader() {
   const brand = `${mark()} Chosen 1`;
   return `<header class="site-head"><div class="site-bar">
-    <div class="site-identity">${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
-    <nav aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav></div>
+    ${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
+    <nav class="site-navigation" aria-label="站点导航">${!rulesView() && (adminView ? state.user?.admin : state.round) ? roundPicker() : ''}<a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a></nav>
     ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
   </div></header>`;
 }
 
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
-  root.innerHTML = `<header class="site-head"><div class="site-bar"><div class="brand">${mark()} Chosen 1</div><div class="account">${accountMenu()}</div></div></header>
+  root.innerHTML = `${siteHeader()}
   <main class="site-main admin-main" lang="zh-CN">
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
       <p class="admin-error" role="alert">${safe(adminError)}</p>
       ${users ? `<div class="panel table-wrap"><table class="admin-table" aria-label="注册账号">
-        <thead><tr><th scope="col">注册账号</th><th scope="col">操作</th></tr></thead>
-        <tbody>${users.map(user => `<tr><th scope="row"><bdi>${safe(user.name)}</bdi></th><td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
+        <thead><tr><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已选球员</th>' : ''}<th scope="col">操作</th></tr></thead>
+        <tbody>${users.map(user => `<tr><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
       </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
       <dialog class="panel admin-dialog" aria-labelledby="admin-delete-title">
         <h2 id="admin-delete-title"></h2>
@@ -194,7 +212,27 @@ function renderAdmin() {
 }
 
 async function openRound(id) {
+  const request = ++roundRequest;
+  const token = state.token;
   const round = id === 'demo' ? (await import('./result-demo.json')).default : await api(`rounds/${id}`);
+  const localDraftKey = `${localKey}:${state.user?.id ?? 'demo'}:${round.id}`;
+  let picks = {};
+  let draftKnown = !round.receipt;
+  let message = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem(localDraftKey) ?? 'null');
+    if (saved && saved.receipt === round.receipt?.receipt) {
+      picks = saved.picks ?? {};
+      draftKnown = true;
+    }
+  } catch { /* A cleared browser cache does not affect the sealed submission. */ }
+  if (round.receipt?.private_draft && state.privateKey) {
+    try {
+      picks = await restoreDraft(round.receipt.private_draft, state.privateKey, localDraftKey);
+      draftKnown = true;
+    } catch { message = 'Could not open saved picks. Sign in again.'; }
+  }
+  if (request !== roundRequest || token !== state.token) return;
   if (id === 'demo' && !state.user) {
     state.user = { id: 'demo' };
     state.rounds = [{ id: 'demo', event: round.event, demo: true, deadline: 0 }];
@@ -202,21 +240,7 @@ async function openRound(id) {
   }
   state.round = round;
   state.timeOffset = round.now - Date.now();
-  state.picks = {};
-  state.draftKnown = !round.receipt;
-  try {
-    const saved = JSON.parse(localStorage.getItem(keyFor()) ?? 'null');
-    if (saved && saved.receipt === round.receipt?.receipt) {
-      state.picks = saved.picks ?? {};
-      state.draftKnown = true;
-    }
-  } catch { /* A cleared browser cache does not affect the sealed submission. */ }
-  if (round.receipt?.private_draft && state.privateKey) {
-    try {
-      state.picks = await restoreDraft(round.receipt.private_draft, state.privateKey, keyFor());
-      state.draftKnown = true;
-    } catch { state.message = 'Could not open saved picks. Sign in again.'; }
-  }
+  Object.assign(state, { picks, draftKnown, message });
   state.position = 0;
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
   state.pending = state.picks[state.editor] ?? null;
@@ -224,6 +248,10 @@ async function openRound(id) {
   if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
   if (seasonStanding()) loadStandings();
   render();
+  if (round.receipt?.pick_count === null && draftKnown && !round.results) {
+    const pickCount = round.snapshot.fixtures.filter(fixture => picks[fixture.id] != null).length;
+    api(`rounds/${id}/submission`, 'PATCH', { receipt: round.receipt.receipt, pickCount }, 5_000).catch(() => {});
+  }
 }
 
 function renderAuth() {
@@ -280,21 +308,25 @@ function playerButtons(fixture) {
   }).join('');
 }
 
-function editorFooter(fixture) {
+function saveButtonState(fixture) {
   const stored = playerFor(state.picks[fixture.id]);
   const isDirty = state.pending !== (stored?.id ?? null);
   const savedElsewhere = state.round.receipt && !state.draftKnown;
+  return { stored, disabled: !isDirty || state.busy || savedElsewhere,
+    label: state.busy ? 'Saving…' : stored ? (isDirty ? 'Change' : 'Confirm') : 'Save' };
+}
+
+function editorFooter(fixture) {
+  const { stored, disabled, label } = saveButtonState(fixture);
   return `<footer class="editor-footer">
-      <div class="save-status"><span id="save-selection">${safe(playerFor(state.pending)?.name ?? '')}</span><span id="save-message" role="status">${safe(state.message)}</span></div>
+      <div class="save-status" role="status"><span id="save-selection">${stored ? `Your pick：${safe(stored.name)}` : ''}</span><span id="save-message">${safe(state.message)}</span></div>
       ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
-      <button id="save" type="button" class="primary" data-action="save" ${!isDirty || state.busy || savedElsewhere ? 'disabled' : ''}>${state.busy ? 'Saving…' : 'Save'}</button>
+      <button id="save" type="button" class="primary" data-action="save" ${disabled ? 'disabled' : ''}>${label}</button>
     </footer>`;
 }
 
 function editor(fixture) {
-  const [home, away] = fixture.teams.map(teamFor);
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
-    <header class="editor-head"><h2>${safe(home.name)} <span>vs</span> ${safe(away.name)}</h2><span class="muted">${safe(formatDate(fixture.kickoff))}</span></header>
     <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search players" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     ${editorFooter(fixture)}
@@ -485,9 +517,10 @@ function scoreStatus(round) {
 function resultWaiting(round, allowRefresh = false) {
   const reveal = round.revealAt ?? round.deadline + 3_600_000;
   const waiting = clock() < reveal;
+  const empty = round.final || round.results?.totals.length === 0;
   const message = round.privateResult ? 'This gameweek was limited to its test group'
-    : round.final ? 'No submissions' : waiting ? `Picks reveal ${formatDate(reveal)}` : 'Revealing picks';
-  return `<section class="panel empty"><p>${safe(message)}</p>${allowRefresh && !waiting && !round.final && !round.privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+    : empty ? 'No submissions' : waiting ? `Picks reveal ${formatDate(reveal)}` : 'Revealing picks';
+  return `<section class="panel empty"><p>${safe(message)}</p>${allowRefresh && !waiting && !empty && !round.privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
 }
 
 function renderMatchday() {
@@ -502,10 +535,18 @@ function renderMatchday() {
 }
 
 function roundPicker() {
-  const all = seasonStanding();
-  const options = state.rounds.map(item =>
-    `<option value="${safe(item.id)}" ${!all && item.id === state.round.id ? 'selected' : ''}>GW${item.event}${item.demo ? ' Demo' : ''}</option>`).join('');
-  return `<span class="round-picker"><select id="round-select" aria-label="${state.tab === 'standing' ? 'Standings period' : 'Gameweek'}">${state.tab === 'standing' ? `<option value="all" ${all ? 'selected' : ''}>All GWs</option>` : ''}${options}</select></span>`;
+  const weekly = state.rounds.filter(round => !round.demo).toSorted((a, b) => a.deadline - b.deadline);
+  const selected = adminView ? adminRoundId ?? defaultRound()?.id : state.round?.id;
+  const index = weekly.findIndex(round => round.id === selected);
+  const standingsPicker = !adminView && state.tab === 'standing';
+  const all = standingsPicker && seasonStanding();
+  const rounds = adminView ? weekly : [...weekly, ...state.rounds.filter(round => round.demo)];
+  if (!rounds.length) return '';
+  const options = rounds.map(item => `<option value="${safe(item.id)}" ${!all && item.id === selected ? 'selected' : ''}>GW${item.event}${item.demo ? ' Demo' : ''}</option>`).join('');
+  const arrow = (id, label, icon) => `<button class="round-arrow" type="button" data-action="round-step" data-id="${safe(id || '')}" aria-label="${label}" ${!id || state.busy ? 'disabled' : ''}>${icon}</button>`;
+  return `<div class="round-navigation">${arrow(index > 0 && weekly[index - 1].id, 'Previous gameweek', '‹')}
+    <span class="round-picker"><select id="round-select" aria-label="${standingsPicker ? 'Standings period' : 'Gameweek'}" ${state.busy ? 'disabled' : ''}>${standingsPicker ? `<option value="all" ${all ? 'selected' : ''}>All GWs</option>` : ''}${options}</select></span>
+    ${arrow(index >= 0 && weekly[index + 1]?.id, 'Next gameweek', '›')}</div>`;
 }
 
 function gameTab(tab, label) {
@@ -523,11 +564,9 @@ function render() {
   const round = state.round;
   const selected = Object.keys(state.picks).length;
   root.innerHTML = `${siteHeader()}
-  <main class="site-main">${round ? `<section class="round-head"><h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
-  ${roundPicker()}
-  ${!round.cutoffPassed && state.tab !== 'standing' ? `<span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>` : ''}</section>
+  <main class="site-main">${round ? `<h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
   <div class="toolbar"><nav aria-label="Gameweek">${!round.cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
-  ${state.tab === 'picks' ? `<span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span>` : ''}</div>
+  ${state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}</div>
   ${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
@@ -550,10 +589,12 @@ function syncPickHighlights() {
 
 function updateSelection() {
   syncPickHighlights();
-  document.querySelector('#save-selection').textContent = playerFor(state.pending)?.name ?? '';
   document.querySelector('#save-message').textContent = '';
   const button = document.querySelector('#save');
-  button.disabled = state.busy || state.pending === (state.picks[state.editor] ?? null) || Boolean(state.round.receipt && !state.draftKnown);
+  const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
+  const { disabled, label } = saveButtonState(fixture);
+  button.disabled = disabled;
+  button.textContent = label;
   clearTimeout(prepareTimer);
   if (!button.disabled) {
     prepareTimer = setTimeout(() => {
@@ -605,23 +646,23 @@ async function save() {
   state.message = '';
   const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
   const path = `rounds/${state.round.id}/submission`;
-  const roundMenu = root.querySelector('#round-select');
-  if (roundMenu) roundMenu.disabled = true;
+  const roundControls = root.querySelectorAll('.round-navigation :is(select, button):enabled');
+  for (const control of roundControls) control.disabled = true;
   document.querySelector('#save').closest('.editor-footer').outerHTML = editorFooter(fixture);
   try {
     const sealed = await prepareSubmission(next);
-    const receipt = await submitWithReceipt(path, { ...sealed, previousReceipt: state.round.receipt?.receipt ?? null });
+    const pickCount = state.round.snapshot.fixtures.filter(item => next[item.id] != null).length;
+    const receipt = await submitWithReceipt(path, { ...sealed, pickCount, previousReceipt: state.round.receipt?.receipt ?? null });
     state.picks = next;
     state.round.receipt = receipt;
     state.draftKnown = true;
     try { localStorage.removeItem(keyFor()); } catch { /* The encrypted copy is already saved. */ }
-    state.message = 'Saved';
+    state.message = '';
   } catch (error) {
     state.message = error.message;
   } finally {
     state.busy = false;
-    const menu = root.querySelector('#round-select');
-    if (menu) menu.disabled = false;
+    for (const control of roundControls) control.disabled = false;
     const footer = root.querySelector('#save')?.closest('.editor-footer');
     if (footer) footer.outerHTML = editorFooter(fixture);
     const count = root.querySelector('.select-count b');
@@ -710,21 +751,33 @@ root.addEventListener('input', event => {
   document.querySelector('#player-list').innerHTML = playerButtons(fixture);
 });
 
-root.addEventListener('change', async event => {
-  const select = event.target;
-  if (select.id !== 'round-select' || state.busy) return;
-  const restoreFocus = document.activeElement === select;
-  const id = select.value;
+async function chooseRound(id) {
+  if (adminView) {
+    if (!state.user?.admin || adminRoundId === id || !state.rounds.some(round => round.id === id && !round.demo)) return;
+    adminRoundId = id;
+    adminUsers = null;
+    adminError = '';
+    render();
+    await loadAdminUsers();
+    return;
+  }
+  followGameweek = id === defaultRound()?.id;
   if (state.tab === 'standing') standingScope = id === 'all' ? 'season' : 'round';
   if (id === 'all') {
     loadStandings();
     render();
-  } else if (id === state.round.id) {
+  } else if (id === state.round?.id) {
     render();
   } else {
-    select.disabled = true;
     await openRound(id).catch(showError);
   }
+}
+
+root.addEventListener('change', async event => {
+  const select = event.target;
+  if (select.id !== 'round-select' || state.busy) return;
+  const restoreFocus = document.activeElement === select;
+  await chooseRound(select.value);
   if (restoreFocus) root.querySelector('#round-select')?.focus({ preventScroll: true });
 });
 
@@ -748,7 +801,7 @@ function syncAdminRoute() {
   if (adminView) {
     if (state.user.admin) loadAdminUsers();
   } else if (!state.round) {
-    const round = nextDeadline();
+    const round = defaultRound();
     (round ? openRound(round.id) : enter()).catch(showError);
   }
 }
@@ -786,6 +839,10 @@ root.addEventListener('click', async event => {
     clearSession();
     render();
     await signOut;
+  } else if (action === 'round-step') {
+    const focusLabel = document.activeElement === button && button.getAttribute('aria-label');
+    await chooseRound(id);
+    if (focusLabel) (root.querySelector(`.round-arrow[aria-label="${focusLabel}"]:enabled`) ?? root.querySelector('#round-select'))?.focus({ preventScroll: true });
   } else if (action === 'admin-reload') {
     await loadAdminUsers();
   } else if (action === 'admin-delete') {
@@ -806,9 +863,9 @@ root.addEventListener('click', async event => {
       await loadAdminUsers();
     } catch (error) {
       if (error.status !== 401) adminError = error.message;
-      render();
     } finally {
       state.busy = false;
+      render();
     }
   } else if (action === 'fixture') {
     state.editor = mobile.matches && state.editor === Number(id) ? null : Number(id);
@@ -910,20 +967,23 @@ async function refreshLiveScores(force = false) {
   const previous = state.round;
   if (roundPolling || document.hidden || adminView || rulesView() || state.busy || !previous || state.demo) return;
   if (seasonStanding() && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
-  if (previous.id === 'demo' || previous.final) return;
+  if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;
   roundPolling = true;
   lastRoundCheck = Date.now();
   try {
+    const request = roundRequest;
+    if (previous.final) {
+      await advanceGameweek(previous, request);
+      return;
+    }
     const fresh = await api(`rounds/${previous.id}?after=${previous.resultUpdatedAt ?? 0}`);
-    if (state.round !== previous) return;
+    if (state.round !== previous || request !== roundRequest) return;
     const round = { ...previous, ...fresh };
     state.round = round;
     state.timeOffset = round.now - Date.now();
-    if (round.deadline !== previous.deadline) {
-      const item = state.rounds.find(candidate => candidate.id === round.id);
-      if (item) item.deadline = round.deadline;
-    }
+    const item = state.rounds.find(candidate => candidate.id === round.id);
+    if (item) Object.assign(item, { deadline: round.deadline, final: round.final });
     if (round.cutoffPassed !== previous.cutoffPassed) {
       state.tab = state.tab === 'picks' ? 'results' : state.tab;
       if (round.final && seasonStanding()) loadStandings(true);
@@ -936,8 +996,16 @@ async function refreshLiveScores(force = false) {
     if (round.final && seasonStanding()) loadStandings(true);
     if (round.final !== previous.final || round.resultUpdatedAt !== previous.resultUpdatedAt ||
       (previous.now < round.revealAt && round.now >= round.revealAt)) updateScoreView();
+    if (round.final && followGameweek) await advanceGameweek(round, request);
   } catch { /* Keep the most recent scores through a temporary outage. */ }
   finally { roundPolling = false; }
+}
+
+async function advanceGameweek(round, request) {
+  await loadRoundList();
+  if (state.round !== round || request !== roundRequest || !followGameweek || adminView || rulesView()) return;
+  const next = defaultRound();
+  if (next && next.id !== round.id && next.deadline > round.deadline) await openRound(next.id);
 }
 
 setInterval(refreshLiveScores, 15_000);

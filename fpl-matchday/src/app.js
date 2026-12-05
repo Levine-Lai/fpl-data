@@ -47,6 +47,8 @@ let adminError = '';
 let adminRequest = 0;
 let adminRoundId = null;
 let roundRequest = 0;
+const warmRounds = new Map();
+const warmRoundLifetime = 15_000;
 let followGameweek = true;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
@@ -127,6 +129,7 @@ function clearSession() {
   forgetSession(state.token);
   clearTimeout(prepareTimer);
   preparedSubmission = null;
+  warmRounds.clear();
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
@@ -200,7 +203,7 @@ function renderAdmin() {
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
       <p class="admin-error" role="alert">${safe(adminError)}</p>
       ${users ? `<div class="panel table-wrap"><table class="admin-table" aria-label="注册账号">
-        <thead><tr><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已选球员</th>' : ''}<th scope="col">操作</th></tr></thead>
+        <thead><tr><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已保存球员</th>' : ''}<th scope="col">操作</th></tr></thead>
         <tbody>${users.map(user => `<tr><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
       </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
       <dialog class="panel admin-dialog" aria-labelledby="admin-delete-title">
@@ -211,10 +214,38 @@ function renderAdmin() {
   </main>`;
 }
 
-async function openRound(id) {
+function fetchRound(id, reuse = false) {
+  const entry = warmRounds.get(id);
+  if (reuse && entry?.until > Date.now() && entry.deadline - clock() > 30_000) return entry.request;
+  const cached = { until: Date.now() + warmRoundLifetime, deadline: state.rounds.find(round => round.id === id)?.deadline };
+  cached.request = api(`rounds/${id}`, 'GET', undefined, 12_000)
+    .then(round => {
+      cached.deadline = round.deadline;
+      return { round, receivedAt: Date.now() };
+    })
+    .catch(error => {
+      if (warmRounds.get(id) === cached) warmRounds.delete(id);
+      throw error;
+    });
+  warmRounds.set(id, cached);
+  return cached.request;
+}
+
+function prefetchRoundNeighbors(id) {
+  if (!state.token || adminView || rulesView() || navigator.connection?.saveData) return;
+  const index = state.rounds.findIndex(round => round.id === id);
+  if (index < 0) return;
+  const now = clock();
+  for (const candidate of [state.rounds[index - 1], state.rounds[index + 1]]) {
+    if (candidate?.deadline > now + 60_000) fetchRound(candidate.id, true).catch(() => {});
+  }
+}
+
+async function openRound(id, reuse = false) {
   const request = ++roundRequest;
   const token = state.token;
-  const round = id === 'demo' ? (await import('./result-demo.json')).default : await api(`rounds/${id}`);
+  const { round, receivedAt } = id === 'demo' ? { round: (await import('./result-demo.json')).default, receivedAt: Date.now() }
+    : await fetchRound(id, reuse);
   const localDraftKey = `${localKey}:${state.user?.id ?? 'demo'}:${round.id}`;
   let picks = {};
   let draftKnown = !round.receipt;
@@ -239,7 +270,7 @@ async function openRound(id) {
     state.demo = true;
   }
   state.round = round;
-  state.timeOffset = round.now - Date.now();
+  state.timeOffset = round.now - receivedAt;
   Object.assign(state, { picks, draftKnown, message });
   state.position = 0;
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
@@ -252,6 +283,7 @@ async function openRound(id) {
     const pickCount = round.snapshot.fixtures.filter(fixture => picks[fixture.id] != null).length;
     api(`rounds/${id}/submission`, 'PATCH', { receipt: round.receipt.receipt, pickCount }, 5_000).catch(() => {});
   }
+  if (id !== 'demo') prefetchRoundNeighbors(id);
 }
 
 function renderAuth() {
@@ -642,39 +674,51 @@ async function submitWithReceipt(path, submission) {
 
 async function save() {
   if (state.busy || state.round.cutoffPassed) return;
+  const round = state.round;
+  const token = state.token;
   state.busy = true;
   clearTimeout(prepareTimer);
   const next = editedPicks();
   state.message = '';
-  const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
-  const path = `rounds/${state.round.id}/submission`;
+  const fixture = round.snapshot.fixtures.find(item => item.id === state.editor);
+  const pickCount = round.snapshot.fixtures.filter(item => next[item.id] != null).length;
+  const previousReceipt = round.receipt?.receipt ?? null;
+  const path = `rounds/${round.id}/submission`;
+  const draftKey = keyFor();
+  warmRounds.delete(round.id);
   const roundControls = root.querySelectorAll('.round-navigation :is(select, button):enabled');
   for (const control of roundControls) control.disabled = true;
   document.querySelector('#save').closest('.editor-footer').outerHTML = editorFooter(fixture);
   try {
     const sealed = await prepareSubmission(next);
-    const pickCount = state.round.snapshot.fixtures.filter(item => next[item.id] != null).length;
-    const receipt = await submitWithReceipt(path, { ...sealed, pickCount, previousReceipt: state.round.receipt?.receipt ?? null });
+    const receipt = await submitWithReceipt(path, { ...sealed, pickCount, previousReceipt });
+    try { localStorage.removeItem(draftKey); } catch { /* The encrypted copy is already saved. */ }
+    if (state.token !== token || state.round?.id !== round.id) return;
     state.picks = next;
     state.round.receipt = receipt;
     state.draftKnown = true;
-    try { localStorage.removeItem(keyFor()); } catch { /* The encrypted copy is already saved. */ }
     state.message = '';
   } catch (error) {
-    state.message = error.message;
+    if (state.token === token && state.round?.id === round.id) state.message = error.message;
   } finally {
     state.busy = false;
+    warmRounds.delete(round.id);
     for (const control of roundControls) control.disabled = false;
-    const footer = root.querySelector('#save')?.closest('.editor-footer');
-    if (footer) footer.outerHTML = editorFooter(fixture);
-    const count = root.querySelector('.select-count b');
-    if (count) count.textContent = Object.keys(state.picks).length;
-    const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
-    if (button) {
-      button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
-      button.setAttribute('aria-label', fixtureLabel(fixture));
+    if (state.token === token && state.round?.id === round.id) {
+      const footer = root.querySelector('#save')?.closest('.editor-footer');
+      if (footer) footer.outerHTML = editorFooter(fixture);
+      const count = root.querySelector('.select-count b');
+      if (count) count.textContent = Object.keys(state.picks).length;
+      const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
+      if (button) {
+        button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
+        button.setAttribute('aria-label', fixtureLabel(fixture));
+      }
+      syncPickHighlights();
+      prefetchRoundNeighbors(round.id);
+    } else {
+      render();
     }
-    syncPickHighlights();
   }
 }
 
@@ -771,7 +815,7 @@ async function chooseRound(id) {
   } else if (id === state.round?.id) {
     render();
   } else {
-    await openRound(id).catch(showError);
+    await openRound(id, true).catch(showError);
   }
 }
 

@@ -246,10 +246,15 @@ async function route(request, env) {
   const watching = method === 'GET' && !match[2] && searchParams.has('after');
   const cursor = searchParams.get('after');
   const after = /^\d{1,16}$/.test(cursor ?? '') ? Number(cursor) : 0;
-  const round = watching
-    ? await db.prepare(`SELECT id, event, deadline, release_round, final, result_at,
-      CASE WHEN result_at <> ? THEN results END AS results, members FROM rounds WHERE id = ?`).bind(after, id).first()
-    : await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
+  let round;
+  if (match[2]) {
+    round = await db.prepare("SELECT deadline, release_round, json_array_length(snapshot, '$.fixtures') AS fixture_count FROM rounds WHERE id = ?").bind(id).first();
+  } else if (watching) {
+    round = await db.prepare(`SELECT id, event, deadline, release_round, final, result_at,
+      CASE WHEN result_at <> ? THEN results END AS results, members FROM rounds WHERE id = ?`).bind(after, id).first();
+  } else {
+    round = await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(id).first();
+  }
   if (!round) return failure('Gameweek not found', 404);
   if (method === 'GET' && match[2]) {
     const saved = await db.prepare('SELECT receipt, submitted_at, pick_count FROM submissions WHERE round_id = ? AND user_id = ?').bind(id, user.id).first();
@@ -258,7 +263,7 @@ async function route(request, env) {
   if (method === 'PATCH' && match[2]) {
     const input = await payload(request);
     const count = input?.pickCount;
-    if (!/^[a-f0-9]{64}$/.test(input?.receipt ?? '') || !Number.isInteger(count) || count < 0 || count > JSON.parse(round.snapshot).fixtures.length) {
+    if (!/^[a-f0-9]{64}$/.test(input?.receipt ?? '') || !Number.isInteger(count) || count < 0 || count > round.fixture_count) {
       return failure('Invalid pick count', 400);
     }
     await db.prepare('UPDATE submissions SET pick_count = ? WHERE round_id = ? AND user_id = ? AND receipt = ? AND pick_count IS NULL')
@@ -295,7 +300,7 @@ async function route(request, env) {
     const previous = input.previousReceipt ?? null;
     const draft = input.privateDraft ?? null;
     const count = input.pickCount ?? null;
-    if (count !== null && (!Number.isInteger(count) || count < 0 || count > JSON.parse(round.snapshot).fixtures.length)) return failure('Invalid pick count', 400);
+    if (count !== null && (!Number.isInteger(count) || count < 0 || count > round.fixture_count)) return failure('Invalid pick count', 400);
     if (draft !== null && (typeof draft !== 'string' || !/^[A-Za-z0-9+/]{1403}=$/.test(draft))) return failure('Invalid encrypted draft', 400);
     if (previous !== null && (typeof previous !== 'string' || !/^[a-f0-9]{64}$/.test(previous))) {
       return failure('Invalid receipt. Refresh and retry.', 400);

@@ -917,6 +917,7 @@ root.addEventListener('click', async event => {
     state.tab = action;
     const latest = (action === 'results' || (action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
+      followGameweek = latest.id === defaultRound()?.id;
       await openRound(latest.id).catch(showError);
       return;
     }

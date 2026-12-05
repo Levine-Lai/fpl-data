@@ -523,8 +523,9 @@ function matchTotal(total, parts = [], capped = false) {
   return `<div class="match-total">${expression ? `<span>${formula}</span>` : ''}<strong><span class="sr-only">Total </span>${total === null ? '—' : score(total)}</strong></div>`;
 }
 
-function renderResultEntry(entry, match, eager) {
-  const status = match.scored && entry.choice ? (entry.choice.count === 1 ? 'valid-pick' : 'collision-pick') : '';
+function renderResultEntry(entry, match, pickCount, eager) {
+  const count = entry.choice?.count ?? pickCount;
+  const status = count === 1 ? 'valid-pick' : count > 1 ? 'collision-pick' : '';
   const name = `<bdi class="participant-name muted">${safe(entry.name)}</bdi>`;
   if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><div class="result-entry-body">${name}<span class="muted">No pick</span></div>${matchTotal(0)}</article>`;
   const player = playerFor(entry.player);
@@ -533,6 +534,7 @@ function renderResultEntry(entry, match, eager) {
   const total = match.scored ? matchTotal(entry.points ?? (entry.earned + entry.bonus), [entry.earned, ...shares.map(source => source.amount)], entry.capped) : matchTotal(null);
   return `<article class="result-entry ${status}"><div class="result-entry-body">${name}
     ${portrait(player, eager)}<div class="result-pick"><strong>${safe(player?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
+    ${!match.scored && status ? `<span class="sr-only">${count === 1 ? 'Unique pick' : 'Shared pick'}</span>` : ''}
     ${match.scored ? pickCalculation(entry) : ''}</div>
     ${match.scored ? renderShares(shares) : ''}</div>${total}</article>`;
 }
@@ -561,8 +563,12 @@ function renderMatchday() {
   return `${scoreStatus(state.round)}<div class="match-results">${result.matches.map((match, index) => {
       const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
       const [home, away] = fixture.teams.map(teamFor);
+      const selectionCounts = new Map();
+      for (const { player } of match.entries) {
+        if (player != null) selectionCounts.set(player, (selectionCounts.get(player) ?? 0) + 1);
+      }
       return `<section class="panel result"><h2 aria-label="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span>vs</span>${crest(away)}</h2>
-      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries" style="--result-count:${Math.max(1, match.entries.length)}" data-fixture="${match.fixture}" aria-label="${safe(home.name)} vs ${safe(away.name)} picks" tabindex="0">${match.entries.map(entry => renderResultEntry(entry, match, index === 0)).join('')}</div>`}</section>`;
+      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries" style="--result-count:${Math.max(1, match.entries.length)}" data-fixture="${match.fixture}" aria-label="${safe(home.name)} vs ${safe(away.name)} picks" tabindex="0">${match.entries.map(entry => renderResultEntry(entry, match, selectionCounts.get(entry.player), index === 0)).join('')}</div>`}</section>`;
     }).join('')}</div>`;
 }
 

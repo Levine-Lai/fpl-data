@@ -2,8 +2,9 @@
   --color-header: oklch(39% .134 323);
   --color-gk: oklch(93% .07 87);
   --color-def: oklch(93% .055 159);
-  --color-mid: oklch(93% .052 240);
+  --color-mid: oklch(92.5% .063 50);
   --color-fwd: oklch(93% .064 346);
+  --color-selection: oklch(93% .052 240);
   --color-brand: oklch(25.5% .126 323);
   --color-brand-light: oklch(41% .185 321);
   --color-brand-shade: oklch(32% .14 323);

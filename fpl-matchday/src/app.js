@@ -16,6 +16,7 @@ const formatDate = value => {
   return `${month}/${day} ${hour}:${minute}`;
 };
 const formatScore = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const formatOwnership = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 const positions = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 const savedSession = restoreSession();
 const state = { token: savedSession?.token ?? null, user: null, rounds: [], round: null, editor: null, pending: null, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: savedSession?.privateKey ?? null };
@@ -334,8 +335,8 @@ function playerButtons(fixture) {
     const team = teamFor(teamId);
     const players = state.round.snapshot.players.filter(player => player.team === teamId && (!state.position || player.position === state.position) && `${player.name} ${player.fullName}`.toLocaleLowerCase().includes(query))
       .toSorted((a, b) => b.ownership - a.ownership || a.id - b.id);
-    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player ${state.pending === player.id ? 'selected' : ''} ${state.picks[fixture.id] === player.id ? 'saved' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
-      ${portrait(player, index < 4)}<span class="player-pos pos-${player.position}">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${safe(player.ownership)}%</span>
+    return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player pos-${player.position} ${state.pending === player.id ? 'selected' : ''} ${state.picks[fixture.id] === player.id ? 'saved' : ''}" aria-pressed="${state.pending === player.id}" data-action="player" data-id="${player.id}">
+      ${portrait(player, index < 4)}<span class="player-pos">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${formatOwnership.format(player.ownership)}%</span>
     </button>`).join('') : '<p class="muted empty-small">No players found</p>'}</div></section>`;
   }).join('');
 }

@@ -6,7 +6,7 @@ import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
-import { inviteLeague, joinLeague, leagueFor, leaguesFor, leagueRoster, leagueSubmissions, newLeagueCode } from './leagues.js';
+import { inviteLeague, joinLeague, leagueById, leagueDirectory, leagueFor, leagueRoster, leagueSubmissions, newLeagueCode } from './leagues.js';
 
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
@@ -296,17 +296,18 @@ async function route(request, env, context) {
   if (leagueParam !== null && !/^\d{1,9}$/.test(leagueParam)) return failure('联赛无效。', 400);
   const askedLeague = leagueParam === null ? null : Number(leagueParam);
   if (method === 'GET' && pathname === '/api/rounds') {
-    const leagues = await leaguesFor(db, user.id);
+    const leagues = await leagueDirectory(db, user.id);
     const league = askedLeague ? leagues.find(item => item.id === askedLeague) : leagues[0];
-    if (askedLeague && !league) return failure('请先加入该联赛。', 403);
-    const enabled = Boolean(league) || Boolean(await db.prepare('SELECT id FROM leagues LIMIT 1').first());
+    if (askedLeague && !league) return failure('联赛不存在。', 404);
+    const enabled = leagues.length > 0;
     const listing = league
       ? db.prepare(`SELECT r.id, r.event, r.deadline, COALESCE(lr.final, 0) AS final FROM rounds r
         LEFT JOIN league_rounds lr ON lr.round_id = r.id AND lr.league_id = ?
         WHERE r.deadline > ? ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt)
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
     const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
-    return json({ user: { id: user.id, name: user.name, admin }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0, leaguesEnabled: enabled, now: Date.now() });
+    return json({ user: { id: user.id, name: user.name, admin }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
+      canPick: !enabled || Boolean(league?.joined), leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {
     const input = await payload(request);
@@ -395,7 +396,7 @@ async function route(request, env, context) {
       return json({ ok: true });
     }
   }
-  const league = await leagueFor(db, user.id, askedLeague || null);
+  const league = askedLeague ? await leagueById(db, user.id, askedLeague) : await leagueFor(db, user.id, null);
   if (!league && (askedLeague || await db.prepare('SELECT id FROM leagues LIMIT 1').first())) {
     return failure('请先加入联赛。', 403);
   }
@@ -430,6 +431,8 @@ async function route(request, env, context) {
   }
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
   if (!match) return failure('Not found', 404);
+  const spectator = league?.joined === 0;
+  if (spectator && (match[2] || method !== 'GET')) return failure('请先加入联赛。', 403);
   const id = match[1];
   const store = leagueSubmissions(league?.id);
   const receiptFields = `receipt, submitted_at, pick_count${league ? ', legacy' : ''}`;
@@ -488,7 +491,7 @@ async function route(request, env, context) {
         ...entry, isSelf: id === user.id, ...(league ? { memberId: id } : {}), slot: positions.get(id),
       })) } : null };
     if (watching) return json({ ...status, ...result });
-    const receipt = await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}
+    const receipt = spectator ? null : await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}
       WHERE round_id = ? AND user_id = ? ${store.scope}`).bind(id, user.id, ...store.args).first();
     return json({
       ...status, ...result,

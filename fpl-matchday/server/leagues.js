@@ -6,11 +6,17 @@ export function newLeagueCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
 
-export async function leaguesFor(db, userId) {
-  const { results } = await db.prepare(`SELECT l.id, l.name, l.capacity, l.created_at AS createdAt
-    FROM league_members m JOIN leagues l ON l.id = m.league_id WHERE m.user_id = ?
-    ORDER BY l.migration_round IS NULL, m.joined_at, l.id`).bind(userId).all();
+export async function leagueDirectory(db, userId) {
+  const { results } = await db.prepare(`SELECT l.id, l.name, l.capacity, l.created_at AS createdAt,
+    m.user_id IS NOT NULL AS joined FROM leagues l
+    LEFT JOIN league_members m ON m.league_id = l.id AND m.user_id = ?
+    ORDER BY m.user_id IS NULL, l.migration_round IS NULL, m.joined_at, l.id`).bind(userId).all();
   return results;
+}
+
+export function leagueById(db, userId, id) {
+  return db.prepare(`SELECT l.id, l.created_at AS createdAt, m.user_id IS NOT NULL AS joined FROM leagues l
+    LEFT JOIN league_members m ON m.league_id = l.id AND m.user_id = ? WHERE l.id = ?`).bind(userId, id).first();
 }
 
 export async function leagueFor(db, userId, id) {

@@ -48,8 +48,9 @@ let adminError = '';
 let adminRequest = 0;
 let adminRoundId = null;
 let roundRequest = 0;
+let pendingRound = null;
 const warmRounds = new Map();
-const warmRoundLifetime = 15_000;
+const warmRoundLifetime = 45_000;
 let followGameweek = true;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
@@ -131,6 +132,7 @@ function clearSession() {
   clearTimeout(prepareTimer);
   preparedSubmission = null;
   warmRounds.clear();
+  pendingRound = null;
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
@@ -215,19 +217,27 @@ function renderAdmin() {
   </main>`;
 }
 
+function cachedRound(id) {
+  const cached = warmRounds.get(id)?.value;
+  if (!cached || cached.round.final) return cached;
+  const { round, receivedAt } = cached;
+  const age = Date.now() - receivedAt;
+  return round.cutoffPassed ? (age < 15_000 ? cached : null)
+    : (age < warmRoundLifetime && round.deadline - clock() > 30_000 ? cached : null);
+}
+
 function fetchRound(id, reuse = false) {
   const entry = warmRounds.get(id);
-  if (reuse && entry?.until > Date.now() && entry.deadline - clock() > 30_000) return entry.request;
-  const cached = { until: Date.now() + warmRoundLifetime, deadline: state.rounds.find(round => round.id === id)?.deadline };
+  if (entry?.request) return entry.request;
+  const value = reuse && cachedRound(id);
+  if (value) return Promise.resolve(value);
+  const cached = { value: entry?.value };
   cached.request = api(`rounds/${id}`, 'GET', undefined, 12_000)
     .then(round => {
-      cached.deadline = round.deadline;
-      return { round, receivedAt: Date.now() };
+      cached.value = { round, receivedAt: Date.now() };
+      return cached.value;
     })
-    .catch(error => {
-      if (warmRounds.get(id) === cached) warmRounds.delete(id);
-      throw error;
-    });
+    .finally(() => { cached.request = null; });
   warmRounds.set(id, cached);
   return cached.request;
 }
@@ -236,17 +246,30 @@ function prefetchRoundNeighbors(id) {
   if (!state.token || adminView || rulesView() || navigator.connection?.saveData) return;
   const index = state.rounds.findIndex(round => round.id === id);
   if (index < 0) return;
-  const now = clock();
   for (const candidate of [state.rounds[index - 1], state.rounds[index + 1]]) {
-    if (candidate?.deadline > now + 60_000) fetchRound(candidate.id, true).catch(() => {});
+    if (candidate && !candidate.demo) fetchRound(candidate.id, true).catch(() => {});
   }
 }
 
 async function openRound(id, reuse = false) {
   const request = ++roundRequest;
   const token = state.token;
-  const { round, receivedAt } = id === 'demo' ? { round: (await import('./result-demo.json')).default, receivedAt: Date.now() }
-    : await fetchRound(id, reuse);
+  const cached = reuse && cachedRound(id);
+  if (!cached && id !== state.round?.id) {
+    pendingRound = state.rounds.find(round => round.id === id) ?? null;
+    if (pendingRound) render();
+  }
+  let data;
+  try {
+    data = id === 'demo' ? { round: (await import('./result-demo.json')).default, receivedAt: Date.now() }
+      : cached || await fetchRound(id);
+  } catch (error) {
+    if (request !== roundRequest || token !== state.token) return;
+    pendingRound = null;
+    throw error;
+  }
+  if (request !== roundRequest || token !== state.token) return;
+  const { round, receivedAt } = data;
   const localDraftKey = `${localKey}:${state.user?.id ?? 'demo'}:${round.id}`;
   let picks = {};
   let draftKnown = !round.receipt;
@@ -265,6 +288,7 @@ async function openRound(id, reuse = false) {
     } catch { message = 'Could not open saved picks. Sign in again.'; }
   }
   if (request !== roundRequest || token !== state.token) return;
+  pendingRound = null;
   if (id === 'demo' && !state.user) {
     state.user = { id: 'demo' };
     state.rounds = [{ id: 'demo', event: round.event, demo: true, deadline: 0 }];
@@ -576,7 +600,7 @@ function renderMatchday() {
 
 function roundPicker() {
   const weekly = state.rounds.filter(round => !round.demo).toSorted((a, b) => a.deadline - b.deadline);
-  const selected = adminView ? adminRoundId ?? defaultRound()?.id : state.round?.id;
+  const selected = adminView ? adminRoundId ?? defaultRound()?.id : pendingRound?.id ?? state.round?.id;
   const index = weekly.findIndex(round => round.id === selected);
   const standingsPicker = !adminView && state.tab === 'standing';
   const all = standingsPicker && seasonStanding();
@@ -591,7 +615,7 @@ function roundPicker() {
 
 function gameTab(tab, label) {
   const active = state.tab === tab;
-  return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}">${label}</button>`;
+  return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}" ${pendingRound ? 'disabled' : ''}>${label}</button>`;
 }
 
 function render() {
@@ -601,14 +625,15 @@ function render() {
   }
   if (!state.user) return state.token ? renderRestoringSession() : renderAuth();
   if (adminView && !state.demo) return renderAdmin();
-  const round = state.round;
+  const round = pendingRound ?? state.round;
+  const cutoffPassed = pendingRound ? round.deadline <= clock() : round?.cutoffPassed;
   const selected = Object.keys(state.picks).length;
   root.innerHTML = `${siteHeader()}
   <main class="site-main">${round ? `<h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
   <div class="gameweek-layout">
-    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${!round.cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
-    <div class="gameweek-content">${state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
-    ${state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
+    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${!cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
+    <div class="gameweek-content">${pendingRound ? `<section class="panel empty"><p role="status">Loading GW${round.event}…</p></section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
+    ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
   </div>` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
@@ -817,6 +842,10 @@ async function chooseRound(id) {
   }
   followGameweek = id === defaultRound()?.id;
   if (state.tab === 'standing') standingScope = id === 'all' ? 'season' : 'round';
+  if (pendingRound && (id === 'all' || id === state.round?.id)) {
+    roundRequest++;
+    pendingRound = null;
+  }
   if (id === 'all') {
     loadStandings();
     render();
@@ -833,6 +862,12 @@ root.addEventListener('change', async event => {
   const restoreFocus = document.activeElement === select;
   await chooseRound(select.value);
   if (restoreFocus) root.querySelector('#round-select')?.focus({ preventScroll: true });
+});
+
+root.addEventListener('pointerover', event => {
+  const arrow = event.target.closest('.round-arrow:enabled');
+  if (!arrow || adminView || state.demo || !state.token || navigator.connection?.saveData) return;
+  fetchRound(arrow.dataset.id, true).catch(() => {});
 });
 
 function showError(error) {
@@ -972,7 +1007,7 @@ root.addEventListener('click', async event => {
     const latest = (action === 'results' || (action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
       followGameweek = latest.id === defaultRound()?.id;
-      await openRound(latest.id).catch(showError);
+      await openRound(latest.id, true).catch(showError);
       return;
     }
     if (seasonStanding()) loadStandings();
@@ -1020,7 +1055,7 @@ let roundPolling = false;
 let lastRoundCheck = 0;
 async function refreshLiveScores(force = false) {
   const previous = state.round;
-  if (roundPolling || document.hidden || adminView || rulesView() || state.busy || !previous || state.demo) return;
+  if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo) return;
   if (seasonStanding() && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
   if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;
@@ -1037,6 +1072,8 @@ async function refreshLiveScores(force = false) {
     const round = { ...previous, ...fresh };
     state.round = round;
     state.timeOffset = round.now - Date.now();
+    const cached = warmRounds.get(round.id);
+    if (cached?.value && !cached.request) cached.value = { round, receivedAt: Date.now() };
     const item = state.rounds.find(candidate => candidate.id === round.id);
     if (item) Object.assign(item, { deadline: round.deadline, final: round.final });
     if (round.cutoffPassed !== previous.cutoffPassed) {
@@ -1060,7 +1097,7 @@ async function advanceGameweek(round, request) {
   await loadRoundList();
   if (state.round !== round || request !== roundRequest || !followGameweek || adminView || rulesView()) return;
   const next = defaultRound();
-  if (next && next.id !== round.id && next.deadline > round.deadline) await openRound(next.id);
+  if (next && next.id !== round.id && next.deadline > round.deadline) await openRound(next.id, true);
 }
 
 setInterval(refreshLiveScores, 15_000);

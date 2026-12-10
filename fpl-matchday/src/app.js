@@ -347,7 +347,7 @@ function siteHeader() {
     <form id="rename-form" novalidate>
       <label class="sr-only" for="rename-username">新用户名</label>
       <input id="rename-username" name="username" placeholder="新用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
-      <p id="rename-confirmation">该用户名即为登录时账号名，是否确认更改</p>
+      <p id="rename-confirmation">更改后，下次登录请使用新用户名。</p>
       <p id="rename-error" class="form-message" role="alert"></p>
       <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
     </form>
@@ -601,7 +601,7 @@ async function openRound(id, reuse = false) {
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
   if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
-  if (seasonStanding()) loadStandings();
+  if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings(true);
   render();
   if (round.receipt?.pick_count === null && draftKnown && !round.results) {
     const pickCount = round.snapshot.fixtures.filter(fixture => picks[fixture.id] != null).length;
@@ -623,9 +623,10 @@ function renderAuth() {
         <button type="button" class="nav-button ${signup ? 'active' : ''}" aria-pressed="${signup}" data-action="auth-signup">注册</button>
       </nav>
       <h1>${signup ? '创建账号' : '登录账号'}</h1>
-      <label>账号<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>用户名<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label for="auth-password">密码</label>
       <div class="auth-password"><input id="auth-password" name="password" type="password" required autocomplete="${signup ? 'new-password' : 'current-password'}"><button class="plain" type="button" data-action="password-visibility" aria-controls="auth-password">显示</button></div>
+      ${signup ? '<label>再次输入密码<input name="confirmPassword" type="password" autocomplete="new-password" required></label>' : ''}
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
       <button class="primary" type="submit">${signup ? '立即注册' : '立即登录'}</button>
     </form></section></main>`;
@@ -748,16 +749,18 @@ function standingSeason() {
 function loadStandings(keepCurrent = false) {
   const season = standingSeason();
   if (!season) return;
-  const loading = { season, rows: keepCurrent && standings?.season === season ? standings.rows : null };
+  const current = keepCurrent && standings?.season === season ? standings : null;
+  const loading = { season, rows: current?.rows ?? null, members: current?.members };
   standings = loading;
   standingsLastCheck = Date.now();
   const updateTable = () => {
     const content = root.querySelector('#standing-content');
-    if (content && seasonStanding() && standingSeason() === season) content.innerHTML = renderTable();
+    if (content && standingSeason() === season) content.innerHTML = renderTable();
   };
   api(leaguePath(`standings/${season}`)).then(value => {
     if (standings !== loading) return;
     loading.rows = value.standings;
+    loading.members = value.members;
     updateTable();
   }).catch(error => {
     if (standings !== loading) return;
@@ -770,6 +773,13 @@ function renderTable() {
   const round = state.round;
   const scope = seasonStanding();
   if (!scope) {
+    if (leagueId && round.id !== 'demo' && standings?.members?.length) {
+      const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
+      const rows = standings.members.map(member => ({
+        points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name,
+      })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+      return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`, false)}`;
+    }
     if (!round.results?.totals.length) return resultWaiting(round);
     return `${scoreStatus(round)}${rankTable(round.results.totals, `GW${round.event} standings`, false)}`;
   }
@@ -798,8 +808,9 @@ function rankTable(rows, label, season) {
       const id = `standing-player-${index}`;
       const key = `${state.round.id}:${row.slot ?? row.name}`;
       const open = !season && expandedStanding.has(key);
-      const player = season ? name : `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>`;
-      return `<tr><td>${rank}</td><th class="league-player" scope="row">${player}</th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>${season ? '' : standingDetails(row, id, open)}`;
+      const hasDetails = !season && state.round.results && (!leagueId || state.round.id === 'demo' || row.slot !== undefined);
+      const player = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>` : name;
+      return `<tr><td>${rank}</td><th class="league-player" scope="row">${player}</th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
     }).join('')}</tbody></table></div>`;
 }
 
@@ -1198,7 +1209,7 @@ root.addEventListener('submit', async event => {
   const form = event.target;
   const submit = form.querySelector('[type="submit"]');
   const message = form.querySelector('#auth-message');
-  const { username, password } = Object.fromEntries(new FormData(form));
+  const { username, password, confirmPassword } = Object.fromEntries(new FormData(form));
   const name = normalizeUsername(username);
   message.textContent = '';
   let invalidField;
@@ -1208,6 +1219,9 @@ root.addEventListener('submit', async event => {
   } else if (!password) {
     message.textContent = '请输入密码。';
     invalidField = form.elements.password;
+  } else if (state.signup && password !== confirmPassword) {
+    message.textContent = confirmPassword ? '两次输入的密码不一致。' : '请再次输入密码。';
+    invalidField = form.elements.confirmPassword;
   }
   if (invalidField) {
     invalidField.focus();
@@ -1482,13 +1496,13 @@ root.addEventListener('click', async event => {
     button.setAttribute('aria-expanded', String(open));
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
-    const latest = (action === 'results' || (action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
+    const latest = (action === 'results' || (!leagueId && action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
       followGameweek = latest.id === defaultRound()?.id;
       await openRound(latest.id, true).catch(showError);
       return;
     }
-    if (seasonStanding()) loadStandings();
+    if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings(true);
     render();
   }
 });
@@ -1535,7 +1549,7 @@ let lastRoundCheck = 0;
 async function refreshLiveScores(force = false) {
   const previous = state.round;
   if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo || root.querySelector('#rename-dialog[open]')) return;
-  if (seasonStanding() && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
+  if (state.tab === 'standing' && (leagueId || seasonStanding()) && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
   if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;
   roundPolling = true;

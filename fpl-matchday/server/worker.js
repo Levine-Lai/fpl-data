@@ -411,19 +411,24 @@ async function route(request, env, context) {
           SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
         )
       )`).bind(`${table[1]}-%`, Date.now(), user.id);
-    const { results } = await query.all();
-    const standings = new Map();
+    const [{ results }, roster] = await Promise.all([query.all(), league
+      ? db.prepare(`SELECT u.id, u.username AS name FROM league_members m
+        JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL WHERE m.league_id = ?`).bind(league.id).all()
+      : null]);
+    const members = roster?.results ?? [];
+    const standings = new Map(members.map(({ id, name }) => [id, { name, played: 0, sum: [0n, 1n] }]));
     for (const round of results) {
       const memberIds = new Map(JSON.parse(round.members).map(member => [member.name, member.id]));
       for (const entry of JSON.parse(round.totals)) {
         const key = entry.id ?? memberIds.get(entry.name) ?? entry.name;
+        if (league && !standings.has(key)) continue;
         const row = standings.get(key) ?? { name: entry.name, played: 0, sum: [0n, 1n] };
         row.played += 1;
         row.sum = addScore(row.sum, deserializeScore(entry));
         standings.set(key, row);
       }
     }
-    return json({ standings: [...standings.values()]
+    return json({ members, standings: [...standings.values()]
       .sort((a, b) => compareScore(b.sum, a.sum) || a.name.localeCompare(b.name))
       .map(({ name, played, sum }) => ({ name, played, ...serializeScore(sum) })) });
   }
@@ -483,7 +488,9 @@ async function route(request, env, context) {
     const mayView = scoreboard?.ruleset === 'open' || members.some(member => member.id === user.id);
     const positions = new Map(members.map((member, index) => [member.id, index]));
     const result = { privateResult: Boolean(scoreboard && !mayView),
-      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({ ...entry, slot: positions.get(id) })) } : null };
+      results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({
+        ...entry, ...(league ? { memberId: id } : {}), slot: positions.get(id),
+      })) } : null };
     if (watching) return json({ ...status, ...result });
     const receipt = await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}
       WHERE round_id = ? AND user_id = ? ${store.scope}`).bind(id, user.id, ...store.args).first();

@@ -109,7 +109,7 @@ async function sync(env) {
 async function deleteAccount(db, id) {
   const [removed] = await db.batch([
     db.prepare(`UPDATE users SET deleted_at = ${dbNow}, username = char(31) || id,
-      password_hash = '', salt = '', invitation_hash = id, credential_name = NULL WHERE id = ? AND deleted_at IS NULL`).bind(id),
+      password_hash = '', salt = '', invitation_hash = id, wrapped_draft_key = NULL WHERE id = ? AND deleted_at IS NULL`).bind(id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
     db.prepare(`UPDATE rounds SET members = NULL WHERE final = 0 AND deadline > ${dbNow}
       AND EXISTS (SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?)
@@ -285,7 +285,7 @@ async function route(request, env, context) {
     return json({ ok: true });
   }
   if (method === 'PUT' && pathname === '/api/account/username') {
-    const { status, ...value } = await renameAccount(db, user, await payload(request));
+    const { status, ...value } = await renameAccount(request, db, user, await payload(request));
     return json(value, status);
   }
   const leagueParam = searchParams.get('league');

@@ -1,4 +1,4 @@
-import { credentialUsername, normalizeUsername, validUsername } from '../auth-input.js';
+import { normalizeUsername, validUsername } from '../auth-input.js';
 
 const encoder = new TextEncoder();
 const day = 86_400_000;
@@ -19,12 +19,16 @@ function equal(a, b) {
   return diff === 0;
 }
 
-export async function account(request, env, input, signup) {
+async function allowAuthAttempt(request, db) {
   const window = Math.floor(Date.now() / 600_000);
   const ip = await sha(request.headers.get('CF-Connecting-IP') ?? 'local');
-  const attempt = await env.DB.prepare(`INSERT INTO login_limits VALUES (?, ?, 1)
+  const attempt = await db.prepare(`INSERT INTO login_limits VALUES (?, ?, 1)
     ON CONFLICT(ip_hash, window) DO UPDATE SET count = count + 1 RETURNING count`).bind(ip, window).first();
-  if (attempt.count > 15) return { status: 429, error: '尝试次数过多，请稍后再试。' };
+  return attempt.count <= 15;
+}
+
+export async function account(request, env, input, signup) {
+  if (!await allowAuthAttempt(request, env.DB)) return { status: 429, error: '尝试次数过多，请稍后再试。' };
 
   const name = normalizeUsername(input.username);
   const credential = /^[0-9a-f]{64}$/.test(input.credential ?? '') ? input.credential : '';
@@ -48,40 +52,52 @@ export async function account(request, env, input, signup) {
     ]);
     if (!insert.meta.changes) return { status: 409, error: '这个账号已注册，请直接登录或换一个账号。' };
   } else {
-    user = await env.DB.prepare('SELECT id, username, salt, password_hash, credential_name FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
+    user = await env.DB.prepare('SELECT id, username, salt, password_hash, wrapped_draft_key FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
-    const context = credentialUsername(user?.credential_name);
-    if (context && credential && context !== credentialUsername(name) && input.useCredentialContext !== true) {
-      return { status: 412, credentialContext: context, legacy: !modern, error: '账号已更名，请刷新页面后登录。' };
-    }
     if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: '账号需要更新，请继续登录。' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
     const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword ? legacyPassword : password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
     if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: '账号或密码错误。' };
+    if (user.wrapped_draft_key && input.supportsWrappedKey !== true) return { status: 409, error: '请刷新网页后重新登录。' };
     if (!modern && credential) {
       const upgraded = `v2$${await passwordHash(credential, user.salt)}`;
       const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND deleted_at IS NULL').bind(upgraded, user.id, user.password_hash).run();
       if (!result.meta.changes) return { status: 409, error: '账号刚刚更新，请再登录一次。' };
     }
     const login = await env.DB.prepare(`INSERT INTO sessions SELECT ?, id, ? FROM users
-      WHERE id = ? AND username = ? AND deleted_at IS NULL`).bind(tokenHash, expires, user.id, user.username).run();
+      WHERE id = ? AND username = ? COLLATE BINARY AND deleted_at IS NULL`).bind(tokenHash, expires, user.id, user.username).run();
     if (!login.meta.changes) return { status: 401, error: '账号或密码错误。' };
   }
-  return { status: 200, token, user: { id: user.id, name: user.username } };
+  return {
+    status: 200, token, user: { id: user.id, name: user.username },
+    ...(user.wrapped_draft_key ? { wrappedDraftKey: user.wrapped_draft_key } : {}),
+  };
 }
 
-export async function renameAccount(db, user, input) {
+export async function renameAccount(request, db, user, input) {
   const name = normalizeUsername(input?.username);
   if (!validUsername(name)) return { status: 400, error: '请填写 1–24 个可见字符作为用户名。' };
   if (name === user.name) return { status: 200, name };
   if (input.previousName !== user.name) return { status: 409, error: '用户名刚刚发生变化，请刷新后重试。' };
-  const saved = await db.prepare(`UPDATE users SET credential_name = COALESCE(credential_name, username), username = ?1
-    WHERE id = ?2 AND username = ?3 COLLATE BINARY AND deleted_at IS NULL
+  const { credential, newCredential, wrappedDraftKey } = input;
+  if (!/^[0-9a-f]{64}$/.test(credential ?? '') || !/^[0-9a-f]{64}$/.test(newCredential ?? '') || !/^[A-Za-z0-9+/]{80}$/.test(wrappedDraftKey ?? '')) {
+    return { status: 400, error: '请填写当前密码后重试。' };
+  }
+  if (!await allowAuthAttempt(request, db)) return { status: 429, error: '尝试次数过多，请稍后再试。' };
+  const current = await db.prepare('SELECT username, salt, password_hash FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
+  if (current?.username !== user.name) return { status: 409, error: '用户名刚刚发生变化，请刷新后重试。' };
+  if (!current.password_hash.startsWith('v2$')) return { status: 409, error: '请重新登录后再更改用户名。' };
+  const oldDigest = await passwordHash(credential, current.salt);
+  if (!equal(oldDigest, current.password_hash.slice(3))) return { status: 400, error: '当前密码不正确。' };
+  const salt = random(16);
+  const hash = await passwordHash(newCredential, salt);
+  const saved = await db.prepare(`UPDATE users SET username = ?1, salt = ?4, password_hash = ?5, wrapped_draft_key = ?6
+    WHERE id = ?2 AND username = ?3 COLLATE BINARY AND password_hash = ?7 AND deleted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM users AS other WHERE other.username = ?1 AND other.id <> ?2)
-    RETURNING username AS name`).bind(name, user.id, user.name).first();
+    RETURNING username AS name`).bind(name, user.id, user.name, salt, `v2$${hash}`, wrappedDraftKey, current.password_hash).first();
   if (saved) return { status: 200, name: saved.name };
-  const current = await db.prepare('SELECT username FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
-  return { status: 409, error: current?.username === user.name ? '这个用户名已被使用。' : '用户名刚刚发生变化，请刷新后重试。' };
+  const latest = await db.prepare('SELECT username FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
+  return { status: 409, error: latest?.username === user.name ? '这个用户名已被使用。' : '用户名刚刚发生变化，请刷新后重试。' };
 }
 
 export async function session(request, db, renew = true) {

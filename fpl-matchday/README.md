@@ -20,7 +20,7 @@ npm run dev
 
 通过 `migrate-game-rules.sql` 为旧数据库加入规则文案表。管理员在后台保存的规则即时用于公开规则页。计分行为由服务端计分代码定义。
 
-现有数据库部署改名功能前需执行 `migrate-usernames.sql`。修改登录名时保留原有密码派生参数，使现有加密草稿仍可在其他设备恢复。
+现有数据库部署改名功能前需执行 `migrate-username-keys.sql`。改名时浏览器使用新登录凭据重新保护原有阵容密钥，加密草稿可继续在其他设备恢复。
 
 运行 `python scripts/sync-portraits.py` 可根据当前 FPL 球员 API 刷新透明头像包和队徽，需要 Pillow。随后运行 `node scripts/pack-crests.mjs`，将队徽合成一张预加载的 WebP。无官方头像的球员显示站内透明占位图。生产站点只会持久缓存带内容版本标识的图片资源。
 

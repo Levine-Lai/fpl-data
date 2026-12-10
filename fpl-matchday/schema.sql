@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
   salt TEXT NOT NULL,
   invitation_hash TEXT NOT NULL UNIQUE,
   deleted_at INTEGER,
-  credential_name TEXT
+  wrapped_draft_key TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

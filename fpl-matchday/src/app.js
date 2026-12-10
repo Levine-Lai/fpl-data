@@ -505,10 +505,11 @@ function pickCalculation(entry) {
 function renderShares(shares) {
   if (!shares.length) return '';
   return `<ul class="score-lines">${shares.map(source => {
+    const player = playerFor(source.player);
     const result = score(source.amount);
     const equal = source.points * 10 % (source.divisor * 4) === 0 ? '=' : '≈';
     const split = source.divisor ? `${score(source.points)} ÷ ${source.divisor} ${equal} ${result}` : result;
-    return `<li><span>${safe(playerFor(source.player)?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${split}</span></li>`;
+    return `<li><span class="score-source-name" title="${safe(player?.fullName ?? player?.name)}">${safe(player?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${split}</span></li>`;
   }).join('')}</ul>`;
 }
 
@@ -527,14 +528,14 @@ function matchTotal(total, parts = [], capped = false) {
 function renderResultEntry(entry, match, pickCount, eager) {
   const count = entry.choice?.count ?? pickCount;
   const status = count === 1 ? 'valid-pick' : count > 1 ? 'collision-pick' : '';
-  const name = `<bdi class="participant-name muted">${safe(entry.name)}</bdi>`;
+  const name = `<bdi class="participant-name muted" title="${safe(entry.name)}">${safe(entry.name)}</bdi>`;
   if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><div class="result-entry-body">${name}<span class="muted">No pick</span></div>${matchTotal(0)}</article>`;
   const player = playerFor(entry.player);
   const shares = (entry.choice?.count === 1 ? match.shares ?? [] : []).map(source => ({ ...source, amount: source.points / source.divisor }));
   if (!entry.choice && entry.bonus) shares.push({ player: entry.from, amount: entry.bonus });
   const total = match.scored ? matchTotal(entry.points ?? (entry.earned + entry.bonus), [entry.earned, ...shares.map(source => source.amount)], entry.capped) : matchTotal(null);
   return `<article class="result-entry ${status}"><div class="result-entry-body">${name}
-    ${portrait(player, eager)}<div class="result-pick"><strong>${safe(player?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
+    ${portrait(player, eager)}<div class="result-pick"><strong title="${safe(player?.fullName ?? player?.name)}">${safe(player?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
     ${!match.scored && status ? `<span class="sr-only">${count === 1 ? 'Unique pick' : 'Shared pick'}</span>` : ''}
     ${match.scored ? pickCalculation(entry) : ''}</div>
     ${match.scored ? renderShares(shares) : ''}</div>${total}</article>`;

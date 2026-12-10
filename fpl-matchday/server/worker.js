@@ -13,6 +13,10 @@ const minute = 60_000;
 const day = minute * 1440;
 const hasSubmissions = id => `(EXISTS (SELECT 1 FROM submissions WHERE round_id = ${id})
   OR EXISTS (SELECT 1 FROM league_submissions WHERE round_id = ${id}))`;
+const leaguePickCount = `CASE WHEN ls.user_id IS NULL OR ls.submitted_at >= r.deadline THEN 0
+  WHEN lr.results IS NOT NULL AND r.deadline <= ${dbNow}
+    THEN (SELECT COUNT(*) FROM json_each(lr.results, '$.picks."' || u.id || '"'))
+  ELSE ls.pick_count END`;
 
 export class FplScheduler extends DurableObject {
   async ensure(publish = false) {
@@ -117,6 +121,31 @@ async function deleteAccount(db, id) {
         WHERE json_extract(member.value, '$.id') = users.id)`).bind(id),
   ]);
   return removed.meta.changes > 0;
+}
+
+async function adminLeagueDirectory(db, now) {
+  const { results } = await db.prepare(`SELECT l.id, l.name, l.code, l.capacity, r.event,
+    u.username AS memberName, CASE WHEN r.id IS NOT NULL THEN ${leaguePickCount} END AS pickCount
+    FROM leagues l
+    LEFT JOIN rounds r ON r.id = (
+      SELECT candidate.id FROM rounds candidate
+      LEFT JOIN league_rounds completed ON completed.league_id = l.id AND completed.round_id = candidate.id
+      WHERE candidate.deadline > l.created_at
+      ORDER BY CASE WHEN COALESCE(completed.final, 0) = 0 AND candidate.deadline <= ?1 THEN 0
+        WHEN candidate.deadline > ?1 THEN 1 ELSE 2 END,
+        CASE WHEN candidate.deadline > ?1 THEN candidate.deadline ELSE -candidate.deadline END, candidate.id
+      LIMIT 1
+    )
+    LEFT JOIN (league_members m JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL) ON m.league_id = l.id
+    LEFT JOIN league_submissions ls ON ls.league_id = l.id AND ls.round_id = r.id AND ls.user_id = u.id
+    LEFT JOIN league_rounds lr ON lr.league_id = l.id AND lr.round_id = r.id
+    ORDER BY l.id, u.username COLLATE NOCASE`).bind(now).all();
+  const leagues = new Map();
+  for (const { id, name, code, capacity, event, memberName, pickCount } of results) {
+    if (!leagues.has(id)) leagues.set(id, { id, name, code, capacity, event, members: [] });
+    if (memberName !== null) leagues.get(id).members.push({ name: memberName, pickCount });
+  }
+  return [...leagues.values()];
 }
 
 async function readRoundPicks(db, round, snapshot) {
@@ -284,6 +313,10 @@ async function route(request, env, context) {
     }
     return json({ id: league.id, name: league.name, joined: Boolean(league.joined) });
   }
+  if (method === 'GET' && pathname === '/api/admin/leagues') {
+    if (!admin) return failure('当前账号没有后台权限。', 403);
+    return json({ leagues: await adminLeagueDirectory(db, Date.now()) });
+  }
   if (method === 'POST' && pathname === '/api/admin/leagues') {
     if (!admin) return failure('当前账号没有后台权限。', 403);
     const input = await payload(request);
@@ -328,10 +361,7 @@ async function route(request, env, context) {
       if (roundId !== null) {
         if (!/^\d{4}-\d{1,3}$/.test(roundId)) return failure('无效轮次。', 400);
         const { results } = await db.prepare(`SELECT u.id, u.username AS name, CASE
-          WHEN m.league_id IS NOT NULL AND r.deadline > l.created_at THEN CASE
-            WHEN ls.user_id IS NULL OR ls.submitted_at >= r.deadline THEN 0
-            WHEN lr.results IS NOT NULL THEN (SELECT COUNT(*) FROM json_each(lr.results, '$.picks."' || u.id || '"'))
-            ELSE ls.pick_count END
+          WHEN m.league_id IS NOT NULL AND r.deadline > l.created_at THEN ${leaguePickCount}
           WHEN s.user_id IS NULL OR s.submitted_at >= r.deadline THEN 0
           WHEN r.deadline <= ? AND json_extract(r.results, '$.scoreboard.ruleset') = 'open'
             THEN (SELECT COUNT(*) FROM json_each(r.results, '$.picks."' || u.id || '"'))

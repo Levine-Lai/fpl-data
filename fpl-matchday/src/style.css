@@ -235,6 +235,12 @@ input::placeholder { color: var(--color-muted); }
 .admin-rules > :not(summary) { margin-top: var(--space-md); }
 .admin-rules form { display: grid; gap: var(--space-sm); }
 .admin-rules textarea { width: 100%; padding: var(--space-md); border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); color: inherit; font: inherit; font-size: var(--text-small); resize: vertical; }
+#admin-league-list { display: grid; gap: var(--space-sm); }
+.admin-league { overflow: hidden; }
+.admin-league > summary, .admin-league > p { padding: var(--space-sm) var(--space-md); }
+.admin-league-label { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); max-width: calc(100% - 1.25em); overflow-wrap: anywhere; }
+.admin-league-label code { font: inherit; background: var(--color-soft); border-radius: var(--radius-sm); padding-inline: var(--space-xs); }
+.admin-league .admin-table th, .admin-league .admin-table td { padding-inline: var(--space-md); }
 .rules-format { color: var(--color-muted); font-size: var(--text-small); }
 .rules-format p { margin-top: var(--space-xs); }
 .rules-format code { font: inherit; }

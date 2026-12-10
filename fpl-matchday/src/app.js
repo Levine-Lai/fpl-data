@@ -1,5 +1,5 @@
 import { sealPicks } from '../seal.js';
-import { credentials, protectDraft, restoreDraft, unwrapDraftKey, wrapDraftKey } from './private-picks.js';
+import { credentials, newCredentialContext, protectDraft, restoreDraft, unwrapDraftKey, wrapDraftKey } from './private-picks.js';
 import { browserSessionKey, forgetSession, rememberSession, restoreSession } from './browser-session.js';
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
@@ -116,8 +116,19 @@ async function api(path, method = 'GET', body, timeoutMs) {
     throw Object.assign(new Error(error), { status: 401 });
   }
   if (!value) throw Object.assign(new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.'), { retryable: response.ok || response.status >= 500 });
-  if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), {
+    status: response.status, credentialContext: value.credentialContext, legacy: value.legacy,
+  });
   return value;
+}
+
+async function stabilizeCredentialContext(user, token, password, credential, privateKey) {
+  const credentialContext = newCredentialContext();
+  const next = await credentials(credentialContext, password);
+  const wrappedDraftKey = await wrapDraftKey(privateKey, next.privateKey, user.id);
+  if (state.token === token) {
+    await api('account/credential-context', 'PUT', { credential, newCredential: next.credential, credentialContext, wrappedDraftKey }, 8_000);
+  }
 }
 
 function mark() {
@@ -336,8 +347,6 @@ function siteHeader() {
     <form id="rename-form" novalidate>
       <label class="sr-only" for="rename-username">新用户名</label>
       <input id="rename-username" name="username" placeholder="新用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
-      <label class="sr-only" for="rename-password">当前密码</label>
-      <input id="rename-password" name="password" type="password" placeholder="当前密码" autocomplete="current-password" required>
       <p id="rename-confirmation">该用户名即为登录时账号名，是否确认更改</p>
       <p id="rename-error" class="form-message" role="alert"></p>
       <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
@@ -1079,7 +1088,6 @@ root.addEventListener('submit', async event => {
     const form = event.target;
     const dialog = form.closest('dialog');
     const field = form.elements.username;
-    const passwordField = form.elements.password;
     const message = form.querySelector('#rename-error');
     const name = normalizeUsername(field.value);
     if (!dialog.open || state.busy) return;
@@ -1089,24 +1097,14 @@ root.addEventListener('submit', async event => {
       field.focus();
       return;
     }
-    if (!passwordField.value) {
-      message.textContent = '请输入当前密码。';
-      passwordField.focus();
-      return;
-    }
     const token = state.token;
     const submit = form.querySelector('[type="submit"]');
     state.busy = true;
     submit.disabled = true;
     field.readOnly = true;
-    passwordField.readOnly = true;
     try {
-      const previousName = form.dataset.previousName;
-      const password = passwordField.value;
-      const [current, next] = await Promise.all([credentials(previousName, password), credentials(name, password)]);
-      const wrappedDraftKey = await wrapDraftKey(state.privateKey, next.privateKey, state.user.id);
       const changed = await api('account/username', 'PUT', {
-        username: name, previousName, credential: current.credential, newCredential: next.credential, wrappedDraftKey,
+        username: name, previousName: form.dataset.previousName,
       }, 8_000);
       if (token !== state.token) return;
       state.user.name = changed.name;
@@ -1123,7 +1121,6 @@ root.addEventListener('submit', async event => {
       state.busy = false;
       submit.disabled = false;
       field.readOnly = false;
-      passwordField.readOnly = false;
     }
     return;
   }
@@ -1224,20 +1221,30 @@ root.addEventListener('submit', async event => {
   const actionLabel = submit.textContent;
   submit.textContent = state.signup ? '正在创建账号…' : '正在登录…';
   try {
-    const { credential, privateKey } = await credentials(name, password);
-    const fields = { username: name, credential, supportsWrappedKey: true };
+    const credentialContext = state.signup ? newCredentialContext() : undefined;
+    let keys = await credentials(credentialContext ?? name, password);
+    const fields = { username: name, credential: keys.credential, credentialContext, supportsWrappedKey: true, supportsCredentialContext: true };
     let signed;
     try { signed = await api(state.signup ? 'signup' : 'login', 'POST', fields); }
     catch (error) {
-      if (error.status !== 428 || state.signup) throw error;
-      signed = await api('login', 'POST', { ...fields, legacyPassword: password });
+      if (state.signup) throw error;
+      if (error.status === 412 && typeof error.credentialContext === 'string') {
+        keys = await credentials(error.credentialContext, password);
+        signed = await api('login', 'POST', { ...fields, credential: keys.credential, credentialContext: error.credentialContext,
+          ...(error.legacy === true ? { legacyPassword: password } : {}) });
+      } else if (error.status === 428) {
+        signed = await api('login', 'POST', { ...fields, legacyPassword: password });
+      } else throw error;
     }
     const session = { token: signed.token, privateKey: signed.wrappedDraftKey
-      ? await unwrapDraftKey(signed.wrappedDraftKey, privateKey, signed.user.id) : privateKey };
+      ? await unwrapDraftKey(signed.wrappedDraftKey, keys.privateKey, signed.user.id) : keys.privateKey };
     rememberSession(session);
     Object.assign(state, session);
     state.signup = false;
     state.user = signed.user;
+    if (signed.upgradeCredentialContext) {
+      stabilizeCredentialContext(signed.user, session.token, password, keys.credential, session.privateKey).catch(() => {});
+    }
     await enter().catch(error => showError(error.status === 401 ? error : new Error('已登录，暂时无法加载赛程。请刷新重试。')));
   } catch (error) {
     submit.disabled = false;
@@ -1398,7 +1405,6 @@ root.addEventListener('click', async event => {
     const form = dialog.querySelector('form');
     form.dataset.previousName = state.user.name;
     form.elements.username.value = state.user.name;
-    form.elements.password.value = '';
     form.querySelector('#rename-error').textContent = '';
     dialog.showModal();
     form.elements.username.select();

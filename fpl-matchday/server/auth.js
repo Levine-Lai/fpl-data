@@ -1,4 +1,4 @@
-import { normalizeUsername, validUsername } from '../auth-input.js';
+import { isStableCredentialContext, normalizeUsername, validUsername } from '../auth-input.js';
 
 const encoder = new TextEncoder();
 const day = 86_400_000;
@@ -40,20 +40,28 @@ export async function account(request, env, input, signup) {
   const expires = Date.now() + sessionLifetime;
   let user;
   if (signup) {
+    const context = input.credentialContext ?? null;
+    if (context !== null && (!credential || !isStableCredentialContext(context))) return { status: 400, error: '注册资料无效，请重试。' };
     const salt = random(16);
     const passwordDigest = await passwordHash(password, salt);
     user = { id: crypto.randomUUID(), username: name };
     // The deployed schema still requires a unique value in the old invitation column.
     const [insert] = await env.DB.batch([
-      env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash)
-        VALUES (?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING`)
-        .bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id),
+      env.DB.prepare(`INSERT INTO users (id, username, password_hash, salt, invitation_hash, credential_context)
+        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING`)
+        .bind(user.id, name, credential ? `v2$${passwordDigest}` : passwordDigest, salt, user.id, context),
       env.DB.prepare('INSERT INTO sessions SELECT ?, id, ? FROM users WHERE id = ?').bind(tokenHash, expires, user.id),
     ]);
     if (!insert.meta.changes) return { status: 409, error: '这个账号已注册，请直接登录或换一个账号。' };
   } else {
-    user = await env.DB.prepare('SELECT id, username, salt, password_hash, wrapped_draft_key FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
+    user = await env.DB.prepare(`SELECT id, username, salt, password_hash, wrapped_draft_key, credential_context
+      FROM users WHERE username = ? AND deleted_at IS NULL`).bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
+    const context = user?.credential_context;
+    if (credential && context && input.credentialContext !== context) {
+      if (input.supportsCredentialContext !== true) return { status: 409, error: '请刷新网页后重新登录。' };
+      return { status: 412, credentialContext: context, legacy: !modern, error: '请继续登录。' };
+    }
     if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: '账号需要更新，请继续登录。' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
     const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword ? legacyPassword : password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
@@ -71,33 +79,41 @@ export async function account(request, env, input, signup) {
   return {
     status: 200, token, user: { id: user.id, name: user.username },
     ...(user.wrapped_draft_key ? { wrappedDraftKey: user.wrapped_draft_key } : {}),
+    ...(!signup && credential && !isStableCredentialContext(user.credential_context) ? { upgradeCredentialContext: true } : {}),
   };
 }
 
-export async function renameAccount(request, db, user, input) {
+export async function renameAccount(db, user, input) {
   const name = normalizeUsername(input?.username);
   if (!validUsername(name)) return { status: 400, error: '请填写 1–24 个可见字符作为用户名。' };
   if (name === user.name) return { status: 200, name };
   if (input.previousName !== user.name) return { status: 409, error: '用户名刚刚发生变化，请刷新后重试。' };
-  const { credential, newCredential, wrappedDraftKey } = input;
-  if (!/^[0-9a-f]{64}$/.test(credential ?? '') || !/^[0-9a-f]{64}$/.test(newCredential ?? '') || !/^[A-Za-z0-9+/]{80}$/.test(wrappedDraftKey ?? '')) {
-    return { status: 400, error: '请填写当前密码后重试。' };
-  }
-  if (!await allowAuthAttempt(request, db)) return { status: 429, error: '尝试次数过多，请稍后再试。' };
-  const current = await db.prepare('SELECT username, salt, password_hash FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
-  if (current?.username !== user.name) return { status: 409, error: '用户名刚刚发生变化，请刷新后重试。' };
-  if (!current.password_hash.startsWith('v2$')) return { status: 409, error: '请重新登录后再更改用户名。' };
-  const oldDigest = await passwordHash(credential, current.salt);
-  if (!equal(oldDigest, current.password_hash.slice(3))) return { status: 400, error: '当前密码不正确。' };
-  const salt = random(16);
-  const hash = await passwordHash(newCredential, salt);
-  const saved = await db.prepare(`UPDATE users SET username = ?1, salt = ?4, password_hash = ?5, wrapped_draft_key = ?6
-    WHERE id = ?2 AND username = ?3 COLLATE BINARY AND password_hash = ?7 AND deleted_at IS NULL
+  const saved = await db.prepare(`UPDATE users SET username = ?1, credential_context = COALESCE(credential_context, username)
+    WHERE id = ?2 AND username = ?3 COLLATE BINARY AND deleted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM users AS other WHERE other.username = ?1 AND other.id <> ?2)
-    RETURNING username AS name`).bind(name, user.id, user.name, salt, `v2$${hash}`, wrappedDraftKey, current.password_hash).first();
+    RETURNING username AS name`).bind(name, user.id, user.name).first();
   if (saved) return { status: 200, name: saved.name };
   const latest = await db.prepare('SELECT username FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
   return { status: 409, error: latest?.username === user.name ? '这个用户名已被使用。' : '用户名刚刚发生变化，请刷新后重试。' };
+}
+
+export async function updateCredentialContext(request, db, user, input) {
+  const { credential, newCredential, credentialContext, wrappedDraftKey } = input ?? {};
+  if (!/^[0-9a-f]{64}$/.test(credential ?? '') || !/^[0-9a-f]{64}$/.test(newCredential ?? '')
+    || !isStableCredentialContext(credentialContext) || !/^[A-Za-z0-9+/]{80}$/.test(wrappedDraftKey ?? '')) {
+    return { status: 400, error: '登录资料无效。' };
+  }
+  if (!await allowAuthAttempt(request, db)) return { status: 429, error: '尝试次数过多，请稍后再试。' };
+  const current = await db.prepare('SELECT salt, password_hash, credential_context FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
+  if (!current?.password_hash.startsWith('v2$')) return { status: 409, error: '请重新登录。' };
+  if (isStableCredentialContext(current.credential_context)) return { status: 200, ok: true };
+  if (!equal(await passwordHash(credential, current.salt), current.password_hash.slice(3))) return { status: 400, error: '登录凭据无效。' };
+  const salt = random(16);
+  const hash = await passwordHash(newCredential, salt);
+  const updated = await db.prepare(`UPDATE users SET credential_context = ?, password_hash = ?, salt = ?, wrapped_draft_key = ?
+    WHERE id = ? AND password_hash = ? AND credential_context IS ? AND deleted_at IS NULL`)
+    .bind(credentialContext, `v2$${hash}`, salt, wrappedDraftKey, user.id, current.password_hash, current.credential_context).run();
+  return updated.meta.changes ? { status: 200, ok: true } : { status: 409, error: '登录资料已更新。' };
 }
 
 export async function session(request, db, renew = true) {

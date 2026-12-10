@@ -5,6 +5,8 @@ const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0'
 const base64 = bytes => btoa(String.fromCharCode(...bytes));
 const fromBase64 = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 
+export const newCredentialContext = () => `v3:${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
+
 export async function credentials(username, password) {
   const name = normalizeUsername(username).replace(/[A-Z]/g, letter => letter.toLowerCase());
   const input = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);

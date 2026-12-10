@@ -69,6 +69,7 @@ const warmLeagueLists = new Map();
 const warmRoundLifetime = 45_000;
 let followGameweek = true;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
+if (params.get('view') === 'result') state.tab = 'results';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
 const standingsCache = new Map();
 const expandedStanding = new Set();
@@ -79,16 +80,16 @@ let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
 const seasonStanding = () => state.tab === 'standing' && standingScope === 'season';
-function rememberStandingView() {
+function rememberGameweekView() {
   if (state.demo) return;
   const url = new URL(location.href);
-  if (state.tab === 'standing') {
-    url.searchParams.set('view', 'standing');
+  if (state.tab === 'standing' || state.tab === 'results') {
+    url.searchParams.set('view', state.tab === 'results' ? 'result' : 'standing');
     if (seasonStanding()) url.searchParams.set('scope', 'all');
     else url.searchParams.delete('scope');
     if (!seasonStanding() && state.round?.id && state.round.id !== 'demo') url.searchParams.set('gw', state.round.id);
     else url.searchParams.delete('gw');
-  } else if (['standing', 'table'].includes(url.searchParams.get('view'))) {
+  } else if (['standing', 'table', 'result'].includes(url.searchParams.get('view'))) {
     url.searchParams.delete('view');
     url.searchParams.delete('scope');
     url.searchParams.delete('gw');
@@ -252,9 +253,10 @@ async function enter() {
     return;
   }
   const upcoming = defaultRound();
-  const previous = state.tab === 'standing' && !seasonStanding() && state.rounds.find(round => !round.demo && round.id === new URLSearchParams(location.search).get('gw'));
+  const requested = new URLSearchParams(location.search).get('gw');
+  const previous = (state.tab === 'standing' || state.tab === 'results') && !seasonStanding() && state.rounds.find(round => !round.demo && round.id === requested);
   const round = previous || upcoming;
-  followGameweek = !previous || previous.id === upcoming?.id;
+  followGameweek = state.tab !== 'results' && (!previous || previous.id === upcoming?.id);
   if (round) await openRound(round.id);
   else render();
 }
@@ -265,16 +267,17 @@ async function switchLeague(id) {
   roundRequest++;
   pendingRound = null;
   for (const control of root.querySelectorAll('.league-actions :is(select, button)')) control.disabled = true;
-  const likelyRound = defaultRound(warmLeagueLists.get(id)?.data?.listing.rounds ?? []);
-  if (likelyRound) fetchRound(likelyRound.id, true, id).catch(() => {});
+  const resultRound = state.tab === 'results' ? state.round?.id : null;
+  const likelyRounds = warmLeagueLists.get(id)?.data?.listing.rounds ?? [];
+  const likelyRound = likelyRounds.find(round => round.id === resultRound) ?? defaultRound(likelyRounds);
+  if (likelyRound && !cachedResultRound(likelyRound.id, id)) fetchRound(likelyRound.id, true, id).catch(() => {});
   let preview;
   try {
     if (!await loadRoundList(id, true)) return;
     expandedStanding.clear();
-    followGameweek = true;
-    if (state.tab !== 'standing') state.tab = 'picks';
+    followGameweek = state.tab !== 'results';
     state.round = null;
-    const round = defaultRound();
+    const round = state.rounds.find(item => item.id === resultRound && !item.demo) ?? defaultRound();
     if (round) {
       preview = cachedRound(round.id);
       await openRound(round.id, true);
@@ -290,6 +293,7 @@ async function switchLeague(id) {
     }
   }
   if (preview && state.round === preview.round && !preview.round.cutoffPassed) checkCachedLeagueDraft(preview, id).catch(() => {});
+  if (state.tab === 'results') refreshLiveScores(true);
   return true;
 }
 
@@ -528,6 +532,11 @@ function cachedRound(id, scope = leagueId) {
     : (age < warmRoundLifetime && round.deadline - clock() > 30_000 ? cached : null);
 }
 
+function cachedResultRound(id, scope = leagueId) {
+  const data = warmRounds.get(roundCacheKey(id, scope))?.value;
+  return state.tab === 'results' && data?.round.results ? data : null;
+}
+
 function fetchRound(id, reuse = false, scope = leagueId) {
   const key = roundCacheKey(id, scope);
   const entry = warmRounds.get(key);
@@ -569,7 +578,7 @@ async function openRound(id, reuse = false) {
   const request = ++roundRequest;
   const token = state.token;
   if (token && id !== 'demo' && (leagueId || seasonStanding())) loadStandings(false, id.split('-')[0]);
-  const cached = reuse && cachedRound(id);
+  const cached = reuse && (cachedRound(id) || cachedResultRound(id));
   if (!cached && id !== state.round?.id) {
     pendingRound = state.rounds.find(round => round.id === id) ?? null;
     if (pendingRound) render();
@@ -616,9 +625,10 @@ async function openRound(id, reuse = false) {
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
-  if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
-  else rememberStandingView();
+  if (state.tab === 'picks' && round.cutoffPassed) state.tab = 'results';
+  rememberGameweekView();
   render();
+  if (cached && state.tab === 'results') refreshLiveScores(true);
   if (round.receipt?.pick_count === null && draftKnown && !round.results) {
     const pickCount = round.snapshot.fixtures.filter(fixture => picks[fixture.id] != null).length;
     api(leaguePath(`rounds/${id}/submission`), 'PATCH', { receipt: round.receipt.receipt, pickCount }, 5_000).catch(() => {});
@@ -797,7 +807,7 @@ function renderTable() {
     if (leagueId && round.id !== 'demo' && members?.length) {
       const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
       const rows = members.map(member => ({
-        points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name,
+        points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name, isSelf: member.id === state.user?.id,
       })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
       return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`, false)}`;
     }
@@ -831,7 +841,7 @@ function rankTable(rows, label, season) {
       const open = !season && expandedStanding.has(key);
       const hasDetails = !season && state.round.results && (!leagueId || state.round.id === 'demo' || row.slot !== undefined);
       const player = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>` : name;
-      return `<tr><td>${rank}</td><th class="league-player" scope="row">${player}</th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
+      return `<tr${row.isSelf ? ' class="standing-self"' : ''}><td>${rank}</td><th class="league-player" scope="row">${player}</th>${season ? `<td>${row.played}</td>` : ''}<td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
     }).join('')}</tbody></table></div>`;
 }
 
@@ -1323,10 +1333,10 @@ root.addEventListener('toggle', event => {
 }, true);
 
 async function chooseRound(id) {
-  followGameweek = id === defaultRound()?.id;
+  followGameweek = state.tab !== 'results' && id === defaultRound()?.id;
   if (state.tab === 'standing') {
     standingScope = id === 'all' ? 'season' : 'round';
-    rememberStandingView();
+    rememberGameweekView();
   }
   if (pendingRound && (id === 'all' || id === state.round?.id)) {
     roundRequest++;
@@ -1507,7 +1517,8 @@ root.addEventListener('click', async event => {
       state.message = '';
       render();
     }
-    await (state.round ? openRound(state.round.id) : enter()).catch(showError);
+    if (state.tab === 'results' && state.round) await refreshLiveScores(true);
+    else await (state.round ? openRound(state.round.id) : enter()).catch(showError);
   } else if (action === 'standings-retry') {
     loadStandings(true);
     render();
@@ -1521,8 +1532,9 @@ root.addEventListener('click', async event => {
     button.setAttribute('aria-expanded', String(open));
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
-    rememberStandingView();
-    const latest = (action === 'results' || (!leagueId && action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
+    followGameweek = action !== 'results' && state.round.id === defaultRound()?.id;
+    rememberGameweekView();
+    const latest = !leagueId && action === 'standing' && !seasonStanding() && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
       followGameweek = latest.id === defaultRound()?.id;
       await openRound(latest.id, true).catch(showError);
@@ -1530,6 +1542,7 @@ root.addEventListener('click', async event => {
     }
     if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings();
     render();
+    if (action === 'results') refreshLiveScores(true);
   }
 });
 
@@ -1592,11 +1605,12 @@ async function refreshLiveScores(force = false) {
     state.round = round;
     state.timeOffset = round.now - Date.now();
     const cached = warmRounds.get(roundCacheKey(round.id));
-    if (cached?.value && !cached.request) cached.value = { round, receivedAt: Date.now() };
+    if (!cached?.request) warmRounds.set(roundCacheKey(round.id), { value: { round, receivedAt: Date.now() } });
     const item = state.rounds.find(candidate => candidate.id === round.id);
     if (item) Object.assign(item, { deadline: round.deadline, final: round.final });
     if (round.cutoffPassed !== previous.cutoffPassed) {
       state.tab = state.tab === 'picks' ? 'results' : state.tab;
+      rememberGameweekView();
       if (round.final && !previous.final && (leagueId || seasonStanding())) loadStandings(true);
       render();
       return;

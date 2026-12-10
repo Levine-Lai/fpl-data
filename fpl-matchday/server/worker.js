@@ -424,9 +424,9 @@ async function route(request, env, context) {
         standings.set(key, row);
       }
     }
-    return json({ members, standings: [...standings.values()]
-      .sort((a, b) => compareScore(b.sum, a.sum) || a.name.localeCompare(b.name))
-      .map(({ name, played, sum }) => ({ name, played, ...serializeScore(sum) })) });
+    return json({ members, standings: [...standings]
+      .sort(([, a], [, b]) => compareScore(b.sum, a.sum) || a.name.localeCompare(b.name))
+      .map(([id, { name, played, sum }]) => ({ name, played, isSelf: id === user.id, ...serializeScore(sum) })) });
   }
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
   if (!match) return failure('Not found', 404);
@@ -485,7 +485,7 @@ async function route(request, env, context) {
     const positions = new Map(members.map((member, index) => [member.id, index]));
     const result = { privateResult: Boolean(scoreboard && !mayView),
       results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({
-        ...entry, ...(league ? { memberId: id } : {}), slot: positions.get(id),
+        ...entry, isSelf: id === user.id, ...(league ? { memberId: id } : {}), slot: positions.get(id),
       })) } : null };
     if (watching) return json({ ...status, ...result });
     const receipt = await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}

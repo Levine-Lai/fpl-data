@@ -1,4 +1,4 @@
-import { normalizeUsername } from '../auth-input.js';
+import { credentialUsername } from '../auth-input.js';
 
 const encoder = new TextEncoder();
 const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
@@ -6,7 +6,7 @@ const base64 = bytes => btoa(String.fromCharCode(...bytes));
 const fromBase64 = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 
 export async function credentials(username, password) {
-  const name = normalizeUsername(username).replace(/[A-Z]/g, letter => letter.toLowerCase());
+  const name = credentialUsername(username);
   const input = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({
     name: 'PBKDF2', salt: encoder.encode(`fpl-matchday/v2/${name}`), iterations: 600_000, hash: 'SHA-256',

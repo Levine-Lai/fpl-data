@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { picksRevealAt, releaseAfter } from '../seal.js';
-import { account, session, sha } from './auth.js';
+import { account, renameAccount, session, sha } from './auth.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
@@ -109,7 +109,7 @@ async function sync(env) {
 async function deleteAccount(db, id) {
   const [removed] = await db.batch([
     db.prepare(`UPDATE users SET deleted_at = ${dbNow}, username = char(31) || id,
-      password_hash = '', salt = '', invitation_hash = id WHERE id = ? AND deleted_at IS NULL`).bind(id),
+      password_hash = '', salt = '', invitation_hash = id, credential_name = NULL WHERE id = ? AND deleted_at IS NULL`).bind(id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
     db.prepare(`UPDATE rounds SET members = NULL WHERE final = 0 AND deadline > ${dbNow}
       AND EXISTS (SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?)
@@ -153,7 +153,7 @@ async function readRoundPicks(db, round, snapshot) {
   const migrated = round.league_id ? '' : `AND NOT EXISTS (
     SELECT 1 FROM league_members m JOIN leagues l ON l.id = m.league_id
     WHERE m.user_id = s.user_id AND l.migration_round = s.round_id)`;
-  const { results: rows } = await db.prepare(`SELECT s.user_id, s.ciphertext, s.player_name, u.username ${round.league_id ? ', s.legacy' : ''}
+  const { results: rows } = await db.prepare(`SELECT s.user_id, s.ciphertext, s.player_name, u.username, u.deleted_at ${round.league_id ? ', s.legacy' : ''}
     FROM ${table} s JOIN users u ON u.id = s.user_id
     WHERE s.round_id = ? AND s.submitted_at < ? ${scope} ${migrated} ORDER BY s.submitted_at, s.user_id`)
     .bind(round.id, round.deadline, ...args).all();
@@ -161,7 +161,7 @@ async function readRoundPicks(db, round, snapshot) {
   const sealed = Object.fromEntries(rows.map(row => [row.user_id, validPicks(opened[row.user_id], snapshot)]).filter(([, picks]) => Object.keys(picks).length));
   const oldNames = new Map(JSON.parse(round.members ?? '[]').map(member => [member.id, member.name]));
   const members = rows.filter(row => sealed[row.user_id]).map(row => ({
-    id: row.user_id, name: row.player_name ?? oldNames.get(row.user_id) ?? row.username,
+    id: row.user_id, name: row.deleted_at === null ? row.username : row.player_name ?? oldNames.get(row.user_id) ?? row.username,
   }));
   return { sealed, members };
 }
@@ -283,6 +283,10 @@ async function route(request, env, context) {
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
     return json({ ok: true });
+  }
+  if (method === 'PUT' && pathname === '/api/account/username') {
+    const { status, ...value } = await renameAccount(db, user, await payload(request));
+    return json(value, status);
   }
   const leagueParam = searchParams.get('league');
   if (leagueParam !== null && !/^\d{1,9}$/.test(leagueParam)) return failure('联赛无效。', 400);

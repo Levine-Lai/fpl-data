@@ -116,7 +116,9 @@ async function api(path, method = 'GET', body, timeoutMs) {
     throw Object.assign(new Error(error), { status: 401 });
   }
   if (!value) throw Object.assign(new Error(auth ? '账号服务暂时不可用，请稍后重试。' : 'Service unavailable. Try again.'), { retryable: response.ok || response.status >= 500 });
-  if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(value.error ?? 'Request failed'), {
+    status: response.status, credentialContext: value.credentialContext, legacy: value.legacy,
+  });
   return value;
 }
 
@@ -325,11 +327,22 @@ function refreshAdmin() {
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
   const link = adminView ? '<a href="./" data-admin-route>返回游戏</a>' : state.user.admin ? '<a href="?admin=1" data-admin-route>后台</a>' : '';
-  return `<bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
+  return `<button class="plain rename-account" type="button" data-action="rename-open">更改用户名</button>
+    <bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
 }
 
 function siteHeader() {
   const brand = `${mark()} Chosen 1`;
+  const rename = state.user && !state.demo ? `<dialog class="panel admin-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title" aria-describedby="rename-confirmation">
+    <h2 id="rename-title">更改用户名</h2>
+    <form id="rename-form" novalidate>
+      <label class="sr-only" for="rename-username">新用户名</label>
+      <input id="rename-username" name="username" placeholder="新用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      <p id="rename-confirmation">该用户名即为登录时账号名，是否确认更改</p>
+      <p id="rename-error" class="form-message" role="alert"></p>
+      <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
+    </form>
+  </dialog>` : '';
   const leagueMenu = state.user && !state.demo && !adminView && !rulesView() ? `
     <div class="league-actions">
       ${leagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
@@ -341,7 +354,7 @@ function siteHeader() {
     ${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
     <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a>${leagueMenu}</nav>
     ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
-  </div></header>${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
+  </div></header>${rename}${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
     <h2 id="league-dialog-title">加入联赛</h2>
     <form id="league-join-form">
       <label class="sr-only" for="league-code">联赛码</label>
@@ -472,7 +485,7 @@ function renderAdmin() {
         <thead><tr><th class="admin-index" scope="col">序号</th><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已保存球员</th>' : ''}<th scope="col">操作</th></tr></thead>
         <tbody>${users.map((user, index) => `<tr><td class="admin-index">${index + 1}</td><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
       </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
-      <dialog class="panel admin-dialog" aria-labelledby="admin-delete-title">
+      <dialog class="panel admin-dialog" id="admin-delete-dialog" aria-labelledby="admin-delete-title">
         <h2 id="admin-delete-title"></h2>
         <p>账号将无法再登录，已有比赛记录保留。</p>
         <div class="admin-dialog-actions"><button class="plain" type="button" data-action="admin-cancel" autofocus>取消</button><button class="primary admin-delete" type="button" data-action="admin-confirm">删除账号</button></div>
@@ -1061,6 +1074,45 @@ root.addEventListener('transitionend', event => {
 });
 
 root.addEventListener('submit', async event => {
+  if (event.target.id === 'rename-form') {
+    event.preventDefault();
+    const form = event.target;
+    const dialog = form.closest('dialog');
+    const field = form.elements.username;
+    const message = form.querySelector('#rename-error');
+    const name = normalizeUsername(field.value);
+    if (!dialog.open || state.busy) return;
+    message.textContent = '';
+    if (!validUsername(name)) {
+      message.textContent = '请填写 1–24 个可见字符作为用户名。';
+      field.focus();
+      return;
+    }
+    const token = state.token;
+    const submit = form.querySelector('[type="submit"]');
+    state.busy = true;
+    submit.disabled = true;
+    field.readOnly = true;
+    try {
+      const changed = await api('account/username', 'PUT', { username: name, previousName: form.dataset.previousName }, 8_000);
+      if (token !== state.token) return;
+      state.user.name = changed.name;
+      leagueListingRequest++;
+      warmLeagueLists.clear();
+      dialog.close();
+      state.busy = false;
+      render();
+      root.querySelector('.rename-account')?.focus({ preventScroll: true });
+      if (adminView && state.user.admin) refreshAdmin();
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      state.busy = false;
+      submit.disabled = false;
+      field.readOnly = false;
+    }
+    return;
+  }
   if (event.target.id === 'league-join-form') {
     event.preventDefault();
     const form = event.target;
@@ -1158,13 +1210,18 @@ root.addEventListener('submit', async event => {
   const actionLabel = submit.textContent;
   submit.textContent = state.signup ? '正在创建账号…' : '正在登录…';
   try {
-    const { credential, privateKey } = await credentials(name, password);
+    let { credential, privateKey } = await credentials(name, password);
     const fields = { username: name, credential };
     let signed;
     try { signed = await api(state.signup ? 'signup' : 'login', 'POST', fields); }
     catch (error) {
-      if (error.status !== 428 || state.signup) throw error;
-      signed = await api('login', 'POST', { ...fields, legacyPassword: password });
+      if (state.signup) throw error;
+      if (error.status === 412 && typeof error.credentialContext === 'string') {
+        ({ credential, privateKey } = await credentials(error.credentialContext, password));
+        signed = await api('login', 'POST', { ...fields, credential, useCredentialContext: true, ...(error.legacy === true ? { legacyPassword: password } : {}) });
+      } else if (error.status === 428) {
+        signed = await api('login', 'POST', { ...fields, legacyPassword: password });
+      } else throw error;
     }
     const session = { token: signed.token, privateKey };
     rememberSession(session);
@@ -1326,12 +1383,22 @@ root.addEventListener('click', async event => {
     dialog.showModal();
   } else if (action === 'league-join-cancel') {
     button.closest('dialog').close();
+  } else if (action === 'rename-open') {
+    const dialog = root.querySelector('#rename-dialog');
+    const form = dialog.querySelector('form');
+    form.dataset.previousName = state.user.name;
+    form.elements.username.value = state.user.name;
+    form.querySelector('#rename-error').textContent = '';
+    dialog.showModal();
+    form.elements.username.select();
+  } else if (action === 'rename-cancel') {
+    button.closest('dialog').close();
   } else if (action === 'rules-reload') {
     if (!rulesEditor.draft || confirm('载入最新规则并放弃本次改动？')) await loadRulesEditor();
   } else if (action === 'admin-delete') {
     const user = adminUsers?.find(item => item.id === id);
     if (!user) return;
-    const dialog = root.querySelector('.admin-dialog');
+    const dialog = root.querySelector('#admin-delete-dialog');
     dialog.dataset.id = user.id;
     dialog.querySelector('h2').textContent = `删除「${user.name}」？`;
     dialog.showModal();
@@ -1450,7 +1517,7 @@ let roundPolling = false;
 let lastRoundCheck = 0;
 async function refreshLiveScores(force = false) {
   const previous = state.round;
-  if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo) return;
+  if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo || root.querySelector('#rename-dialog[open]')) return;
   if (seasonStanding() && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
   if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;

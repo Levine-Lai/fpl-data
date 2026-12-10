@@ -1,4 +1,4 @@
-import { normalizeUsername, validUsername } from '../auth-input.js';
+import { credentialUsername, normalizeUsername, validUsername } from '../auth-input.js';
 
 const encoder = new TextEncoder();
 const day = 86_400_000;
@@ -48,8 +48,12 @@ export async function account(request, env, input, signup) {
     ]);
     if (!insert.meta.changes) return { status: 409, error: '这个账号已注册，请直接登录或换一个账号。' };
   } else {
-    user = await env.DB.prepare('SELECT id, username, salt, password_hash FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
+    user = await env.DB.prepare('SELECT id, username, salt, password_hash, credential_name FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
     const modern = user?.password_hash.startsWith('v2$');
+    const context = credentialUsername(user?.credential_name);
+    if (context && credential && context !== credentialUsername(name) && input.useCredentialContext !== true) {
+      return { status: 412, credentialContext: context, legacy: !modern, error: '账号已更名，请刷新页面后登录。' };
+    }
     if (user && !modern && credential && typeof input.legacyPassword !== 'string') return { status: 428, error: '账号需要更新，请继续登录。' };
     const legacyPassword = credential && !modern ? input.legacyPassword : password;
     const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword ? legacyPassword : password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
@@ -59,10 +63,25 @@ export async function account(request, env, input, signup) {
       const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND deleted_at IS NULL').bind(upgraded, user.id, user.password_hash).run();
       if (!result.meta.changes) return { status: 409, error: '账号刚刚更新，请再登录一次。' };
     }
-    const login = await env.DB.prepare('INSERT INTO sessions SELECT ?, id, ? FROM users WHERE id = ? AND deleted_at IS NULL').bind(tokenHash, expires, user.id).run();
+    const login = await env.DB.prepare(`INSERT INTO sessions SELECT ?, id, ? FROM users
+      WHERE id = ? AND username = ? AND deleted_at IS NULL`).bind(tokenHash, expires, user.id, user.username).run();
     if (!login.meta.changes) return { status: 401, error: '账号或密码错误。' };
   }
   return { status: 200, token, user: { id: user.id, name: user.username } };
+}
+
+export async function renameAccount(db, user, input) {
+  const name = normalizeUsername(input?.username);
+  if (!validUsername(name)) return { status: 400, error: '请填写 1–24 个可见字符作为用户名。' };
+  if (name === user.name) return { status: 200, name };
+  if (input.previousName !== user.name) return { status: 409, error: '用户名刚刚发生变化，请刷新后重试。' };
+  const saved = await db.prepare(`UPDATE users SET credential_name = COALESCE(credential_name, username), username = ?1
+    WHERE id = ?2 AND username = ?3 COLLATE BINARY AND deleted_at IS NULL
+      AND NOT EXISTS (SELECT 1 FROM users AS other WHERE other.username = ?1 AND other.id <> ?2)
+    RETURNING username AS name`).bind(name, user.id, user.name).first();
+  if (saved) return { status: 200, name: saved.name };
+  const current = await db.prepare('SELECT username FROM users WHERE id = ? AND deleted_at IS NULL').bind(user.id).first();
+  return { status: 409, error: current?.username === user.name ? '这个用户名已被使用。' : '用户名刚刚发生变化，请刷新后重试。' };
 }
 
 export async function session(request, db, renew = true) {

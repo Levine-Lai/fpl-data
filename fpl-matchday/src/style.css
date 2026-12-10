@@ -43,7 +43,7 @@ a.brand { color: inherit; text-decoration: none; }
 .league-label, .league-join { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-pill); white-space: nowrap; }
 .league-join { background: var(--color-white); color: var(--color-brand); }
 .league-join:hover { background: var(--color-soft); }
-.league-dialog form { display: grid; gap: var(--space-sm); margin-top: var(--space-lg); }
+.league-dialog form, .rename-dialog form { display: grid; gap: var(--space-sm); margin-top: var(--space-lg); }
 .league-dialog #league-preview:empty { display: none; }
 .league-notice { margin-bottom: var(--space-sm); color: var(--color-muted); font-size: var(--text-small); }
 .round-navigation { display: flex; align-items: center; gap: var(--space-xs); }
@@ -61,6 +61,7 @@ a.brand { color: inherit; text-decoration: none; }
 .account-name { max-width: min(29vw, 14rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account a { flex: none; }
 .account .plain { color: var(--color-brand-ink); }
+.account .rename-account { padding-inline: var(--space-sm); font-size: var(--text-small); }
 .account .plain:hover { background: var(--color-brand-shade); }
 .account :focus-visible { outline-color: var(--color-mint); }
 .site-main { max-width: 1200px; margin: 0 auto; padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
@@ -269,7 +270,8 @@ input::placeholder { color: var(--color-muted); }
   .site-main { padding: var(--space-xl) var(--space-lg); }
   .site-bar { min-height: 63px; padding: 0 var(--space-lg); }
   .site-bar { gap: var(--space-sm); }
-  .site-bar:has(.league-actions) { flex-wrap: wrap; padding-block: var(--space-sm); }
+  .site-bar:has(.league-actions, .rename-account) { flex-wrap: wrap; padding-block: var(--space-sm); }
+  .site-bar:has(.rename-account) .account { margin-inline-start: auto; }
   .site-navigation:has(.league-actions) { order: 1; flex: 0 0 100%; }
   .league-actions { font-size: var(--text-small); }
   .site-bar:has(.round-navigation) { flex-wrap: wrap; padding-block: var(--space-sm); }

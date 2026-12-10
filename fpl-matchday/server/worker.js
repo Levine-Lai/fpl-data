@@ -6,7 +6,7 @@ import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
-import { inviteLeague, joinLeague, leagueFor, leaguesFor, leagueSubmissions, newLeagueCode } from './leagues.js';
+import { inviteLeague, joinLeague, leagueFor, leaguesFor, leagueRoster, leagueSubmissions, newLeagueCode } from './leagues.js';
 
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
@@ -305,8 +305,8 @@ async function route(request, env, context) {
         LEFT JOIN league_rounds lr ON lr.round_id = r.id AND lr.league_id = ?
         WHERE r.deadline > ? ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt)
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
-    const results = listing ? (await listing.all()).results : [];
-    return json({ user: { id: user.id, name: user.name, admin }, rounds: results, leagues, leagueId: league?.id ?? 0, leaguesEnabled: enabled, now: Date.now() });
+    const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
+    return json({ user: { id: user.id, name: user.name, admin }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0, leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {
     const input = await payload(request);
@@ -411,11 +411,7 @@ async function route(request, env, context) {
           SELECT 1 FROM json_each(rounds.members) AS member WHERE json_extract(member.value, '$.id') = ?
         )
       )`).bind(`${table[1]}-%`, Date.now(), user.id);
-    const [{ results }, roster] = await Promise.all([query.all(), league
-      ? db.prepare(`SELECT u.id, u.username AS name FROM league_members m
-        JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL WHERE m.league_id = ?`).bind(league.id).all()
-      : null]);
-    const members = roster?.results ?? [];
+    const [{ results }, members] = await Promise.all([query.all(), league ? leagueRoster(db, league.id) : []]);
     const standings = new Map(members.map(({ id, name }) => [id, { name, played: 0, sum: [0n, 1n] }]));
     for (const round of results) {
       const memberIds = new Map(JSON.parse(round.members).map(member => [member.name, member.id]));

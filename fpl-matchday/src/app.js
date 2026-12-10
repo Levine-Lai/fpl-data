@@ -70,8 +70,7 @@ const warmRoundLifetime = 45_000;
 let followGameweek = true;
 if (['standing', 'table'].includes(params.get('view'))) state.tab = 'standing';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
-let standings = null;
-let standingsLastCheck = 0;
+const standingsCache = new Map();
 const expandedStanding = new Set();
 let prepareTimer;
 let preparedSubmission;
@@ -80,6 +79,22 @@ let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
 const seasonStanding = () => state.tab === 'standing' && standingScope === 'season';
+function rememberStandingView() {
+  if (state.demo) return;
+  const url = new URL(location.href);
+  if (state.tab === 'standing') {
+    url.searchParams.set('view', 'standing');
+    if (seasonStanding()) url.searchParams.set('scope', 'all');
+    else url.searchParams.delete('scope');
+    if (!seasonStanding() && state.round?.id && state.round.id !== 'demo') url.searchParams.set('gw', state.round.id);
+    else url.searchParams.delete('gw');
+  } else if (['standing', 'table'].includes(url.searchParams.get('view'))) {
+    url.searchParams.delete('view');
+    url.searchParams.delete('scope');
+    url.searchParams.delete('gw');
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
 const leaguePath = (path, scope = leagueId) =>
   scope === null ? path : `${path}${path.includes('?') ? '&' : '?'}league=${scope}`;
 
@@ -179,7 +194,7 @@ function clearSession() {
   leagueInvite = null;
   try { localStorage.removeItem(leaguePreference); } catch { /* Site preferences are optional. */ }
   followGameweek = true;
-  standings = null;
+  standingsCache.clear();
   expandedStanding.clear();
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null, signup: false });
 }
@@ -236,7 +251,10 @@ async function enter() {
     if (state.user.admin) await refreshAdmin();
     return;
   }
-  const round = defaultRound();
+  const upcoming = defaultRound();
+  const previous = state.tab === 'standing' && !seasonStanding() && state.rounds.find(round => !round.demo && round.id === new URLSearchParams(location.search).get('gw'));
+  const round = previous || upcoming;
+  followGameweek = !previous || previous.id === upcoming?.id;
   if (round) await openRound(round.id);
   else render();
 }
@@ -252,12 +270,9 @@ async function switchLeague(id) {
   let preview;
   try {
     if (!await loadRoundList(id, true)) return;
-    standings = null;
-    standingsLastCheck = 0;
     expandedStanding.clear();
     followGameweek = true;
-    standingScope = 'round';
-    state.tab = 'picks';
+    if (state.tab !== 'standing') state.tab = 'picks';
     state.round = null;
     const round = defaultRound();
     if (round) {
@@ -553,6 +568,7 @@ function prefetchRoundNeighbors(id) {
 async function openRound(id, reuse = false) {
   const request = ++roundRequest;
   const token = state.token;
+  if (token && id !== 'demo' && (leagueId || seasonStanding())) loadStandings(false, id.split('-')[0]);
   const cached = reuse && cachedRound(id);
   if (!cached && id !== state.round?.id) {
     pendingRound = state.rounds.find(round => round.id === id) ?? null;
@@ -601,7 +617,7 @@ async function openRound(id, reuse = false) {
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
   if (state.tab !== 'standing') state.tab = round.cutoffPassed ? 'results' : 'picks';
-  if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings(true);
+  else rememberStandingView();
   render();
   if (round.receipt?.pick_count === null && draftKnown && !round.results) {
     const pickCount = round.snapshot.fixtures.filter(fixture => picks[fixture.id] != null).length;
@@ -746,25 +762,28 @@ function standingSeason() {
   return round?.id.split('-')[0];
 }
 
-function loadStandings(keepCurrent = false) {
-  const season = standingSeason();
-  if (!season) return;
-  const current = keepCurrent && standings?.season === season ? standings : null;
-  const loading = { season, rows: current?.rows ?? null, members: current?.members };
-  standings = loading;
-  standingsLastCheck = Date.now();
+function loadStandings(force = false, season = standingSeason()) {
+  if (!season || !state.token) return;
+  const key = roundCacheKey(season);
+  const current = standingsCache.get(key);
+  if (current?.request || (!force && current && Date.now() - current.checkedAt < 60_000)) return;
+  const loading = { rows: current?.rows ?? null, members: current?.members, checkedAt: Date.now() };
+  standingsCache.set(key, loading);
   const updateTable = () => {
+    if (standingsCache.get(key) !== loading || roundCacheKey(standingSeason()) !== key || pendingRound) return;
     const content = root.querySelector('#standing-content');
-    if (content && standingSeason() === season) content.innerHTML = renderTable();
+    if (!content) return;
+    const focused = document.activeElement?.dataset.key;
+    content.innerHTML = renderTable();
+    if (focused) [...content.querySelectorAll('.standing-player')].find(button => button.dataset.key === focused)?.focus({ preventScroll: true });
   };
-  api(leaguePath(`standings/${season}`)).then(value => {
-    if (standings !== loading) return;
+  loading.request = api(leaguePath(`standings/${season}`), 'GET', undefined, 8_000).then(value => {
     loading.rows = value.standings;
     loading.members = value.members;
-    updateTable();
   }).catch(error => {
-    if (standings !== loading) return;
     loading.error = error.message;
+  }).finally(() => {
+    loading.request = null;
     updateTable();
   });
 }
@@ -772,10 +791,12 @@ function loadStandings(keepCurrent = false) {
 function renderTable() {
   const round = state.round;
   const scope = seasonStanding();
+  const standings = standingsCache.get(roundCacheKey(standingSeason()));
   if (!scope) {
-    if (leagueId && round.id !== 'demo' && standings?.members?.length) {
+    const members = standings?.members ?? warmLeagueLists.get(leagueId)?.data?.listing.members;
+    if (leagueId && round.id !== 'demo' && members?.length) {
       const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
-      const rows = standings.members.map(member => ({
+      const rows = members.map(member => ({
         points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name,
       })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
       return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`, false)}`;
@@ -786,9 +807,9 @@ function renderTable() {
   const season = standingSeason();
   if (!season && !state.demo) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
   const rows = state.demo ? round.results.totals.map(entry => ({ ...entry, played: 1 }))
-    : standings?.season === season ? standings.rows : null;
+    : standings?.rows ?? null;
   if (rows === null) {
-    const error = standings?.season === season ? standings.error : null;
+    const error = standings?.error;
     return `<section class="panel empty"><p>${safe(error || 'Loading standings…')}</p>${error ? '<button class="plain" type="button" data-action="standings-retry">Retry</button>' : ''}</section>`;
   }
   if (!rows.length) return '<section class="panel empty"><p>No finalized gameweeks yet</p></section>';
@@ -1121,6 +1142,7 @@ root.addEventListener('submit', async event => {
       state.user.name = changed.name;
       leagueListingRequest++;
       warmLeagueLists.clear();
+      standingsCache.clear();
       dialog.close();
       state.busy = false;
       render();
@@ -1302,7 +1324,10 @@ root.addEventListener('toggle', event => {
 
 async function chooseRound(id) {
   followGameweek = id === defaultRound()?.id;
-  if (state.tab === 'standing') standingScope = id === 'all' ? 'season' : 'round';
+  if (state.tab === 'standing') {
+    standingScope = id === 'all' ? 'season' : 'round';
+    rememberStandingView();
+  }
   if (pendingRound && (id === 'all' || id === state.round?.id)) {
     roundRequest++;
     pendingRound = null;
@@ -1484,7 +1509,7 @@ root.addEventListener('click', async event => {
     }
     await (state.round ? openRound(state.round.id) : enter()).catch(showError);
   } else if (action === 'standings-retry') {
-    loadStandings();
+    loadStandings(true);
     render();
   } else if (action === 'standing-player') {
     const key = button.dataset.key;
@@ -1496,13 +1521,14 @@ root.addEventListener('click', async event => {
     button.setAttribute('aria-expanded', String(open));
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
+    rememberStandingView();
     const latest = (action === 'results' || (!leagueId && action === 'standing' && !seasonStanding())) && !state.round.cutoffPassed && state.rounds.find(round => !round.demo && round.deadline <= clock());
     if (latest) {
       followGameweek = latest.id === defaultRound()?.id;
       await openRound(latest.id, true).catch(showError);
       return;
     }
-    if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings(true);
+    if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings();
     render();
   }
 });
@@ -1549,7 +1575,7 @@ let lastRoundCheck = 0;
 async function refreshLiveScores(force = false) {
   const previous = state.round;
   if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo || root.querySelector('#rename-dialog[open]')) return;
-  if (state.tab === 'standing' && (leagueId || seasonStanding()) && Date.now() - standingsLastCheck >= 60_000) loadStandings(true);
+  if (state.tab === 'standing' && (leagueId || seasonStanding())) loadStandings();
   if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;
   roundPolling = true;
@@ -1571,14 +1597,14 @@ async function refreshLiveScores(force = false) {
     if (item) Object.assign(item, { deadline: round.deadline, final: round.final });
     if (round.cutoffPassed !== previous.cutoffPassed) {
       state.tab = state.tab === 'picks' ? 'results' : state.tab;
-      if (round.final && seasonStanding()) loadStandings(true);
+      if (round.final && !previous.final && (leagueId || seasonStanding())) loadStandings(true);
       render();
       return;
     } else if (round.deadline !== previous.deadline) {
       const deadline = root.querySelector('.deadline');
       if (deadline) deadline.textContent = `Deadline ${formatDate(round.deadline)}`;
     }
-    if (round.final && seasonStanding()) loadStandings(true);
+    if (round.final && !previous.final && (leagueId || seasonStanding())) loadStandings(true);
     if (round.final !== previous.final || round.resultUpdatedAt !== previous.resultUpdatedAt ||
       (previous.now < round.revealAt && round.now >= round.revealAt)) updateScoreView();
     if (round.final && followGameweek) await advanceGameweek(round, request);

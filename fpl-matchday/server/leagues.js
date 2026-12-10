@@ -19,6 +19,12 @@ export async function leagueFor(db, userId, id) {
     ORDER BY l.migration_round IS NULL, m.joined_at, l.id LIMIT 1`).bind(userId, id, id).first();
 }
 
+export async function leagueRoster(db, id) {
+  const { results } = await db.prepare(`SELECT u.id, u.username AS name FROM league_members m
+    JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL WHERE m.league_id = ?`).bind(id).all();
+  return results;
+}
+
 export async function inviteLeague(db, userId, input) {
   const code = typeof input === 'string' ? input.trim() : '';
   if (!/^[A-Za-z]{6}$/.test(code)) return null;

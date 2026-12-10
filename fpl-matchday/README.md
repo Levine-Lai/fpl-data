@@ -12,6 +12,8 @@ npm run backend
 npm run dev
 ```
 
+新增界面功能时，验收首次打开、直接刷新和切换联赛后的显示。后台刷新数据时保留可用内容，并核对迟到的响应只更新对应联赛和轮次。
+
 用户用自选账号和非空密码注册，注册账号不设名额。每轮按截止前至少保存一个有效选择的账号结算。生产构建使用 `VITE_API_BASE=https://fpl-matchday-api.pages.dev`。`dist/` 发布到 GitHub Pages 的 `/fpl-matchday/` 子目录。API 入口通过 `npx wrangler pages deploy --cwd api-entry --branch main` 发布，使用服务绑定转发到原 Worker 和数据库。
 
 升级旧数据库时先应用 `migrate-open-rounds.sql`。现有数据库部署账号后台前需执行 `migrate-account-deletion.sql`，再通过 Wrangler Secret 配置管理员账号 ID `ADMIN_USER_ID`。后台位于 `?admin=1`。删除账号后会撤销会话并保留已经提交的选人和计分记录。

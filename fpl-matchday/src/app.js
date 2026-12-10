@@ -236,6 +236,8 @@ async function switchLeague(id) {
   roundRequest++;
   pendingRound = null;
   for (const control of root.querySelectorAll('.league-actions :is(select, button)')) control.disabled = true;
+  const likelyRound = defaultRound(warmLeagueLists.get(id)?.data?.listing.rounds ?? []);
+  if (likelyRound) fetchRound(likelyRound.id, true, id).catch(() => {});
   let preview;
   try {
     if (!await loadRoundList(id, true)) return;
@@ -1033,6 +1035,7 @@ async function save() {
       }
       syncPickHighlights();
       prefetchRoundNeighbors(round.id);
+      prefetchOtherLeague().catch(() => {});
     } else {
       render();
     }

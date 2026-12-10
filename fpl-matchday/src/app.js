@@ -4,7 +4,8 @@ import { browserSessionKey, forgetSession, rememberSession, restoreSession } fro
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import crestIndex from './media/club-crests.json';
-import { rules } from './rules.js';
+import { ruleSections } from './rules.js';
+import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -59,12 +60,15 @@ let standingsLastCheck = 0;
 const expandedStanding = new Set();
 let prepareTimer;
 let preparedSubmission;
+const rulesEditor = { open: false, draft: null, loading: false, saving: false, conflict: false, error: '', notice: '' };
+let publishedRules = { text: defaultRules, version: 0 };
+let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
 const seasonStanding = () => state.tab === 'standing' && standingScope === 'season';
 
 async function api(path, method = 'GET', body, timeoutMs) {
   const auth = path === 'signup' || path === 'login';
-  const token = auth ? null : state.token;
+  const token = auth || path === 'rules' ? null : state.token;
   const headers = {};
   if (body) headers['Content-Type'] = auth ? 'text/plain;charset=UTF-8' : 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -133,6 +137,7 @@ function clearSession() {
   preparedSubmission = null;
   warmRounds.clear();
   pendingRound = null;
+  Object.assign(rulesEditor, { open: false, draft: null, loading: false, saving: false, conflict: false, error: '', notice: '' });
   state.privateKey = null;
   adminUsers = null;
   adminError = '';
@@ -198,16 +203,90 @@ function siteHeader() {
   </div></header>`;
 }
 
+function displayPublishedRules(rules) {
+  if (rules.version < publishedRules.version) return;
+  publishedRules = rules;
+  const panel = root.querySelector('.rules-panel');
+  if (panel) panel.innerHTML = ruleSections(rules.text, safe);
+}
+
+function loadPublishedRules() {
+  rulesRequest ??= api('rules', 'GET', undefined, 10_000)
+    .then(rules => {
+      displayPublishedRules(rules);
+      return publishedRules;
+    })
+    .finally(() => { rulesRequest = null; });
+  return rulesRequest;
+}
+
+function renderRulesEditor() {
+  const { open, draft, loading, saving, conflict, error, notice } = rulesEditor;
+  return `<details class="panel admin-rules" id="admin-rules" ${open ? 'open' : ''}>
+    <summary>编辑规则</summary>
+    ${loading ? '<p class="muted" role="status">正在载入规则…</p>' : draft ? `
+      <form id="rules-form">
+        <label class="sr-only" for="rules-text">规则正文</label>
+        <textarea id="rules-text" name="text" rows="13" maxlength="${rulesTextLimit}" required ${saving ? 'readonly' : ''}>${safe(draft.text)}</textarea>
+        <details class="rules-format"><summary>排版</summary><p><code>##</code> 标题 · <code>-</code> 列表 · <code>&gt;</code> 示例 · <code>==文字==</code> 高亮</p></details>
+        <div class="rules-editor-actions">
+          <p class="form-message" role="alert">${safe(error)}</p>
+          <p class="muted" role="status">${safe(notice)}</p>
+          ${conflict ? '<button class="plain" type="button" data-action="rules-reload">重新载入</button>' : ''}
+          <button class="primary" type="submit" ${saving ? 'disabled' : ''}>${saving ? '正在保存…' : '保存规则'}</button>
+        </div>
+      </form>` : error ? `<p class="form-message" role="alert">${safe(error)}</p><button class="plain" type="button" data-action="rules-reload">重试</button>` : ''}
+  </details>`;
+}
+
+async function loadRulesEditor() {
+  if (!adminView || !state.user?.admin || rulesEditor.loading || rulesEditor.saving) return;
+  const token = state.token;
+  Object.assign(rulesEditor, { loading: true, conflict: false, error: '', notice: '' });
+  render();
+  try {
+    const rules = await loadPublishedRules();
+    if (token === state.token) rulesEditor.draft = { ...rules };
+  } catch (error) {
+    if (token === state.token) rulesEditor.error = error.message;
+  } finally {
+    if (token === state.token) {
+      rulesEditor.loading = false;
+      if (adminView && !rulesView()) render();
+    }
+  }
+}
+
+async function saveRulesEditor() {
+  if (!adminView || !state.user?.admin || !rulesEditor.draft || rulesEditor.saving) return;
+  const token = state.token;
+  Object.assign(rulesEditor, { saving: true, conflict: false, error: '', notice: '' });
+  render();
+  try {
+    const saved = await api('admin/rules', 'PUT', rulesEditor.draft, 10_000);
+    displayPublishedRules(saved);
+    if (token === state.token) Object.assign(rulesEditor, { draft: { ...saved }, notice: '已发布' });
+  } catch (error) {
+    if (token === state.token) Object.assign(rulesEditor, { conflict: error.status === 409, error: error.message });
+  } finally {
+    if (token === state.token) {
+      rulesEditor.saving = false;
+      if (adminView && !rulesView()) render();
+    }
+  }
+}
+
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
   root.innerHTML = `${siteHeader()}
   <main class="site-main admin-main" lang="zh-CN">
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
+      ${renderRulesEditor()}
       <p class="admin-error" role="alert">${safe(adminError)}</p>
       ${users ? `<div class="panel table-wrap"><table class="admin-table" aria-label="注册账号">
-        <thead><tr><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已保存球员</th>' : ''}<th scope="col">操作</th></tr></thead>
-        <tbody>${users.map(user => `<tr><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
+        <thead><tr><th class="admin-index" scope="col">序号</th><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已保存球员</th>' : ''}<th scope="col">操作</th></tr></thead>
+        <tbody>${users.map((user, index) => `<tr><td class="admin-index">${index + 1}</td><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
       </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
       <dialog class="panel admin-dialog" aria-labelledby="admin-delete-title">
         <h2 id="admin-delete-title"></h2>
@@ -620,7 +699,10 @@ function gameTab(tab, label) {
 
 function render() {
   if (rulesView()) {
-    root.innerHTML = siteHeader() + rules;
+    root.innerHTML = `${siteHeader()}<main class="site-main rules-main" lang="zh-CN">
+      <h1 id="rules-heading" tabindex="-1">游戏规则</h1>
+      <div class="panel rules-panel">${ruleSections(publishedRules.text, safe)}</div>
+    </main>`;
     return;
   }
   if (!state.user) return state.token ? renderRestoringSession() : renderAuth();
@@ -774,6 +856,11 @@ root.addEventListener('transitionend', event => {
 });
 
 root.addEventListener('submit', async event => {
+  if (event.target.id === 'rules-form') {
+    event.preventDefault();
+    await saveRulesEditor();
+    return;
+  }
   if (event.target.id !== 'auth-form') return;
   event.preventDefault();
   const form = event.target;
@@ -824,11 +911,24 @@ root.addEventListener('submit', async event => {
 });
 
 root.addEventListener('input', event => {
+  if (event.target.id === 'rules-text' && rulesEditor.draft && !rulesEditor.saving) {
+    rulesEditor.draft.text = event.target.value;
+    rulesEditor.notice = '';
+    root.querySelector('.rules-editor-actions [role="status"]').textContent = '';
+    return;
+  }
   if (event.target.id !== 'player-search') return;
   state.query = event.target.value;
   const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
   document.querySelector('#player-list').innerHTML = playerButtons(fixture);
 });
+
+root.addEventListener('toggle', event => {
+  const details = event.target;
+  if (details.id !== 'admin-rules' || !details.isConnected || details.open === rulesEditor.open) return;
+  rulesEditor.open = details.open;
+  if (details.open && !rulesEditor.draft && !rulesEditor.error) loadRulesEditor();
+}, true);
 
 async function chooseRound(id) {
   if (adminView) {
@@ -934,6 +1034,8 @@ root.addEventListener('click', async event => {
     if (focusLabel) (root.querySelector(`.round-arrow[aria-label="${focusLabel}"]:enabled`) ?? root.querySelector('#round-select'))?.focus({ preventScroll: true });
   } else if (action === 'admin-reload') {
     await loadAdminUsers();
+  } else if (action === 'rules-reload') {
+    if (!rulesEditor.draft || confirm('载入最新规则并放弃本次改动？')) await loadRulesEditor();
   } else if (action === 'admin-delete') {
     const user = adminUsers?.find(item => item.id === id);
     if (!user) return;
@@ -1022,6 +1124,7 @@ mobile.addEventListener('change', () => {
 
 window.addEventListener('hashchange', () => {
   render();
+  if (rulesView()) loadPublishedRules().catch(() => {});
   window.scrollTo(0, 0);
   root.querySelector(rulesView() ? '#rules-heading' : '.rules-link')?.focus({ preventScroll: true });
 });
@@ -1104,6 +1207,7 @@ setInterval(refreshLiveScores, 15_000);
 document.addEventListener('visibilitychange', () => refreshLiveScores(true));
 
 render();
+if (rulesView()) loadPublishedRules().catch(() => {});
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}image-cache.js`).catch(() => {});
 }

@@ -190,6 +190,7 @@ input::placeholder { color: var(--color-muted); }
 .rules-panel h2 { margin-bottom: var(--space-sm); }
 .rules-panel ul { margin: 0; padding-inline-start: 1.35em; }
 .rules-panel li + li { margin-top: var(--space-xs); }
+.rules-panel p + :is(p, ul), .rules-panel ul + p:not(.rules-example) { margin-top: var(--space-sm); }
 .rules-panel mark { color: inherit; background: var(--color-gk); padding-inline: .1em; border-radius: .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rules-example { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--radius-sm); background: var(--color-paper); }
 .empty { text-align: center; padding: var(--space-3xl) var(--space-lg); }
@@ -221,12 +222,24 @@ input::placeholder { color: var(--color-muted); }
 .auth-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); margin-top: calc(-1 * var(--space-sm)); }
 .admin-main { max-width: 920px; }
 .admin-main h1 { margin-bottom: var(--space-xl); }
+.admin-rules { margin-bottom: var(--space-lg); padding: var(--space-md) var(--space-lg); }
+.admin-rules summary { cursor: pointer; }
+.admin-rules > :not(summary) { margin-top: var(--space-md); }
+.admin-rules form { display: grid; gap: var(--space-sm); }
+.admin-rules textarea { width: 100%; padding: var(--space-md); border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); color: inherit; font: inherit; font-size: var(--text-small); resize: vertical; }
+.rules-format { color: var(--color-muted); font-size: var(--text-small); }
+.rules-format p { margin-top: var(--space-xs); }
+.rules-format code { font: inherit; }
+.rules-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.rules-editor-actions p:empty { display: none; }
+.rules-editor-actions .primary { margin-inline-start: auto; }
 .admin-error { color: var(--color-error); margin-bottom: var(--space-md); }
 .admin-error:empty { display: none; }
 .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
 .admin-table thead { background: var(--color-soft); }
 .admin-table th, .admin-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
 .admin-table td:last-child, .admin-table thead th:last-child { width: 1%; white-space: nowrap; text-align: right; }
+.admin-table .admin-index { width: 1%; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .admin-table tbody tr + tr { border-top: 1px solid var(--color-line); }
 .admin-danger { color: var(--color-error); }
 .admin-dialog { width: min(calc(100% - 2rem), 460px); color: var(--color-ink); padding: var(--space-xl); }

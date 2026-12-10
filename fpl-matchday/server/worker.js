@@ -5,6 +5,7 @@ import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './f
 import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
+import { defaultRules, rulesTextLimit } from '../rules-content.js';
 
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
@@ -166,7 +167,7 @@ async function settleRound(db, schedule, event, round, now) {
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const failure = (error, status) => json({ error }, status);
 
-async function payload(request) {
+async function payload(request, byteLimit = 4200) {
   const reader = request.body?.getReader();
   if (!reader) return {};
   const decoder = new TextDecoder();
@@ -176,7 +177,7 @@ async function payload(request) {
     const { value, done } = await reader.read();
     if (done) break;
     length += value.byteLength;
-    if (length > 4200) {
+    if (length > byteLimit) {
       await reader.cancel();
       return null;
     }
@@ -198,6 +199,10 @@ async function route(request, env, context) {
     await db.prepare('SELECT id FROM users LIMIT 1').first();
     return json({ ready: true });
   }
+  if (method === 'GET' && pathname === '/api/rules') {
+    const stored = await db.prepare('SELECT text, version FROM game_rules WHERE id = 1').first();
+    return json(stored ?? { text: defaultRules, version: 0 });
+  }
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);
     if (!input) return failure('提交内容有误，请重新填写。', 400);
@@ -215,6 +220,19 @@ async function route(request, env, context) {
   if (method === 'GET' && pathname === '/api/rounds') {
     const { results } = await db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18').all();
     return json({ user: { id: user.id, name: user.name, admin }, rounds: results, now: Date.now() });
+  }
+  if (method === 'PUT' && pathname === '/api/admin/rules') {
+    if (!admin) return failure('当前账号没有后台权限。', 403);
+    const input = await payload(request, rulesTextLimit * 6 + 100);
+    const text = typeof input?.text === 'string' ? input.text.replace(/\r\n?/g, '\n') : '';
+    const version = input?.version;
+    if (!text.trim() || text.length > rulesTextLimit) return failure(`规则正文需为 1–${rulesTextLimit} 字符。`, 400);
+    if (!Number.isSafeInteger(version) || version < 0) return failure('规则版本无效，请重新载入。', 400);
+    const saved = await db.prepare(`INSERT INTO game_rules (id, text, version)
+      SELECT 1, ?2, ?1 + 1 WHERE ?1 = 0 OR EXISTS (SELECT 1 FROM game_rules WHERE id = 1 AND version = ?1)
+      ON CONFLICT(id) DO UPDATE SET text = excluded.text, version = excluded.version
+      WHERE game_rules.version = ?1 RETURNING text, version`).bind(version, text).first();
+    return saved ? json(saved) : failure('规则已在其他页面更新。请复制当前改动，再重新载入。', 409);
   }
   const adminUser = /^\/api\/admin\/users(?:\/([a-f0-9-]{36}))?$/.exec(pathname);
   if (adminUser) {

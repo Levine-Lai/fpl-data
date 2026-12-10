@@ -20,6 +20,12 @@ CREATE TABLE IF NOT EXISTS login_limits (
   PRIMARY KEY (ip_hash, window)
 );
 
+CREATE TABLE IF NOT EXISTS game_rules (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  text TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version >= 1)
+);
+
 CREATE TABLE IF NOT EXISTS rounds (
   id TEXT PRIMARY KEY,
   event INTEGER NOT NULL,

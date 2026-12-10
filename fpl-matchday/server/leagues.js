@@ -1,0 +1,45 @@
+export function newLeagueCode() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0'))
+    .join('').toUpperCase().match(/.{4}/g).join('-');
+}
+
+export async function leaguesFor(db, userId) {
+  const { results } = await db.prepare(`SELECT l.id, l.name, l.capacity, l.created_at AS createdAt
+    FROM league_members m JOIN leagues l ON l.id = m.league_id WHERE m.user_id = ?
+    ORDER BY l.migration_round IS NULL, m.joined_at, l.id`).bind(userId).all();
+  return results;
+}
+
+export async function leagueFor(db, userId, id) {
+  return db.prepare(`SELECT l.id, l.name, l.capacity, l.created_at AS createdAt
+    FROM league_members m JOIN leagues l ON l.id = m.league_id WHERE m.user_id = ? AND (? IS NULL OR l.id = ?)
+    ORDER BY l.migration_round IS NULL, m.joined_at, l.id LIMIT 1`).bind(userId, id, id).first();
+}
+
+export async function inviteLeague(db, userId, input) {
+  const code = typeof input === 'string' ? input.trim().toUpperCase().replace(/[ -]/g, '') : '';
+  if (!/^[A-F0-9]{16}$/.test(code)) return null;
+  return db.prepare(`SELECT l.id, l.name, l.capacity,
+    EXISTS (SELECT 1 FROM league_members WHERE league_id = l.id AND user_id = ?) AS joined,
+    (SELECT COUNT(*) FROM league_members m JOIN users u ON u.id = m.user_id
+      WHERE m.league_id = l.id AND u.deleted_at IS NULL) AS size
+    FROM leagues l WHERE l.code = ?`).bind(userId, code.match(/.{4}/g).join('-')).first();
+}
+
+export async function joinLeague(db, userId, leagueId) {
+  return db.prepare(`INSERT INTO league_members (league_id, user_id, joined_at)
+    SELECT l.id, ?, ? FROM leagues l WHERE l.id = ?
+      AND EXISTS (SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL)
+      AND (l.capacity IS NULL OR (SELECT COUNT(*) FROM league_members m
+        JOIN users u ON u.id = m.user_id WHERE m.league_id = l.id AND u.deleted_at IS NULL) < l.capacity)
+      AND (l.migration_round IS NULL OR NOT EXISTS (
+        SELECT 1 FROM league_members m JOIN leagues old ON old.id = m.league_id
+        WHERE m.user_id = ? AND old.migration_round IS NOT NULL))
+    ON CONFLICT DO NOTHING`).bind(userId, Date.now(), leagueId, userId, userId).run();
+}
+
+export function leagueSubmissions(leagueId) {
+  return leagueId
+    ? { table: 'league_submissions', scope: 'AND league_id = ?', args: [leagueId] }
+    : { table: 'submissions', scope: '', args: [] };
+}

@@ -28,7 +28,8 @@ export async function openSubmissions(rows, round) {
     try {
       const decoded = await timelockDecrypt(row.ciphertext, network);
       const payload = JSON.parse(decoded.toString('utf8'));
-      if (payload.round === round.id && payload.user === row.user_id) return [row.user_id, payload.picks];
+      const league = row.legacy ? null : round.league_id ?? null;
+      if (payload.round === round.id && payload.user === row.user_id && (payload.league ?? null) === league) return [row.user_id, payload.picks];
     } catch {
       // A malformed envelope is equivalent to leaving the fixtures empty.
     }

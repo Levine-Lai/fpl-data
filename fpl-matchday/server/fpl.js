@@ -116,10 +116,10 @@ async function startingFixtures(player) {
   return history;
 }
 
-export function confirmedRound(event, snapshot, matches) {
+export function confirmedRound(event, snapshot, matches, interested) {
   return Boolean(event.finished && event.data_checked && snapshot.fixtures.every(({ id }) => {
     const match = matches[id];
     return match?.void || (match?.status === 'finished' && match.points &&
-      Object.values(match.points).every(line => line.sub !== null || line.base === 0));
+      Object.entries(match.points).every(([player, line]) => (interested && !interested.has(Number(player))) || line.sub !== null || line.base === 0));
   }));
 }

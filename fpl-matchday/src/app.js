@@ -359,7 +359,7 @@ function editorFooter(fixture) {
 
 function editor(fixture) {
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
-    <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search players" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
+    <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     ${editorFooter(fixture)}
     ${state.round.receipt && !state.draftKnown ? '<div class="editor-alert">This pick predates private sync. <button class="plain" type="button" data-action="replace">Replace picks</button></div>' : ''}

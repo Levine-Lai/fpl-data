@@ -21,8 +21,7 @@
   --color-error: oklch(47% .2 12);
   --color-brand-ink: oklch(95% .043 323);
   --color-pitch: oklch(49% .188 321);
-  --font-display: 'Times New Roman', 'Songti SC', SimSun, serif;
-  --font-ui: 'Times New Roman', 'Songti SC', SimSun, serif;
+  --font-ui: Montserrat, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --space-xs: .25rem;
   --space-sm: .5rem;
   --space-md: .75rem;

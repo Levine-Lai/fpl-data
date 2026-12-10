@@ -1,6 +1,9 @@
+import { randomInt } from 'node:crypto';
+
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 export function newLeagueCode() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0'))
-    .join('').toUpperCase().match(/.{4}/g).join('-');
+  return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
 
 export async function leaguesFor(db, userId) {
@@ -17,13 +20,13 @@ export async function leagueFor(db, userId, id) {
 }
 
 export async function inviteLeague(db, userId, input) {
-  const code = typeof input === 'string' ? input.trim().toUpperCase().replace(/[ -]/g, '') : '';
-  if (!/^[A-F0-9]{16}$/.test(code)) return null;
+  const code = typeof input === 'string' ? input.trim() : '';
+  if (!/^[A-Za-z]{6}$/.test(code)) return null;
   return db.prepare(`SELECT l.id, l.name, l.capacity,
     EXISTS (SELECT 1 FROM league_members WHERE league_id = l.id AND user_id = ?) AS joined,
     (SELECT COUNT(*) FROM league_members m JOIN users u ON u.id = m.user_id
       WHERE m.league_id = l.id AND u.deleted_at IS NULL) AS size
-    FROM leagues l WHERE l.code = ?`).bind(userId, code.match(/.{4}/g).join('-')).first();
+    FROM leagues l WHERE l.code = ?`).bind(userId, code.toUpperCase()).first();
 }
 
 export async function joinLeague(db, userId, leagueId) {

@@ -58,7 +58,7 @@ let leagueListingRequest = 0;
 const leaguePreference = 'matchday-v1:league';
 try {
   const saved = localStorage.getItem(leaguePreference);
-  if (saved !== null && /^\d{1,9}$/.test(saved)) leagueId = Number(saved);
+  if (saved !== null && /^[1-9]\d{0,8}$/.test(saved)) leagueId = Number(saved);
 } catch { /* Selecting a league still works for this visit. */ }
 let leagueInvite = null;
 let roundRequest = 0;
@@ -185,9 +185,11 @@ async function loadRoundList(scope = leagueId) {
   leaguesEnabled = listing.leaguesEnabled ?? false;
   leagueId = listing.leagueId ?? null;
   try {
-    if (leagueId !== null && leaguesEnabled) localStorage.setItem(leaguePreference, String(leagueId));
+    if (leagueId && leaguesEnabled) localStorage.setItem(leaguePreference, String(leagueId));
+    else localStorage.removeItem(leaguePreference);
   } catch { /* Site preferences are optional. */ }
-  state.rounds = [...listing.rounds, { id: 'demo', event: 12, deadline: 0, demo: true }];
+  state.rounds = [...listing.rounds];
+  if (!leaguesEnabled || state.rounds.length) state.rounds.push({ id: 'demo', event: 12, deadline: 0, demo: true });
   state.timeOffset = listing.now - Date.now();
   return true;
 }
@@ -259,13 +261,11 @@ function accountMenu() {
 
 function siteHeader() {
   const brand = `${mark()} Chosen 1`;
-  const leagueName = leagues.find(league => league.id === leagueId)?.name ?? (leagues.length ? '历史赛果' : '还未加入联赛');
   const leagueMenu = state.user && !state.demo && !adminView && !rulesView() ? `
     <div class="league-actions">
       ${leagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
         ${leagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
-        <option value="0" ${leagueId === 0 ? 'selected' : ''}>历史赛果</option>
-      </select></span>` : `<span class="league-label">${safe(leagueName)}</span>`}
+      </select></span>` : '<span class="league-label">还未加入联赛</span>'}
       <button class="league-join" type="button" data-action="league-join-open" ${state.busy ? 'disabled' : ''}>加入联赛</button>
     </div>` : '';
   return `<header class="site-head"><div class="site-bar">
@@ -276,7 +276,7 @@ function siteHeader() {
     <h2 id="league-dialog-title">加入联赛</h2>
     <form id="league-join-form">
       <label class="sr-only" for="league-code">联赛码</label>
-      <input id="league-code" name="code" placeholder="联赛码" maxlength="32" autocomplete="off" required>
+      <input id="league-code" name="code" placeholder="6 位英文字母" pattern="[A-Za-z]{6}" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
       <p id="league-preview"></p>
       <p class="form-message" id="league-error" role="alert"></p>
       <div class="admin-dialog-actions"><button class="plain" type="button" data-action="league-join-cancel">取消</button><button class="primary" type="submit">继续</button></div>
@@ -804,7 +804,7 @@ function render() {
     <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${!cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty"><p role="status">Loading GW${round.event}…</p></section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
     ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
-  </div>` : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
+  </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
 function pendingPick(fixture) {

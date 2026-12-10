@@ -260,17 +260,15 @@ async function route(request, env, context) {
   const askedLeague = leagueParam === null ? null : Number(leagueParam);
   if (method === 'GET' && pathname === '/api/rounds') {
     const leagues = await leaguesFor(db, user.id);
-    const league = askedLeague === null ? leagues[0] : leagues.find(item => item.id === askedLeague);
+    const league = askedLeague ? leagues.find(item => item.id === askedLeague) : leagues[0];
     if (askedLeague && !league) return failure('请先加入该联赛。', 403);
     const enabled = Boolean(league) || Boolean(await db.prepare('SELECT id FROM leagues LIMIT 1').first());
     const listing = league
       ? db.prepare(`SELECT r.id, r.event, r.deadline, COALESCE(lr.final, 0) AS final FROM rounds r
         LEFT JOIN league_rounds lr ON lr.round_id = r.id AND lr.league_id = ?
         WHERE r.deadline > ? ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt)
-      : enabled ? db.prepare(`SELECT id, event, deadline, final FROM rounds
-        WHERE deadline <= (SELECT MIN(created_at) FROM leagues) ORDER BY deadline DESC LIMIT 18`)
-        : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
-    const { results } = await listing.all();
+      : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
+    const results = listing ? (await listing.all()).results : [];
     return json({ user: { id: user.id, name: user.name, admin }, rounds: results, leagues, leagueId: league?.id ?? 0, leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {
@@ -294,10 +292,15 @@ async function route(request, env, context) {
     if (!name || name.length > 24 || (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) {
       return failure('请填写联赛名和有效人数上限。', 400);
     }
-    const code = newLeagueCode();
-    const league = await db.prepare(`INSERT INTO leagues (name, code, capacity, created_at)
-      VALUES (?, ?, ?, ?) ON CONFLICT(name) DO NOTHING RETURNING name, code`).bind(name, code, capacity, Date.now()).first();
-    return league ? json(league) : failure('这个联赛名已存在。', 409);
+    const insert = db.prepare(`INSERT INTO leagues (name, code, capacity, created_at)
+      VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING name, code`);
+    const existing = db.prepare('SELECT id FROM leagues WHERE name = ?').bind(name);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const league = await insert.bind(name, newLeagueCode(), capacity, Date.now()).first();
+      if (league) return json(league);
+      if (await existing.first()) return failure('这个联赛名已存在。', 409);
+    }
+    return failure('联赛码生成失败，请重试。', 503);
   }
   if (method === 'PUT' && pathname === '/api/admin/rules') {
     if (!admin) return failure('当前账号没有后台权限。', 403);
@@ -354,8 +357,10 @@ async function route(request, env, context) {
       return json({ ok: true });
     }
   }
-  const league = askedLeague === 0 ? null : await leagueFor(db, user.id, askedLeague);
-  if (askedLeague && !league) return failure('请先加入该联赛。', 403);
+  const league = await leagueFor(db, user.id, askedLeague || null);
+  if (!league && (askedLeague || await db.prepare('SELECT id FROM leagues LIMIT 1').first())) {
+    return failure('请先加入联赛。', 403);
+  }
   const table = /^\/api\/standings\/(\d{4})$/.exec(pathname);
   if (method === 'GET' && table) {
     const query = league ? db.prepare(`SELECT lr.members, json_extract(lr.results, '$.scoreboard.totals') AS totals

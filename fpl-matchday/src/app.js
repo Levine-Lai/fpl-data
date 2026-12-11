@@ -1095,7 +1095,10 @@ function gameTab(tab, label) {
 
 function renderPickCount(round) {
   const fixtures = round.snapshot.fixtures;
-  const selected = fixtures.filter(fixture => state.picks[fixture.id] != null).length;
+  const savedCount = round.receipt?.pick_count;
+  const selected = !state.draftKnown && Number.isInteger(savedCount)
+    ? savedCount
+    : fixtures.filter(fixture => state.picks[fixture.id] != null).length;
   const complete = fixtures.length > 0 && selected === fixtures.length;
   return `<span class="select-count${complete ? ' complete' : ''}"><b>${selected}</b> / ${fixtures.length}</span>`;
 }
@@ -1831,6 +1834,7 @@ root.addEventListener('click', async event => {
 });
 
 mobile.addEventListener('change', () => {
+  if (adminView) return;
   if (!mobile.matches && state.round && state.editor === null) state.editor = state.round.snapshot.fixtures[0]?.id;
   render();
 });

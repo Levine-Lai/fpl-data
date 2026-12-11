@@ -962,7 +962,7 @@ function renderLeagueRanking(match, self) {
   const rows = match.entries.flatMap((entry, slot) => entry.player == null ? [] : [{
     entry, slot, ...leagueFixtureScore(match, entry, counts.get(entry.player)),
   }]).sort((a, b) => {
-    if (a.points === null || b.points === null) return Number(a.points === null) - Number(b.points === null) || a.entry.name.localeCompare(b.entry.name);
+    if (!match.scored) return a.entry.name.localeCompare(b.entry.name);
     return b.points - a.points || a.entry.name.localeCompare(b.entry.name);
   });
   if (!rows.length) return '<p class="muted league-empty">No picks</p>';
@@ -975,7 +975,7 @@ function renderLeagueRanking(match, self) {
       previous = points;
       const player = playerFor(entry.player);
       const mine = self?.slot === undefined ? entry.name === self?.name : slot === self.slot;
-      return `<tr class="${status}"><td>${points === null ? '—' : rank}</td>
+      return `<tr class="${status}"><td>${match.scored ? rank : '—'}</td>
         <th scope="row"><span class="result-participant"><bdi title="${safe(entry.name)}">${safe(entry.name)}</bdi>${mine ? '<span class="result-me">我</span>' : ''}</span></th>
         <td><button type="button" class="result-footballer" data-action="result-score" data-slot="${slot}"
           aria-haspopup="dialog" aria-label="查看 ${safe(entry.name)} 的 ${safe(player?.name ?? '球员')} 得分">

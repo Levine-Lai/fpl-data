@@ -76,6 +76,8 @@ if (params.get('view') === 'result') state.tab = 'results';
 let standingScope = params.get('scope') === 'all' || params.get('view') === 'table' ? 'season' : 'round';
 const standingsCache = new Map();
 const expandedStanding = new Set();
+const expandedResults = new Set();
+let resultMode = params.get('resultView') === 'league' ? 'league' : 'personal';
 let prepareTimer;
 let preparedSubmission;
 const rulesEditor = { open: false, draft: null, loading: false, saving: false, conflict: false, error: '', notice: '' };
@@ -91,12 +93,15 @@ function rememberGameweekView() {
     else url.searchParams.set('view', state.tab === 'results' ? 'result' : 'standing');
     if (seasonStanding()) url.searchParams.set('scope', 'all');
     else url.searchParams.delete('scope');
+    if (state.tab === 'results' && resultMode === 'league') url.searchParams.set('resultView', 'league');
+    else url.searchParams.delete('resultView');
     if (!seasonStanding() && state.round?.id && state.round.id !== 'demo') url.searchParams.set('gw', state.round.id);
     else url.searchParams.delete('gw');
   } else if (['standing', 'table', 'result'].includes(url.searchParams.get('view'))) {
     url.searchParams.delete('view');
     url.searchParams.delete('scope');
     url.searchParams.delete('gw');
+    url.searchParams.delete('resultView');
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
@@ -204,6 +209,7 @@ function clearSession() {
   followGameweek = true;
   standingsCache.clear();
   expandedStanding.clear();
+  expandedResults.clear();
   Object.assign(state, { token: null, user: null, rounds: [], round: null, message: '', picks: {}, editor: null, pending: null, signup: false });
 }
 
@@ -282,6 +288,7 @@ async function switchLeague(id, joined = false) {
   roundRequest++;
   pendingRound = null;
   for (const control of root.querySelectorAll('.league-actions :is(select, button)')) control.disabled = true;
+  root.insertAdjacentHTML('beforeend', `<div class="league-loading" role="status">${loadingIndicator('Loading league…')}</div>`);
   const selectedRound = !joined ? state.round?.id : null;
   const likelyRounds = warmLeagueLists.get(id)?.data?.listing.rounds ?? [];
   const likelyRound = likelyRounds.find(round => round.id === selectedRound) ?? defaultRound(likelyRounds);
@@ -380,12 +387,12 @@ function siteHeader() {
   const leagueMenu = state.user && !state.demo && !adminView && !rulesView() ? `
     <div class="league-actions">
       ${leagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
-        ${leagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}${league.joined === 0 ? ' · Watch' : ''}</option>`).join('')}
+        ${leagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
       </select></span>` : '<span class="league-label">还未加入联赛</span>'}
       <button class="league-join" type="button" data-action="league-join-open" ${state.busy ? 'disabled' : ''}>加入联赛</button>
     </div>` : '';
   return `<header class="site-head"><div class="site-bar">
-    ${rulesView() ? `<a class="brand" href="#">${brand}</a>` : `<div class="brand">${brand}</div>`}
+    <a class="brand" href="./" aria-label="Chosen 1 首页">${brand}</a>
     <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a>${leagueMenu}</nav>
     ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
   </div></header>${rename}${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
@@ -686,7 +693,7 @@ async function openRound(id, reuse = false, fresh = null) {
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><div class="brand">${mark()} Chosen 1</div><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()} Chosen 1</a><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
@@ -702,10 +709,14 @@ function renderAuth() {
     </form></section></main>`;
 }
 
+function loadingIndicator(label) {
+  return `<span class="loading-spinner" aria-hidden="true"></span><span class="sr-only">${safe(label)}</span>`;
+}
+
 function renderRestoringSession() {
   const message = state.message;
   root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN"><section class="panel empty">
-    <p role="status">${message ? '暂时无法连接，请重试。' : '加载中…'}</p>
+    <p role="status">${message ? '暂时无法连接，请重试。' : loadingIndicator('加载中…')}</p>
     ${message ? '<button class="plain" type="button" data-action="refresh">重试</button><button class="plain" type="button" data-action="logout">退出登录</button>' : ''}
   </section></main>`;
 }
@@ -900,57 +911,86 @@ function standingDetails(row, id, open) {
   return `<tr class="standing-detail${open ? ' is-open' : ''}" aria-hidden="${!open}"><td colspan="3"><div class="standing-drawer" id="${id}"><div><ul class="standing-contributions">${items}</ul></div></div></td></tr>`;
 }
 
-function calculation(source) {
-  const adjusted = score(source.points);
-  if (source.boosted) return `${score(source.base * 4)} × 1.5 = ${adjusted}`;
-  return source.subPending ? `${adjusted} · Start pending` : adjusted;
+function fixturePoints(match, entry) {
+  return match.void ? 0 : match.scored ? entry.points ?? (entry.earned + entry.bonus) : null;
 }
 
-function pickCalculation(entry) {
-  const choice = entry.choice;
-  if (!choice) return `<span>${score(entry.earned)}</span>`;
-  if (choice.count === 1) return `<span>${calculation(choice)}</span>`;
-  const adjustment = choice.boosted || choice.subPending ? `<span>${calculation(choice)}</span>` : '';
-  return `${adjustment}<span>${score(choice.points)}*同时被选中=${score(0)}</span>`;
+function fixturePickClass(match, entry, count) {
+  return match.void || (entry.choice?.count ?? count) > 1 ? 'collision-pick' : 'valid-pick';
 }
 
-function renderShares(shares) {
-  if (!shares.length) return '';
-  return `<ul class="score-lines">${shares.map(source => {
-    const player = playerFor(source.player);
-    const result = score(source.amount);
-    const equal = source.points * 10 % (source.divisor * 4) === 0 ? '=' : '≈';
-    const split = source.divisor ? `${score(source.points)} ÷ ${source.divisor} ${equal} ${result}` : result;
-    return `<li><span class="score-source-name" title="${safe(player?.fullName ?? player?.name)}">${safe(player?.name ?? '—')}</span>${source.boosted || source.subPending ? `<span>${calculation(source)}</span>` : ''}<span>${split}</span></li>`;
-  }).join('')}</ul>`;
+function resultSelf(result) {
+  return result?.totals.find(row => row.isSelf) ?? (state.demo ? result?.totals[0] : undefined);
 }
 
-function matchTotal(total, parts = [], capped = false) {
-  const terms = parts.length > 1 || capped ? parts : [];
-  const expression = terms.map((points, index) => {
-    if (!index) return score(points);
-    return `${points < 0 ? ' − ' : ' + '}${score(Math.abs(points))}`;
-  }).join('');
-  const tenths = points => Math.round(Number(score(points).replaceAll(',', '')) * 10);
-  const approximate = !capped && parts.reduce((sum, points) => sum + tenths(points), 0) !== tenths(total ?? 0);
-  const formula = capped ? `（${expression}）· Max cap` : `${expression}${approximate ? ' ≈' : ''}`;
-  return `<div class="match-total">${expression ? `<span>${formula}</span>` : ''}<strong><span class="sr-only">Total </span>${total === null ? '—' : score(total)}</strong></div>`;
+function ownMatchEntry(match, self) {
+  return self?.slot === undefined ? match.entries.find(entry => entry.name === self?.name) : match.entries[self.slot];
 }
 
-function renderResultEntry(entry, match, pickCount, eager) {
-  const count = entry.choice?.count ?? pickCount;
-  const status = count === 1 ? 'valid-pick' : count > 1 ? 'collision-pick' : '';
-  const name = `<bdi class="participant-name muted" title="${safe(entry.name)}">${safe(entry.name)}</bdi>`;
-  if (entry.player === null && !entry.auto) return `<article class="result-entry no-pick"><div class="result-entry-body">${name}<span class="muted">No pick</span></div>${matchTotal(0)}</article>`;
-  const player = playerFor(entry.player);
-  const shares = (entry.choice?.count === 1 ? match.shares ?? [] : []).map(source => ({ ...source, amount: source.points / source.divisor }));
-  if (!entry.choice && entry.bonus) shares.push({ player: entry.from, amount: entry.bonus });
-  const total = match.scored ? matchTotal(entry.points ?? (entry.earned + entry.bonus), [entry.earned, ...shares.map(source => source.amount)], entry.capped) : matchTotal(null);
-  return `<article class="result-entry ${status}"><div class="result-entry-body">${name}
-    ${portrait(player, eager)}<div class="result-pick"><strong title="${safe(player?.fullName ?? player?.name)}">${safe(player?.name ?? '—')}${entry.auto ? ' <small>Auto</small>' : ''}</strong>
-    ${!match.scored && status ? `<span class="sr-only">${count === 1 ? 'Unique pick' : 'Shared pick'}</span>` : ''}
-    ${match.scored ? pickCalculation(entry) : ''}</div>
-    ${match.scored ? renderShares(shares) : ''}</div>${total}</article>`;
+function renderPersonalResult(result, self) {
+  const picks = result.matches.flatMap(match => {
+    const entry = ownMatchEntry(match, self);
+    if (entry?.player == null) return [];
+    const player = playerFor(entry.player);
+    const count = match.entries.filter(other => other.player === entry.player).length;
+    const status = fixturePickClass(match, entry, count);
+    const points = fixturePoints(match, entry);
+    return [{ player, status, points }];
+  });
+  if (!picks.length) return '<section class="panel empty"><p>No picks this gameweek</p></section>';
+  return `<div class="personal-results">${picks.map(({ player, status, points }, index) => `
+    <article class="personal-pick ${status}" title="${safe(player?.fullName ?? player?.name)}">
+      <span class="sr-only">${safe(player?.name)} · ${status === 'valid-pick' ? 'Valid pick' : 'Invalid pick'}</span>
+      ${portrait(player, index < 5)}
+      <div class="match-total"><strong><span class="sr-only">Total </span>${points === null ? '—' : score(points)}</strong></div>
+    </article>`).join('')}</div>`;
+}
+
+function renderLeagueRanking(match, self) {
+  if (match.void) return '<p class="muted league-empty">Postponed</p>';
+  const counts = new Map();
+  for (const entry of match.entries) {
+    if (entry.player != null) counts.set(entry.player, (counts.get(entry.player) ?? 0) + 1);
+  }
+  const rows = match.entries.flatMap((entry, slot) => entry.player == null ? [] : [{
+    entry, slot, points: fixturePoints(match, entry),
+  }]).sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || a.entry.name.localeCompare(b.entry.name));
+  if (!rows.length) return '<p class="muted league-empty">No picks</p>';
+  let rank = 0;
+  let previous;
+  return `<table class="result-ranking">
+    <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">Pick</th><th scope="col">Pts</th></tr></thead>
+    <tbody>${rows.map(({ entry, slot, points }, index) => {
+      if (points !== previous) rank = index + 1;
+      previous = points;
+      const player = playerFor(entry.player);
+      const mine = self?.slot === undefined ? entry.name === self?.name : slot === self.slot;
+      const status = fixturePickClass(match, entry, counts.get(entry.player));
+      return `<tr class="${status}"><td>${points === null ? '—' : rank}</td>
+        <th scope="row"><span class="result-participant"><bdi title="${safe(entry.name)}">${safe(entry.name)}</bdi>${mine ? '<span class="result-me">我</span>' : ''}</span></th>
+        <td><span class="result-footballer">${portrait(player)}<span title="${safe(player?.fullName ?? player?.name)}">${safe(player?.name ?? '—')}</span></span></td>
+        <td class="league-result-score">${points === null ? '—' : score(points)}</td></tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+const resultFixtureKey = fixture => roundCacheKey(`${state.round.id}/${fixture}`);
+
+function renderLeagueResult(result, self) {
+  return `<div class="match-results">${result.matches.map(match => {
+    const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
+    if (!fixture) return '';
+    const [home, away] = fixture.teams.map(teamFor);
+    const open = expandedResults.has(resultFixtureKey(match.fixture));
+    return `<details class="panel result-fixture" data-result-fixture="${match.fixture}" ${open ? 'open' : ''}>
+      <summary class="result-summary">
+        <span class="result-team">${crest(home)}<span>${safe(home.name)}</span></span>
+        <span class="muted">vs</span>
+        <span class="result-team">${crest(away)}<span>${safe(away.name)}</span></span>
+      </summary>
+      <div class="result-rankings">${open ? renderLeagueRanking(match, self) : ''}</div>
+    </details>`;
+  }).join('')}</div>`;
 }
 
 function scoreStatus(round) {
@@ -968,22 +1008,23 @@ function resultWaiting(round, allowRefresh = false) {
   const empty = round.final || round.results?.totals.length === 0;
   const message = round.privateResult ? 'This gameweek was limited to its test group'
     : empty ? 'No submissions' : waiting ? `Picks reveal ${formatDate(reveal)}` : 'Revealing picks';
-  return `<section class="panel empty"><p>${safe(message)}</p>${allowRefresh && !waiting && !empty && !round.privateResult ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
+  const revealing = allowRefresh && !waiting && !empty && !round.privateResult;
+  return `<section class="panel empty">${revealing ? `<div class="result-loading" role="status">${loadingIndicator(message)}</div>` : `<p>${safe(message)}</p>`}
+    ${revealing ? '<button class="plain" type="button" data-action="refresh">Refresh</button>' : ''}</section>`;
 }
 
 function renderMatchday() {
   const result = state.round.results;
-  if (!result?.totals.length) return resultWaiting(state.round, true);
-  return `${scoreStatus(state.round)}<div class="match-results">${result.matches.map((match, index) => {
-      const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
-      const [home, away] = fixture.teams.map(teamFor);
-      const selectionCounts = new Map();
-      for (const { player } of match.entries) {
-        if (player != null) selectionCounts.set(player, (selectionCounts.get(player) ?? 0) + 1);
-      }
-      return `<section class="panel result"><h2 aria-label="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span>vs</span>${crest(away)}</h2>
-      ${match.void ? '<p class="muted">Postponed</p>' : `<div class="result-entries" style="--result-count:${Math.max(1, match.entries.length)}" data-fixture="${match.fixture}" aria-label="${safe(home.name)} vs ${safe(away.name)} picks" tabindex="0">${match.entries.map(entry => renderResultEntry(entry, match, selectionCounts.get(entry.player), index === 0)).join('')}</div>`}</section>`;
-    }).join('')}</div>`;
+  const self = resultSelf(result);
+  const personalAvailable = canPick || Boolean(self);
+  const personal = personalAvailable && resultMode === 'personal';
+  const toggle = personalAvailable ? `<div class="result-modes" role="group" aria-label="Result view">
+    <button type="button" class="nav-button${personal ? ' active' : ''}" data-action="result-personal" aria-pressed="${personal}">Personal</button>
+    <button type="button" class="nav-button${personal ? '' : ' active'}" data-action="result-league" aria-pressed="${!personal}">League</button>
+  </div>` : '';
+  const body = !result?.totals.length ? resultWaiting(state.round, true)
+    : personal ? renderPersonalResult(result, self) : renderLeagueResult(result, self);
+  return `<div class="result-toolbar">${toggle}${scoreStatus(state.round)}</div>${body}`;
 }
 
 function roundPicker() {
@@ -1023,7 +1064,7 @@ function render() {
   <main class="site-main">${round ? `<h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
   <div class="gameweek-layout">
     <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
-    <div class="gameweek-content">${pendingRound ? `<section class="panel empty"><p role="status">Loading GW${round.event}…</p></section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
+    <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
     ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
@@ -1393,6 +1434,21 @@ root.addEventListener('input', event => {
 root.addEventListener('toggle', event => {
   const details = event.target;
   if (!details.isConnected) return;
+  if (details.dataset.resultFixture) {
+    const fixture = Number(details.dataset.resultFixture);
+    const key = resultFixtureKey(fixture);
+    if (expandedResults.has(key) === details.open) return;
+    const content = details.querySelector('.result-rankings');
+    if (details.open) {
+      const result = state.round.results;
+      expandedResults.add(key);
+      content.innerHTML = renderLeagueRanking(result.matches.find(match => match.fixture === fixture), resultSelf(result));
+    } else {
+      expandedResults.delete(key);
+      content.replaceChildren();
+    }
+    return;
+  }
   if (details.id === 'admin-leagues') {
     if (details.open === adminLeagueDirectory.open) return;
     adminLeagueDirectory.open = details.open;
@@ -1615,6 +1671,10 @@ root.addEventListener('click', async event => {
     detail.classList.toggle('is-open', open);
     detail.setAttribute('aria-hidden', String(!open));
     button.setAttribute('aria-expanded', String(open));
+  } else if (action === 'result-personal' || action === 'result-league') {
+    resultMode = action === 'result-personal' ? 'personal' : 'league';
+    rememberGameweekView();
+    updateScoreView();
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
     state.tab = action;
     followGameweek = action !== 'results' && state.round.id === defaultRound()?.id;
@@ -1659,13 +1719,12 @@ function updateScoreView() {
   }
   const result = root.querySelector('#result-content');
   if (!result) return;
-  const scroll = new Map([...result.querySelectorAll('.result-entries')].map(row => [row.dataset.fixture, row.scrollLeft]));
-  const focused = document.activeElement?.classList.contains('result-entries') ? document.activeElement.dataset.fixture : null;
+  const focused = result.contains(document.activeElement) ? document.activeElement : null;
+  const action = focused?.dataset.action;
+  const fixture = focused?.closest('[data-result-fixture]')?.dataset.resultFixture;
   result.innerHTML = renderMatchday();
-  for (const row of result.querySelectorAll('.result-entries')) {
-    row.scrollLeft = scroll.get(row.dataset.fixture) ?? 0;
-    if (row.dataset.fixture === focused) row.focus({ preventScroll: true });
-  }
+  if (fixture) result.querySelector(`[data-result-fixture="${fixture}"] summary`)?.focus({ preventScroll: true });
+  else if (action) result.querySelector(`[data-action="${action}"]`)?.focus({ preventScroll: true });
 }
 
 let roundPolling = false;

@@ -535,10 +535,24 @@ function renderAdmin() {
         </form>
       </details>
       <p class="admin-error" role="alert">${safe(adminError)}</p>
+      <p class="admin-notice" id="admin-password-notice" role="status"></p>
       ${users ? `<div class="panel table-wrap"><table class="admin-table" aria-label="注册账号">
         <thead><tr><th class="admin-index" scope="col">序号</th><th scope="col">注册账号</th>${adminRoundId ? '<th scope="col">已保存球员</th>' : ''}<th scope="col">操作</th></tr></thead>
-        <tbody>${users.map((user, index) => `<tr><td class="admin-index">${index + 1}</td><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td>${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}</td></tr>`).join('')}</tbody>
+        <tbody>${users.map((user, index) => `<tr><td class="admin-index">${index + 1}</td><th scope="row"><bdi>${safe(user.name)}</bdi></th>${adminRoundId ? `<td>${user.pickCount ?? '待同步'}</td>` : ''}<td><div class="admin-account-actions">
+          <button class="plain" type="button" data-action="admin-reset-open" data-id="${safe(user.id)}">重置密码</button>
+          ${user.id === state.user.id ? '<span class="muted">当前账号</span>' : `<button class="plain admin-danger" type="button" data-action="admin-delete" data-id="${safe(user.id)}">删除</button>`}
+        </div></td></tr>`).join('')}</tbody>
       </table></div>` : adminError ? '<button class="plain" type="button" data-action="admin-reload">重试</button>' : '<p class="panel empty">正在加载账号…</p>'}
+      <dialog class="panel admin-dialog" id="admin-password-dialog" aria-labelledby="admin-password-title" aria-describedby="admin-password-impact">
+        <h2 id="admin-password-title"></h2>
+        <p id="admin-password-impact">重置后需重新登录。已提交的阵容和成绩保留，未截止的旧阵容无法用新密码解锁。</p>
+        <form id="admin-password-form">
+          <label>新密码<input name="password" type="password" autocomplete="new-password" required autofocus></label>
+          <label>确认新密码<input name="confirmPassword" type="password" autocomplete="new-password" required></label>
+          <p class="form-message" id="admin-password-error" role="alert"></p>
+          <div class="admin-dialog-actions"><button class="plain" type="button" data-action="admin-cancel">取消</button><button class="primary" type="submit">确认重置</button></div>
+        </form>
+      </dialog>
       <dialog class="panel admin-dialog" id="admin-delete-dialog" aria-labelledby="admin-delete-title">
         <h2 id="admin-delete-title"></h2>
         <p>账号将无法再登录，已有比赛记录保留。</p>
@@ -656,7 +670,7 @@ async function openRound(id, reuse = false, fresh = null) {
     try {
       picks = await restoreDraft(round.receipt.private_draft, state.privateKey, localDraftKey);
       draftKnown = true;
-    } catch { message = 'Could not open saved picks. Sign in again.'; }
+    } catch { message = '原阵容已保留并照常计分，当前登录无法解锁。'; }
   }
   if (request !== roundRequest || token !== state.token) return;
   pendingRound = null;
@@ -770,7 +784,7 @@ function editor(fixture) {
     <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     ${editorFooter(fixture)}
-    ${state.round.receipt && !state.draftKnown ? '<div class="editor-alert">This pick predates private sync. <button class="plain" type="button" data-action="replace">Replace picks</button></div>' : ''}
+    ${state.round.receipt && !state.draftKnown ? '<div class="editor-alert"><button class="plain" type="button" data-action="replace">重新选整套阵容</button></div>' : ''}
   </section>`;
 }
 
@@ -1316,6 +1330,47 @@ async function changeLeague(control, method, suffix = '', body) {
 }
 
 root.addEventListener('submit', async event => {
+  if (event.target.id === 'admin-password-form') {
+    event.preventDefault();
+    const form = event.target;
+    const dialog = form.closest('dialog');
+    const message = form.querySelector('#admin-password-error');
+    const { password, confirmPassword } = form.elements;
+    if (!dialog.open || !state.user?.admin || state.busy || !form.reportValidity()) return;
+    if (password.value !== confirmPassword.value) {
+      message.textContent = '两次输入的密码不一致。';
+      confirmPassword.focus();
+      return;
+    }
+    const target = adminUsers?.find(user => user.id === dialog.dataset.id);
+    if (!target) return;
+    const submit = form.querySelector('[type="submit"]');
+    state.busy = true;
+    submit.disabled = true;
+    password.readOnly = confirmPassword.readOnly = true;
+    message.textContent = '';
+    try {
+      const credentialContext = newCredentialContext();
+      const { credential } = await credentials(credentialContext, password.value);
+      await api(`admin/users/${target.id}/password`, 'PUT', { credential, credentialContext }, 10_000);
+      form.reset();
+      dialog.close();
+      if (target.id === state.user?.id) {
+        clearSession();
+        state.message = '密码已重置。请用新密码登录。';
+        render();
+      } else {
+        root.querySelector('#admin-password-notice').textContent = `已重置「${target.name}」的密码。`;
+      }
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      state.busy = false;
+      submit.disabled = false;
+      password.readOnly = confirmPassword.readOnly = false;
+    }
+    return;
+  }
   if (event.target.dataset.leagueForm) {
     event.preventDefault();
     const form = event.target;
@@ -1681,6 +1736,16 @@ root.addEventListener('click', async event => {
     button.closest('dialog').close();
   } else if (action === 'rules-reload') {
     if (!rulesEditor.draft || confirm('载入最新规则并放弃本次改动？')) await loadRulesEditor();
+  } else if (action === 'admin-reset-open') {
+    const user = adminUsers?.find(item => item.id === id);
+    if (!user) return;
+    const dialog = root.querySelector('#admin-password-dialog');
+    dialog.dataset.id = user.id;
+    dialog.querySelector('form').reset();
+    dialog.querySelector('#admin-password-error').textContent = '';
+    root.querySelector('#admin-password-notice').textContent = '';
+    dialog.querySelector('h2').textContent = `重置「${user.name}」的密码`;
+    dialog.showModal();
   } else if (action === 'admin-delete') {
     const user = adminUsers?.find(item => item.id === id);
     if (!user) return;
@@ -1725,7 +1790,7 @@ root.addEventListener('click', async event => {
   } else if (action === 'save') {
     await save();
   } else if (action === 'replace') {
-    if (confirm('Replace the picks saved before private sync?')) {
+    if (confirm('重新选整套阵容？下次保存时将替换这轮原有的全部选人。')) {
       state.draftKnown = true;
       render();
     }

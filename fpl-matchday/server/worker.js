@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { picksRevealAt, releaseAfter } from '../seal.js';
-import { account, renameAccount, session, sha, updateCredentialContext } from './auth.js';
+import { account, renameAccount, resetAccountPassword, session, sha, updateCredentialContext } from './auth.js';
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
@@ -400,6 +400,12 @@ async function route(request, env, context) {
       ON CONFLICT(id) DO UPDATE SET text = excluded.text, version = excluded.version
       WHERE game_rules.version = ?1 RETURNING text, version`).bind(version, text).first();
     return saved ? json(saved) : failure('规则已在其他页面更新。请复制当前改动，再重新载入。', 409);
+  }
+  const passwordReset = /^\/api\/admin\/users\/([a-f0-9-]{36})\/password$/.exec(pathname);
+  if (method === 'PUT' && passwordReset) {
+    if (!admin) return failure('当前账号没有后台权限。', 403);
+    const { status, ...value } = await resetAccountPassword(db, passwordReset[1], await payload(request));
+    return json(value, status);
   }
   const adminUser = /^\/api\/admin\/users(?:\/([a-f0-9-]{36}))?$/.exec(pathname);
   if (adminUser) {

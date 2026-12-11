@@ -67,13 +67,16 @@ export async function account(request, env, input, signup) {
     const digest = await passwordHash(typeof legacyPassword === 'string' && legacyPassword ? legacyPassword : password, user?.salt ?? 'e5a2c404b48b4172a7944db5196f3f05');
     if (!user || (modern && !credential) || !equal(digest, modern ? user.password_hash.slice(3) : user.password_hash)) return { status: 401, error: '账号或密码错误。' };
     if (user.wrapped_draft_key && input.supportsWrappedKey !== true) return { status: 409, error: '请刷新网页后重新登录。' };
+    let verifiedHash = user.password_hash;
     if (!modern && credential) {
       const upgraded = `v2$${await passwordHash(credential, user.salt)}`;
       const result = await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND deleted_at IS NULL').bind(upgraded, user.id, user.password_hash).run();
       if (!result.meta.changes) return { status: 409, error: '账号刚刚更新，请再登录一次。' };
+      verifiedHash = upgraded;
     }
     const login = await env.DB.prepare(`INSERT INTO sessions SELECT ?, id, ? FROM users
-      WHERE id = ? AND username = ? COLLATE BINARY AND deleted_at IS NULL`).bind(tokenHash, expires, user.id, user.username).run();
+      WHERE id = ? AND username = ? COLLATE BINARY AND password_hash = ? AND deleted_at IS NULL`)
+      .bind(tokenHash, expires, user.id, user.username, verifiedHash).run();
     if (!login.meta.changes) return { status: 401, error: '账号或密码错误。' };
   }
   return {
@@ -81,6 +84,23 @@ export async function account(request, env, input, signup) {
     ...(user.wrapped_draft_key ? { wrappedDraftKey: user.wrapped_draft_key } : {}),
     ...(!signup && credential && !isStableCredentialContext(user.credential_context) ? { upgradeCredentialContext: true } : {}),
   };
+}
+
+export async function resetAccountPassword(db, id, input) {
+  const { credential, credentialContext } = input ?? {};
+  if (typeof credential !== 'string' || !/^[0-9a-f]{64}$/.test(credential) || !isStableCredentialContext(credentialContext)) {
+    return { status: 400, error: '新密码资料无效，请重试。' };
+  }
+  const salt = random(16);
+  const hash = `v2$${await passwordHash(credential, salt)}`;
+  const [updated] = await db.batch([
+    db.prepare(`UPDATE users SET password_hash = ?, salt = ?, credential_context = ?, wrapped_draft_key = NULL
+      WHERE id = ? AND deleted_at IS NULL`).bind(hash, salt, credentialContext, id),
+    db.prepare(`DELETE FROM sessions WHERE user_id = ? AND EXISTS (
+      SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL AND password_hash = ?
+    )`).bind(id, id, hash),
+  ]);
+  return updated.meta.changes ? { status: 200, ok: true } : { status: 404, error: '这个账号已不存在。' };
 }
 
 export async function renameAccount(db, user, input) {

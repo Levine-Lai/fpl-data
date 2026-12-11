@@ -1107,36 +1107,39 @@ function render() {
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
-const pickEditsKey = round => `${draftKey(state.user.id, round)}:pending-edits`;
+const pickEditKey = (round, fixture) => `${draftKey(state.user.id, round)}:pending:${fixture}`;
 
-function storePickEdits(round, edits) {
-  const key = pickEditsKey(round);
+function storePickEdit(round, fixture, player) {
+  const key = pickEditKey(round, fixture);
   try {
-    if (Object.keys(edits).length) localStorage.setItem(key, JSON.stringify(edits));
-    else localStorage.removeItem(key);
+    if (player === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(player));
   } catch { /* Edits are still available while this page stays open. */ }
+}
+
+function clearPickEdits(round) {
+  for (const fixture of round.snapshot.fixtures) storePickEdit(round, fixture.id);
 }
 
 function restorePickEdits(round, picks) {
   if (round.cutoffPassed) {
-    storePickEdits(round, {});
+    clearPickEdits(round);
     return {};
   }
-  let stored;
-  try {
-    stored = JSON.parse(localStorage.getItem(pickEditsKey(round)));
-  } catch { return {}; }
-  if (!stored || typeof stored !== 'object') return {};
-
   const teams = new Map(round.snapshot.players.map(player => [player.id, player.team]));
   const edits = {};
-  for (const fixture of round.snapshot.fixtures) {
-    const player = stored[fixture.id];
-    if (player !== (picks[fixture.id] ?? null) && (player === null || fixture.teams.includes(teams.get(player)))) {
-      edits[fixture.id] = player;
+  try {
+    for (const fixture of round.snapshot.fixtures) {
+      const stored = localStorage.getItem(pickEditKey(round, fixture.id));
+      if (stored === null) continue;
+      const player = stored === 'null' ? null : Number(stored);
+      if (player !== (picks[fixture.id] ?? null) && (player === null || fixture.teams.includes(teams.get(player)))) {
+        edits[fixture.id] = player;
+      } else {
+        storePickEdit(round, fixture.id);
+      }
     }
-  }
-  storePickEdits(round, edits);
+  } catch { /* Use the edits already read if browser storage becomes unavailable. */ }
   return edits;
 }
 
@@ -1147,7 +1150,7 @@ function editSelection(player) {
   const fixture = state.editor;
   if (player === (state.picks[fixture] ?? null)) delete state.pickEdits[fixture];
   else state.pickEdits[fixture] = player;
-  storePickEdits(state.round, state.pickEdits);
+  storePickEdit(state.round, fixture, state.pickEdits[fixture]);
   updateSelection();
 }
 
@@ -1241,7 +1244,7 @@ async function save() {
     if (state.token !== token || state.round?.id !== round.id) return;
     state.picks = next;
     delete state.pickEdits[fixture.id];
-    storePickEdits(round, state.pickEdits);
+    storePickEdit(round, fixture.id);
     state.round.receipt = { ...receipt, private_draft: sealed.privateDraft };
     const receivedAt = Date.now();
     state.round.now = receivedAt + state.timeOffset;
@@ -1839,7 +1842,7 @@ async function refreshLiveScores(force = false) {
     if (round.cutoffPassed !== previous.cutoffPassed) {
       if (round.cutoffPassed) {
         state.pickEdits = {};
-        storePickEdits(round, state.pickEdits);
+        clearPickEdits(round);
       }
       state.tab = state.tab === 'picks' ? 'results' : state.tab;
       rememberGameweekView();

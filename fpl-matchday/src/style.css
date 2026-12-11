@@ -53,10 +53,7 @@ a.brand { color: inherit; text-decoration: none; }
 .round-arrow-previous::before { transform: scaleX(-1); }
 .round-arrow:hover:not(:disabled) { background: var(--color-soft); }
 .round-arrow:disabled { opacity: .45; }
-.brand-mark { display: inline-flex; flex: none; gap: 3px; align-items: center; height: 30px; width: 36px; padding-inline: 4px; border: 1px solid var(--color-mint); border-radius: var(--radius-pill); transform: rotate(-12deg); }
-.brand-mark i { display: block; width: 6px; height: 12px; border-radius: var(--radius-pill); background: var(--color-mint); }
-.brand-mark i:nth-child(2) { height: 19px; }
-.brand-mark i:nth-child(3) { height: 13px; }
+.brand-mark { display: block; flex: none; }
 .account { display: flex; gap: var(--space-sm); align-items: center; color: var(--color-brand-ink); min-width: 0; }
 .account a { color: inherit; }
 .account-name { max-width: min(29vw, 14rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -279,7 +276,6 @@ input::placeholder { color: var(--color-muted); }
 .auth-form h1 { margin-bottom: var(--space-lg); }
 .auth-form label { display: grid; gap: var(--space-xs); font-weight: 700; }
 .auth-register .auth-side { background: var(--color-mint-soft); color: var(--color-brand); }
-.auth-register .brand-mark { background: var(--color-brand); }
 .auth-register .primary { background: var(--color-brand); color: var(--color-white); }
 .auth-register .primary:hover:not(:disabled) { background: var(--color-brand-shade); }
 .auth-register .primary:disabled { background: var(--color-soft); color: var(--color-muted); }

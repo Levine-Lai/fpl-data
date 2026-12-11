@@ -5,6 +5,7 @@ import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
 import crestIndex from './media/club-crests.json';
+import brandLogo from './media/chosen-1-logo.png';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import './style.css';
@@ -159,7 +160,7 @@ async function stabilizeCredentialContext(user, token, password, credential, pri
 }
 
 function mark() {
-  return '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>';
+  return `<img class="brand-mark" src="${brandLogo}" alt="" width="34" height="34">`;
 }
 
 function crest(team) {

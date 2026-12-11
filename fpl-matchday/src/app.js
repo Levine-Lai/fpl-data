@@ -56,6 +56,7 @@ let leagues = [];
 let leaguesEnabled = false;
 let leagueId = null;
 let canPick = true;
+let leagueJoinedAt = null;
 const savedPickView = 'matchday-v1:pick-view';
 let leagueListingRequest = 0;
 const leaguePreference = 'matchday-v1:league';
@@ -196,6 +197,7 @@ function clearSession() {
   leaguesEnabled = false;
   leagueId = null;
   canPick = true;
+  leagueJoinedAt = null;
   leagueInvite = null;
   try { localStorage.removeItem(leaguePreference); } catch { /* Site preferences are optional. */ }
   try { sessionStorage.removeItem(savedPickView); } catch { /* The sealed submission remains available. */ }
@@ -241,6 +243,7 @@ async function loadRoundList(scope = leagueId, reuse = false) {
   leaguesEnabled = listing.leaguesEnabled ?? false;
   leagueId = listing.leagueId ?? null;
   canPick = listing.canPick !== false;
+  leagueJoinedAt = listing.leagues?.find(league => league.id === leagueId)?.joinedAt ?? null;
   if (!canPick && state.tab === 'picks') state.tab = 'results';
   try {
     if (leagueId && leaguesEnabled) localStorage.setItem(leaguePreference, String(leagueId));
@@ -481,9 +484,22 @@ function renderAdminLeagues() {
         <code aria-label="联赛码 ${safe(code)}">${safe(code)}</code>
         <span class="muted">${members.length}${capacity === null ? '' : ` / ${capacity}`} 人</span>
       </span></summary>
+      <div class="admin-league-controls">
+        <form data-league-form="edit">
+          <label>联赛名称<input name="name" value="${safe(name)}" maxlength="24" required></label>
+          <label>联赛码<input name="code" value="${safe(code)}" maxlength="6" pattern="[A-Za-z]{6}" autocapitalize="characters" required></label>
+          <label>人数上限<input name="capacity" value="${capacity ?? ''}" placeholder="不限" type="number" min="1" step="1"></label>
+          <button class="primary" type="submit">保存联赛</button>
+        </form>
+        <form data-league-form="add">
+          <label>用户名<input name="username" list="registered-league-users" required autocomplete="off"></label>
+          <button class="plain" type="submit">加入玩家</button>
+        </form>
+        <p class="form-message" role="alert" data-league-error></p>
+      </div>
       ${members.length ? `<table class="admin-table" aria-label="${safe(name)} 成员">
-        <thead><tr><th scope="col">成员</th><th scope="col">${event === null ? '' : `GW${event} `}已保存球员</th></tr></thead>
-        <tbody>${members.map(member => `<tr><th scope="row"><bdi>${safe(member.name)}</bdi></th><td>${member.pickCount ?? (event === null ? '—' : '待同步')}</td></tr>`).join('')}</tbody>
+        <thead><tr><th scope="col">成员</th><th scope="col">${event === null ? '' : `GW${event} `}已保存球员</th><th scope="col">操作</th></tr></thead>
+        <tbody>${members.map(member => `<tr><th scope="row"><bdi>${safe(member.name)}</bdi></th><td>${member.pickCount ?? (event === null ? '—' : '待同步')}</td><td><button type="button" class="plain admin-danger" data-action="league-remove" data-id="${safe(member.id)}" aria-label="移出 ${safe(member.name)}">移出</button></td></tr>`).join('')}</tbody>
       </table>` : '<p class="muted">暂无成员</p>'}
     </details>`).join('');
 }
@@ -502,6 +518,7 @@ function renderAdmin() {
       ${renderRulesEditor()}
       <details class="panel admin-rules" id="admin-leagues" ${adminLeagueDirectory.open ? 'open' : ''}>
         <summary>联赛管理</summary>
+        <datalist id="registered-league-users">${(users || []).map(user => `<option value="${safe(user.name)}"></option>`).join('')}</datalist>
         <div id="admin-league-list">${renderAdminLeagues()}</div>
       </details>
       <details class="panel admin-rules" ${adminLeagueMessage ? 'open' : ''}><summary>创建联赛</summary>
@@ -544,7 +561,7 @@ function rememberPickSnapshot({ round, receivedAt }) {
   if (!canPick || state.tab !== 'picks' || round.cutoffPassed || !round.receipt?.private_draft) return;
   try {
     sessionStorage.setItem(savedPickView, JSON.stringify({
-      userId: state.user.id, receivedAt,
+      userId: state.user.id, joinedAt: leagueJoinedAt, receivedAt,
       round: { ...round, results: null },
     }));
   } catch { /* Saved picks remain available from the server. */ }
@@ -555,7 +572,7 @@ function restorePickSnapshot(id) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(savedPickView) ?? 'null');
     const round = state.rounds.find(item => item.id === id);
-    if (saved?.userId === state.user?.id && saved.round?.id === id && saved.round.leagueId === leagueId
+    if (saved?.userId === state.user?.id && saved.joinedAt === leagueJoinedAt && saved.round?.id === id && saved.round.leagueId === leagueId
       && round && round.deadline === saved.round.deadline && clock() < round.deadline && saved.round.receipt?.private_draft) return saved;
   } catch { /* A failed cache read falls back to the server. */ }
   return null;
@@ -618,6 +635,7 @@ async function openRound(id, reuse = false, fresh = null) {
   }
   if (request !== roundRequest || token !== state.token) return;
   const { round, receivedAt } = data;
+  if ((!cached || fresh) && typeof round.canPick === 'boolean') canPick = round.canPick;
   const localDraftKey = draftKey(state.user?.id ?? 'demo', round, round.receipt?.legacy);
   let picks = {};
   let draftKnown = !round.receipt;
@@ -649,7 +667,7 @@ async function openRound(id, reuse = false, fresh = null) {
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
   state.pending = state.picks[state.editor] ?? null;
   state.query = '';
-  if (state.tab === 'picks' && round.cutoffPassed) state.tab = 'results';
+  if (state.tab === 'picks' && (round.cutoffPassed || !canPick)) state.tab = 'results';
   rememberGameweekView();
   rememberPickSnapshot(data);
   render();
@@ -1151,7 +1169,39 @@ root.addEventListener('transitionend', event => {
   }
 });
 
+async function changeLeague(control, method, suffix = '', body) {
+  const section = control.closest('[data-admin-league]');
+  const message = section.querySelector('[data-league-error]');
+  control.disabled = true;
+  message.textContent = '';
+  try {
+    await api(`admin/leagues/${section.dataset.adminLeague}${suffix}`, method, body, 8_000);
+    warmLeagueLists.clear();
+    warmRounds.clear();
+    standingsCache.clear();
+    state.round = null;
+    await refreshAdmin();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    control.disabled = false;
+  }
+}
+
 root.addEventListener('submit', async event => {
+  if (event.target.dataset.leagueForm) {
+    event.preventDefault();
+    const form = event.target;
+    const submit = form.querySelector('[type="submit"]');
+    if (submit.disabled) return;
+    const { name, code, capacity, username } = Object.fromEntries(new FormData(form));
+    if (form.dataset.leagueForm === 'edit') {
+      await changeLeague(submit, 'PUT', '', { name, code, capacity: capacity ? Number(capacity) : null });
+    } else {
+      await changeLeague(submit, 'POST', '/members', { username });
+    }
+    return;
+  }
   if (event.target.id === 'rename-form') {
     event.preventDefault();
     const form = event.target;
@@ -1465,6 +1515,13 @@ root.addEventListener('click', async event => {
     await loadAdminUsers();
   } else if (action === 'admin-leagues-retry') {
     await loadAdminLeagues();
+  } else if (action === 'league-remove') {
+    const section = button.closest('[data-admin-league]');
+    const league = adminLeagueDirectory.data?.find(item => item.id === Number(section.dataset.adminLeague));
+    const member = league?.members.find(item => item.id === id);
+    if (member && confirm(`从「${league.name}」移出「${member.name}」？尚未截止的阵容将不参与计分。`)) {
+      await changeLeague(button, 'DELETE', `/members/${encodeURIComponent(id)}`);
+    }
   } else if (action === 'league-join-open') {
     leagueInvite = null;
     const dialog = root.querySelector('#league-dialog');
@@ -1632,6 +1689,16 @@ async function refreshLiveScores(force = false) {
     const round = { ...previous, ...fresh };
     state.round = round;
     state.timeOffset = round.now - Date.now();
+    if (typeof fresh.canPick === 'boolean' && fresh.canPick !== canPick) {
+      canPick = fresh.canPick;
+      if (!canPick) {
+        state.picks = {};
+        round.receipt = null;
+        if (state.tab === 'picks') state.tab = 'results';
+      }
+      rememberGameweekView();
+      render();
+    }
     const cached = warmRounds.get(roundCacheKey(round.id));
     if (!cached?.request) warmRounds.set(roundCacheKey(round.id), { value: { round, receivedAt: Date.now() } });
     const item = state.rounds.find(candidate => candidate.id === round.id);

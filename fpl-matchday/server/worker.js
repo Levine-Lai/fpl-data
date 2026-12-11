@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { picksRevealAt, releaseAfter } from '../seal.js';
 import { account, renameAccount, session, sha, updateCredentialContext } from './auth.js';
+import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
@@ -12,8 +13,8 @@ const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
 const day = minute * 1440;
 const hasSubmissions = id => `(EXISTS (SELECT 1 FROM submissions WHERE round_id = ${id})
-  OR EXISTS (SELECT 1 FROM league_submissions WHERE round_id = ${id}))`;
-const leaguePickCount = `CASE WHEN ls.user_id IS NULL OR ls.submitted_at >= r.deadline THEN 0
+  OR EXISTS (SELECT 1 FROM league_submissions WHERE round_id = ${id} AND excluded = 0))`;
+const leaguePickCount = `CASE WHEN ls.user_id IS NULL OR ls.excluded = 1 OR ls.submitted_at >= r.deadline THEN 0
   WHEN lr.results IS NOT NULL AND r.deadline <= ${dbNow}
     THEN (SELECT COUNT(*) FROM json_each(lr.results, '$.picks."' || u.id || '"'))
   ELSE ls.pick_count END`;
@@ -125,7 +126,7 @@ async function deleteAccount(db, id) {
 
 async function adminLeagueDirectory(db, now) {
   const { results } = await db.prepare(`SELECT l.id, l.name, l.code, l.capacity, r.event,
-    u.username AS memberName, CASE WHEN r.id IS NOT NULL THEN ${leaguePickCount} END AS pickCount
+    u.id AS memberId, u.username AS memberName, CASE WHEN r.id IS NOT NULL THEN ${leaguePickCount} END AS pickCount
     FROM leagues l
     LEFT JOIN rounds r ON r.id = (
       SELECT candidate.id FROM rounds candidate
@@ -141,9 +142,9 @@ async function adminLeagueDirectory(db, now) {
     LEFT JOIN league_rounds lr ON lr.league_id = l.id AND lr.round_id = r.id
     ORDER BY l.id, u.username COLLATE NOCASE`).bind(now).all();
   const leagues = new Map();
-  for (const { id, name, code, capacity, event, memberName, pickCount } of results) {
+  for (const { id, name, code, capacity, event, memberId, memberName, pickCount } of results) {
     if (!leagues.has(id)) leagues.set(id, { id, name, code, capacity, event, members: [] });
-    if (memberName !== null) leagues.get(id).members.push({ name: memberName, pickCount });
+    if (memberName !== null) leagues.get(id).members.push({ id: memberId, name: memberName, pickCount });
   }
   return [...leagues.values()];
 }
@@ -326,6 +327,49 @@ async function route(request, env, context) {
     if (!admin) return failure('当前账号没有后台权限。', 403);
     return json({ leagues: await adminLeagueDirectory(db, Date.now()) });
   }
+  const manageLeague = /^\/api\/admin\/leagues\/([1-9]\d{0,8})(?:\/(members)(?:\/([a-f0-9-]{36}))?)?$/.exec(pathname);
+  if (manageLeague) {
+    if (!admin) return failure('当前账号没有后台权限。', 403);
+    const [, id, members, removedId] = manageLeague;
+    const leagueId = Number(id);
+    if (!await db.prepare('SELECT id FROM leagues WHERE id = ?').bind(leagueId).first()) return failure('联赛不存在。', 404);
+    if (method === 'PUT' && !members) {
+      const input = await payload(request);
+      const name = typeof input?.name === 'string' ? input.name.trim() : '';
+      const code = typeof input?.code === 'string' ? input.code.trim().toUpperCase() : '';
+      const capacity = input?.capacity ?? null;
+      if (!name || name.length > 24 || !/^[A-Z]{6}$/.test(code) ||
+        (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 1))) {
+        return failure('请填写联赛名、6 位英文字母联赛码和有效人数上限。', 400);
+      }
+      const saved = await db.prepare(`UPDATE leagues SET name = ?1, code = ?2, capacity = ?3
+        WHERE id = ?4 AND NOT EXISTS (SELECT 1 FROM leagues WHERE id <> ?4 AND (name = ?1 OR code = ?2))
+          AND (?3 IS NULL OR ?3 >= (SELECT COUNT(*) FROM league_members m JOIN users u ON u.id=m.user_id
+            WHERE m.league_id = ?4 AND u.deleted_at IS NULL)) RETURNING id`).bind(name, code, capacity, leagueId).first();
+      return saved ? json({ ok: true }) : failure('联赛名或联赛码已被使用，或人数上限低于当前人数。', 409);
+    }
+    if (method === 'POST' && members && !removedId) {
+      const input = await payload(request);
+      const name = normalizeUsername(input?.username);
+      const target = await db.prepare('SELECT id FROM users WHERE username = ? AND deleted_at IS NULL').bind(name).first();
+      if (!target) return failure('找不到这个账号。', 404);
+      const joined = await joinLeague(db, target.id, leagueId);
+      if (!joined.meta.changes && !await leagueFor(db, target.id, leagueId)) {
+        return failure('联赛已满，或该玩家已参加另一个分组。', 409);
+      }
+      return json({ ok: true });
+    }
+    if (method === 'DELETE' && members && removedId) {
+      const [, removed] = await db.batch([
+        db.prepare(`UPDATE league_submissions SET excluded = 1 WHERE league_id = ?1 AND user_id = ?2
+          AND round_id IN (SELECT id FROM rounds WHERE deadline > ${dbNow})
+          AND EXISTS (SELECT 1 FROM league_members WHERE league_id = ?1 AND user_id = ?2)`).bind(leagueId, removedId),
+        db.prepare('DELETE FROM league_members WHERE league_id = ? AND user_id = ?').bind(leagueId, removedId),
+      ]);
+      return removed.meta.changes ? json({ ok: true }) : failure('这个玩家已移出联赛。', 404);
+    }
+    return failure('操作无效。', 405);
+  }
   if (method === 'POST' && pathname === '/api/admin/leagues') {
     if (!admin) return failure('当前账号没有后台权限。', 403);
     const input = await payload(request);
@@ -477,7 +521,7 @@ async function route(request, env, context) {
     const visible = now >= revealAt;
     const resultUpdatedAt = visible ? round.result_at : null;
     const status = { id, event: round.event, deadline: round.deadline, revealAt, releaseRound: round.release_round, now,
-      cutoffPassed, resultUpdatedAt, final: visible && Boolean(round.final), leagueId: league?.id ?? 0 };
+      cutoffPassed, resultUpdatedAt, final: visible && Boolean(round.final), leagueId: league?.id ?? 0, canPick: !spectator };
     if (visible && resultUpdatedAt === null && !round.final) {
       context.waitUntil(env.SCHEDULER.getByName('official-fpl').ensure(true).catch(error => console.error('Picks scheduler', error.message)));
     }
@@ -524,7 +568,7 @@ async function route(request, env, context) {
         ${membership}
       ON CONFLICT(${league ? 'league_id, ' : ''}round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt,
         submitted_at = excluded.submitted_at, private_draft = excluded.private_draft, player_name = excluded.player_name, pick_count = excluded.pick_count
-        ${league ? ', legacy = excluded.legacy' : ''}
+        ${league ? ', legacy = excluded.legacy, excluded = 0' : ''}
       RETURNING ${receiptFields}`)
       .bind(user.id, input.ciphertext, receipt, draft, user.name, count, ...(league ? [league.id, Number(compatible)] : []),
         id, round.release_round, user.id, ...store.args, previous, user.id, ...(league ? [user.id, league.id] : [])).first();

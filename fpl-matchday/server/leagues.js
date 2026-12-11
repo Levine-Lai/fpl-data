@@ -8,7 +8,7 @@ export function newLeagueCode() {
 
 export async function leagueDirectory(db, userId) {
   const { results } = await db.prepare(`SELECT l.id, l.name, l.capacity, l.created_at AS createdAt,
-    m.user_id IS NOT NULL AS joined FROM leagues l
+    m.user_id IS NOT NULL AS joined, m.joined_at AS joinedAt FROM leagues l
     LEFT JOIN league_members m ON m.league_id = l.id AND m.user_id = ?
     ORDER BY m.user_id IS NULL, l.migration_round IS NULL, m.joined_at, l.id`).bind(userId).all();
   return results;
@@ -55,6 +55,6 @@ export async function joinLeague(db, userId, leagueId) {
 
 export function leagueSubmissions(leagueId) {
   return leagueId
-    ? { table: 'league_submissions', scope: 'AND league_id = ?', args: [leagueId] }
+    ? { table: 'league_submissions', scope: 'AND league_id = ? AND excluded = 0', args: [leagueId] }
     : { table: 'submissions', scope: '', args: [] };
 }

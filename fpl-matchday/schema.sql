@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS league_submissions (
   player_name TEXT,
   pick_count INTEGER CHECK (pick_count IS NULL OR pick_count >= 0),
   legacy INTEGER NOT NULL DEFAULT 0 CHECK (legacy IN (0, 1)),
+  excluded INTEGER NOT NULL DEFAULT 0 CHECK (excluded IN (0, 1)),
   PRIMARY KEY (league_id, round_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS league_submissions_by_user ON league_submissions(user_id, round_id);

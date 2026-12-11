@@ -5,7 +5,7 @@ import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
 import crestIndex from './media/club-crests.json';
-import brandLogo from './media/chosen-1-logo.png';
+import brandLogo from './media/chosen-1-header-logo.png';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import './style.css';
@@ -160,7 +160,7 @@ async function stabilizeCredentialContext(user, token, password, credential, pri
 }
 
 function mark() {
-  return `<img class="brand-mark" src="${brandLogo}" alt="" width="34" height="34">`;
+  return `<img class="brand-mark" src="${brandLogo}" alt="" width="40" height="40">`;
 }
 
 function crest(team) {
@@ -378,7 +378,7 @@ function accountMenu() {
 }
 
 function siteHeader() {
-  const brand = `${mark()} Chosen 1`;
+  const brand = `${mark()}<span>Chosen 1</span>`;
   const rename = state.user && !state.demo ? `<dialog class="panel admin-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title" aria-describedby="rename-confirmation">
     <h2 id="rename-title">更改用户名</h2>
     <form id="rename-form" novalidate>
@@ -698,7 +698,7 @@ async function openRound(id, reuse = false, fresh = null) {
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()} Chosen 1</a><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()}<span>Chosen 1</span></a><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
@@ -1132,6 +1132,13 @@ function gameTab(tab, label) {
   return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}" ${pendingRound ? 'disabled' : ''}>${label}</button>`;
 }
 
+function renderPickCount(round) {
+  const fixtures = round.snapshot.fixtures;
+  const selected = fixtures.filter(fixture => state.picks[fixture.id] != null).length;
+  const complete = fixtures.length > 0 && selected === fixtures.length;
+  return `<span class="select-count${complete ? ' complete' : ''}"><b>${selected}</b> / ${fixtures.length}</span>`;
+}
+
 function render() {
   if (rulesView()) {
     root.innerHTML = `${siteHeader()}<main class="site-main rules-main" lang="zh-CN">
@@ -1144,13 +1151,12 @@ function render() {
   if (adminView && !state.demo) return renderAdmin();
   const round = pendingRound ?? state.round;
   const cutoffPassed = pendingRound ? round.deadline <= clock() : round?.cutoffPassed;
-  const selected = Object.keys(state.picks).length;
   root.innerHTML = `${siteHeader()}
   <main class="site-main">${round ? `<h1 class="sr-only">${seasonStanding() ? 'All GWs' : `GW${round.event}`}</h1>
   <div class="gameweek-layout">
     <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
-    ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span><span class="select-count"><b>${selected}</b> / ${round.snapshot.fixtures.length}</span></div>` : ''}
+    ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>${renderPickCount(round)}</div>` : ''}
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
@@ -1261,8 +1267,8 @@ async function save() {
     if (state.token === token && state.round?.id === round.id) {
       const footer = root.querySelector('#save')?.closest('.editor-footer');
       if (footer) footer.outerHTML = editorFooter(fixture);
-      const count = root.querySelector('.select-count b');
-      if (count) count.textContent = Object.keys(state.picks).length;
+      const count = root.querySelector('.select-count');
+      if (count) count.outerHTML = renderPickCount(round);
       const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
       if (button) {
         button.classList.toggle('picked', Boolean(state.picks[fixture.id]));

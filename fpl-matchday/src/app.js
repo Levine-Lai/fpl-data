@@ -1019,17 +1019,17 @@ function updateScoreDetail() {
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
-        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${score(share.points)} ÷ ${share.divisor} = ${score(share.points / share.divisor)}</span></li>`
+        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${score(share.points)} ÷ ${share.divisor} = <b class="score-detail-value">${score(share.points / share.divisor)}</b></span></li>`
       ).join('')}</ul></dd></div>`
-    : `<div><dt>撞选得分</dt><dd>${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
+    : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const title = player?.fullName?.trim() || player?.name || '球员得分';
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
-    <div><dt>球员得分</dt><dd>${playerPoints}</dd></div>
+    <div><dt>球员得分</dt><dd class="score-detail-value">${playerPoints}</dd></div>
     ${collided ? '<p class="score-detail-notice muted">撞选球员，无得分</p>' : match.void ? '' : sharedPoints}
-    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd>${points === null ? '—' : score(points)}</dd></div>`;
+    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
 }
 
 function showScoreDetail(button) {

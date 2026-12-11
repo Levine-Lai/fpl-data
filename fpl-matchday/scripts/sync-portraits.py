@@ -35,7 +35,7 @@ def download(url):
     raise RuntimeError(f'Could not fetch {url}')
 
 
-def create_asset(code, directory):
+def create_asset(code, directory, size):
     source = download(f'{HEADSHOTS}/{code}.png')
     if source is None:
         return None
@@ -44,7 +44,9 @@ def create_asset(code, directory):
     low, high = image.getchannel('A').getextrema()
     if low != 0 or high == 0:
         return None
-    image.thumbnail((110, 140), Image.Resampling.LANCZOS)
+    if size == (220, 280) and (image.width < size[0] or image.height < size[1]):
+        return None
+    image.thumbnail(size, Image.Resampling.LANCZOS)
     output = BytesIO()
     image.save(output, format='WEBP', quality=82, alpha_quality=100, method=4)
     content = output.getvalue()
@@ -73,11 +75,14 @@ def sync_badges(bootstrap):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--resume', action='store_true', help='Reuse files already downloaded during an interrupted refresh')
+    parser.add_argument('--hd', action='store_true', help='Build the optional 220×280 Personal portrait pack')
     args = parser.parse_args()
     bootstrap = json.loads(download(FPL))
-    sync_badges(bootstrap)
+    if not args.hd:
+        sync_badges(bootstrap)
     season = bootstrap['events'][0]['deadline_time'][:4]
-    directory = ROOT / 'public' / 'portraits' / season
+    size = (220, 280) if args.hd else (110, 140)
+    directory = ROOT / 'public' / ('portraits-hd' if args.hd else 'portraits') / season
     directory.mkdir(parents=True, exist_ok=True)
     codes = sorted({p['code'] for p in bootstrap['elements'] if p['can_select'] and not p['removed'] and not p['has_temporary_code']})
     assets = {int(path.name.split('-')[0]): path.name for path in directory.glob('[0-9]*-*.webp')} if args.resume else {}
@@ -85,14 +90,20 @@ def main():
     pending = [code for code in codes if code not in assets]
     missing = []
     with ThreadPoolExecutor(max_workers=12) as pool:
-        for code, filename in zip(pending, pool.map(lambda code: create_asset(code, directory), pending)):
+        for code, filename in zip(pending, pool.map(lambda code: create_asset(code, directory, size), pending)):
             if filename:
                 assets[code] = filename
             else:
                 missing.append(code)
     if not assets:
         raise RuntimeError('No transparent official photos were found')
-    placeholder = create_asset('placeholder', directory)
+    if args.hd:
+        (ROOT / 'src' / 'portrait-hd-index.json').write_text(json.dumps({
+            'season': season, 'assets': assets,
+        }, separators=(',', ':')) + '\n', encoding='utf-8')
+        print(f'{season}: {len(assets)} transparent 220×280 player photos, {len(missing)} unavailable')
+        return
+    placeholder = create_asset('placeholder', directory, size)
     if not placeholder:
         raise RuntimeError('Official transparent placeholder unavailable')
     (ROOT / 'src' / 'portrait-index.json').write_text(json.dumps({

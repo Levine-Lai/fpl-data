@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cacheName = `matchday-images-v1:${scope.pathname}`;
-const imagePath = /^(?:portraits\/\d{4}\/[a-z0-9]+-[a-f0-9]{10}|assets\/club-crests-[\w-]+)\.webp$/;
+const imagePath = /^(?:portraits(?:-hd)?\/\d{4}\/[a-z0-9]+-[a-f0-9]{10}|assets\/club-crests-[\w-]+)\.webp$/;
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));

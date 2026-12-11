@@ -3,6 +3,7 @@ import { credentials, newCredentialContext, protectDraft, restoreDraft, unwrapDr
 import { browserSessionKey, forgetSession, rememberSession, restoreSession } from './browser-session.js';
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
+import portraitHdIndex from './portrait-hd-index.json';
 import crestIndex from './media/club-crests.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -169,13 +170,15 @@ function crest(team) {
   return `<span class="crest ${position ? 'crest-packed' : ''}" aria-hidden="true"><span class="crest-short">${safe(team.short)}</span>${art}</span>`;
 }
 
-function portrait(player, eager = false) {
+function portrait(player, eager = false, highResolution = false) {
   const code = Number(player?.code);
   const local = portraitIndex.assets[code];
   const src = local ? `${photoDirectory}${local}` : code > 0 && !unavailablePhotos.has(code)
     ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`
     : anonymousPhoto;
-  return `<span class="player-photo">${player ? `<img src="${safe(src)}" data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
+  const hd = highResolution && portraitHdIndex.assets[code];
+  const hdSrc = hd ? `${import.meta.env.BASE_URL}portraits-hd/${portraitHdIndex.season}/${hd}` : src;
+  return `<span class="player-photo">${player ? `<img src="${safe(hdSrc)}" ${hd ? `data-standard-src="${safe(src)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
 }
 
 function defaultRound(rounds = state.rounds, now = clock()) {
@@ -950,7 +953,7 @@ function renderPersonalResult(result, self) {
     <button type="button" class="personal-pick ${status}" data-action="result-score" data-result-fixture="${fixture}" data-slot="${slot}"
       aria-haspopup="dialog" title="${safe(player?.fullName ?? player?.name)}">
       <span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>
-      ${portrait(player, index < 5)}
+      ${portrait(player, index < 5, true)}
       <bdi class="personal-player-name">${safe(player?.name ?? '—')}</bdi>
       <span class="match-total"><strong><span class="sr-only">Total </span>${points === null ? '—' : score(points)}</strong></span>
     </button>`).join('')}</div>`;
@@ -1011,20 +1014,21 @@ function updateScoreDetail() {
   const count = match.entries.filter(item => item.player === entry.player).length;
   const { status, points } = leagueFixtureScore(match, entry, count);
   const valid = status === 'valid-pick';
-  const amount = value => points === null ? '—' : score(valid ? value ?? 0 : 0);
+  const collided = !match.void && (entry.choice?.count ?? count) > 1;
+  const playerPoints = match.scored ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const sharedPoints = shares.length
-    ? `<div class="score-detail-shares"><dt>撞选分摊</dt><dd><ul>${shares.map(share =>
-        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${score(share.points / share.divisor)}</span></li>`
+    ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
+        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${score(share.points)} ÷ ${share.divisor} = ${score(share.points / share.divisor)}</span></li>`
       ).join('')}</ul></dd></div>`
-    : `<div><dt>撞选分摊</dt><dd>${amount(entry.bonus)}</dd></div>`;
+    : `<div><dt>撞选得分</dt><dd>${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const title = player?.fullName?.trim() || player?.name || '球员得分';
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
-    <div><dt>自己的得分</dt><dd>${amount(entry.earned)}</dd></div>
-    ${sharedPoints}
+    <div><dt>球员得分</dt><dd>${playerPoints}</dd></div>
+    ${collided ? '<p class="score-detail-notice muted">撞选球员，无得分</p>' : match.void ? '' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd>${points === null ? '—' : score(points)}</dd></div>`;
 }
 
@@ -1039,6 +1043,11 @@ function showScoreDetail(button) {
     <form method="dialog"><button type="submit" class="plain" aria-label="关闭" autofocus>×</button></form></header><dl></dl>`;
   const scope = roundCacheKey(state.round.id);
   openScoreDetail = { dialog, scope, fixture, slot, mode: resultMode };
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) dialog.close();
+  });
   dialog.addEventListener('close', () => {
     openScoreDetail = null;
     dialog.remove();
@@ -1270,7 +1279,10 @@ async function save() {
 root.addEventListener('error', event => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
-  if (image.hasAttribute('data-portrait') && !image.dataset.fallback && image.getAttribute('src') !== anonymousPhoto) {
+  if (image.dataset.standardSrc) {
+    image.src = image.dataset.standardSrc;
+    delete image.dataset.standardSrc;
+  } else if (image.hasAttribute('data-portrait') && !image.dataset.fallback && image.getAttribute('src') !== anonymousPhoto) {
     image.dataset.fallback = 'true';
     image.src = anonymousPhoto;
   } else {

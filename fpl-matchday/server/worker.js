@@ -548,9 +548,16 @@ async function route(request, env, context) {
     const members = JSON.parse(round.members ?? '[]');
     const mayView = scoreboard?.ruleset === 'open' || members.some(member => member.id === user.id);
     const positions = new Map(members.map((member, index) => [member.id, index]));
+    const submissionRanks = new Map();
+    if (scoreboard && mayView) {
+      const { results: submissions } = await db.prepare(`SELECT user_id FROM ${store.table}
+        WHERE round_id = ? AND submitted_at < ? ${store.scope} ORDER BY submitted_at, user_id`)
+        .bind(id, round.deadline, ...store.args).all();
+      submissions.forEach(({ user_id }, index) => submissionRanks.set(user_id, index));
+    }
     const result = { privateResult: Boolean(scoreboard && !mayView),
       results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({
-        ...entry, isSelf: id === user.id, ...(league ? { memberId: id } : {}), slot: positions.get(id),
+        ...entry, isSelf: id === user.id, ...(league ? { memberId: id } : {}), slot: positions.get(id), submissionRank: submissionRanks.get(id),
       })) } : null };
     if (watching) return json({ ...status, ...result });
     const receipt = spectator ? null : await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}

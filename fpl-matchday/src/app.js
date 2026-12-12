@@ -1137,22 +1137,24 @@ function renderLeagueRanking(match, self) {
     if (entry.player != null) counts.set(entry.player, (counts.get(entry.player) ?? 0) + 1);
   }
   const rows = match.entries.flatMap((entry, slot) => entry.player == null ? [] : [{
-    entry, slot, ...leagueFixtureScore(match, entry, counts.get(entry.player)),
+    entry, slot, player: playerFor(entry.player), ...leagueFixtureScore(match, entry, counts.get(entry.player)),
   }]).sort((a, b) => {
-    if (!match.scored) return a.entry.name.localeCompare(b.entry.name);
-    return b.points - a.points || a.entry.name.localeCompare(b.entry.name);
+    if (a.status !== b.status) return a.status === 'valid-pick' ? -1 : 1;
+    const order = a.status === 'collision-pick'
+      ? (a.player?.name ?? '').localeCompare(b.player?.name ?? '') || a.entry.player - b.entry.player
+      : b.points - a.points;
+    return order || a.entry.name.localeCompare(b.entry.name);
   });
   if (!rows.length) return '<p class="muted league-empty">No picks</p>';
   let rank = 0;
   let previous;
   return `<table class="result-ranking">
     <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">Pick</th><th scope="col">Pts</th></tr></thead>
-    <tbody>${rows.map(({ entry, slot, points, status }, index) => {
+    <tbody>${rows.map(({ entry, slot, player, points, status }, index) => {
       if (points !== previous) rank = index + 1;
       previous = points;
-      const player = playerFor(entry.player);
       const mine = self?.slot === undefined ? entry.name === self?.name : slot === self.slot;
-      return `<tr class="${status}" data-score-row><td>${match.scored ? rank : '—'}</td>
+      return `<tr class="${status}" data-score-row><td>${match.scored && status === 'valid-pick' ? rank : '—'}</td>
         <th scope="row"><span class="result-participant"><bdi title="${safe(entry.name)}">${safe(entry.name)}</bdi>${mine ? '<span class="result-me">我</span>' : ''}</span></th>
         <td><button type="button" class="result-footballer" data-action="result-score" data-slot="${slot}"
           aria-haspopup="dialog" aria-label="查看 ${safe(entry.name)} 的 ${safe(player?.name ?? '球员')} 得分">

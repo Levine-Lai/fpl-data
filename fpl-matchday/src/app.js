@@ -8,6 +8,7 @@ import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import sakaFoil from './media/foil-saka.webp';
 import riceFoil from './media/foil-rice.webp';
+import albumRoster from './album-roster.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import './style.css';
@@ -87,19 +88,12 @@ const rulesEditor = { open: false, draft: null, loading: false, saving: false, c
 let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
-const profileView = () => location.hash === '#profile';
-// These preview awards belong to a single account, including after a rename.
-const demoCollector = 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830';
+const profileView = () => /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
 const demoFoils = [
-  { name: 'Bukayo Saka', image: sakaFoil },
-  { name: 'Declan Rice', image: riceFoil },
+  { id: 'saka', player: 223340, name: 'Bukayo Saka', image: sakaFoil },
+  { id: 'rice', player: 204480, name: 'Declan Rice', image: riceFoil },
 ];
-
-async function hasDemoCollection(id) {
-  if (!id || !globalThis.crypto?.subtle) return false;
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') === demoCollector;
-}
+const ownFoils = () => demoFoils.filter(card => state.user?.foilCards?.includes(card.id));
 
 function rememberGameweekView() {
   if (state.demo) return;
@@ -257,9 +251,7 @@ async function loadRoundList(scope = leagueId, reuse = false) {
   }
   if (token !== state.token || request !== leagueListingRequest) return false;
   const { listing, receivedAt } = data;
-  const demoCollection = state.user?.id === listing.user.id ? state.user.demoCollection : await hasDemoCollection(listing.user.id);
-  if (token !== state.token || request !== leagueListingRequest) return false;
-  state.user = { ...listing.user, demoCollection };
+  state.user = listing.user;
   // A cached listing can predate joining a league in this tab.
   const joined = new Set(reuse ? leagues.filter(league => league.joined).map(league => league.id) : []);
   leagues = (listing.leagues ?? []).map(league => joined.has(league.id) ? { ...league, joined: 1 } : league);
@@ -416,22 +408,44 @@ function siteHeader() {
   </dialog>` : ''}`;
 }
 
-function renderProfile() {
-  const collection = state.user.demoCollection ? `<ul class="foil-collection">${demoFoils.map(({ name, image }, index) => `<li>
-      <button type="button" class="foil-card" data-action="foil-open" data-id="${index}" aria-haspopup="dialog" aria-label="查看 ${name} 闪卡">
+function foilTile({ id, name, image }) {
+  return `<li><button type="button" class="foil-card" data-action="foil-open" data-id="${id}" aria-haspopup="dialog" aria-label="查看 ${name} 闪卡">
         <img src="${image}" alt="" width="900" height="1260" decoding="async">
-      </button>
-    </li>`).join('')}</ul>
-    <dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
-      <div class="foil-preview"><img alt="" width="900" height="1260"></div>
-      <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
-    </dialog>` : '<section class="panel empty"><p>暂无收藏</p></section>';
-  root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN">
-    <div class="collection-heading">
-      <h1 id="profile-heading" tabindex="-1">收藏</h1>
-      <button class="plain rename-account" type="button" data-action="rename-open">更改用户名</button>
+      </button></li>`;
+}
+
+function renderAlbum(cards) {
+  const owned = new Map(cards.map(card => [card.player, card]));
+  const clubs = albumRoster.map(club => ({
+    ...club, count: club.players.filter(player => owned.has(player.code)).length,
+  })).sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
+  const selected = clubs.find(club => club.code === Number(location.hash.split('/')[2])) ?? clubs[0];
+  const players = selected.players.filter(player => !owned.has(player.code));
+  return `<nav class="album-clubs" aria-label="球队">${clubs.map(club => `
+      <a class="panel album-club${club.count ? '' : ' album-locked'}" href="#profile/album/${club.code}"${selected === club ? ' aria-current="page"' : ''}>
+        ${crest(club)}<span>${safe(club.name)}</span>
+        <small>${club.count}/${club.players.length}</small>
+      </a>`).join('')}</nav>
+    <section class="album-team" aria-label="${safe(selected.name)}">
+      <h2>${safe(selected.name)}</h2>
+      <ul class="album-cards">
+        ${selected.players.filter(player => owned.has(player.code)).map(player => foilTile(owned.get(player.code))).join('')}
+        ${players.map(player => `<li class="album-blank${player.art ? ' album-art' : ''}" aria-label="${safe(player.name)}，未收集">
+          ${player.art ? `<img src="${import.meta.env.BASE_URL}album/2026/${player.code}.webp" alt="" width="360" height="504" loading="lazy" decoding="async">`
+            : `${crest(selected)}<bdi>${safe(player.name)}</bdi>`}
+        </li>`).join('')}
+      </ul>
+    </section>`;
+}
+
+function renderProfileSettings() {
+  return `<div class="panel profile-settings">
+      <div class="profile-setting"><span>用户名</span><bdi>${safe(state.user.name)}</bdi>
+        <button class="plain" type="button" data-action="rename-open">更改用户名</button></div>
+      <div class="profile-setting"><span>密码</span>
+        <button class="plain" type="button" data-action="password-open">更改密码</button></div>
+      <p id="password-notice" class="form-message" role="status"></p>
     </div>
-    ${collection}
     <dialog class="panel admin-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title" aria-describedby="rename-confirmation">
       <h2 id="rename-title">更改用户名</h2>
       <form id="rename-form" novalidate>
@@ -442,16 +456,93 @@ function renderProfile() {
         <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
       </form>
     </dialog>
+    <dialog class="panel admin-dialog password-dialog" id="password-dialog" aria-labelledby="password-title">
+      <h2 id="password-title">更改密码</h2>
+      <form id="password-form">
+        <label>当前密码<input name="currentPassword" type="password" autocomplete="current-password" required autofocus></label>
+        <label>新密码<input name="newPassword" type="password" autocomplete="new-password" required></label>
+        <label>确认新密码<input name="confirmPassword" type="password" autocomplete="new-password" required></label>
+        <p id="password-error" class="form-message" role="alert"></p>
+        <div class="admin-dialog-actions"><button class="plain" type="button" data-action="password-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
+      </form>
+    </dialog>`;
+}
+
+function renderProfile() {
+  const settings = location.hash === '#profile/settings';
+  const album = location.hash.startsWith('#profile/album');
+  const cards = ownFoils();
+  const collection = album ? renderAlbum(cards) : cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>`
+    : '<section class="panel empty"><p>暂无收藏</p></section>';
+  root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN">
+    <h1 class="sr-only" id="profile-heading" tabindex="-1">个人主页</h1>
+    <nav class="profile-tabs" aria-label="个人主页">
+      <a href="#profile"${!settings ? ' aria-current="page"' : ''}>收集</a>
+      <a href="#profile/settings"${settings ? ' aria-current="page"' : ''}>设置</a>
+    </nav>
+    ${settings ? renderProfileSettings() : `
+      <nav class="profile-subtabs" aria-label="收集">
+        <a href="#profile"${!album ? ' aria-current="page"' : ''}>我的收藏</a>
+        <a href="#profile/album"${album ? ' aria-current="page"' : ''}>球星卡册</a>
+      </nav>
+      ${collection}
+      ${cards.length ? `<dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
+        <div class="foil-preview"><img alt="" width="900" height="1260"></div>
+        <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
+      </dialog>` : ''}`}
   </main>`;
 }
 
 function openFoil(id) {
-  const card = demoFoils[id];
+  const card = ownFoils().find(card => card.id === id);
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
   dialog.setAttribute('aria-label', `${card.name} · 20 分演示闪卡`);
   dialog.querySelector('img').src = card.image;
   dialog.showModal();
+}
+
+async function submitPasswordChange(form) {
+  const dialog = form.closest('dialog');
+  if (!dialog.open || state.busy) return;
+  const { currentPassword, newPassword, confirmPassword } = form.elements;
+  const current = currentPassword.value, next = newPassword.value;
+  const message = form.querySelector('#password-error');
+  if (next !== confirmPassword.value || next === current) {
+    message.textContent = next === current ? '新密码须与当前密码不同。' : '两次输入的新密码不一致。';
+    (next === current ? newPassword : confirmPassword).focus();
+    return;
+  }
+  const token = state.token;
+  const userId = state.user.id;
+  const submit = form.querySelector('[type="submit"]');
+  message.textContent = '';
+  state.busy = submit.disabled = true;
+  try {
+    const { credentialContext: previousContext } = await api('account/password', 'GET', undefined, 8_000);
+    const credentialContext = newCredentialContext();
+    const [oldKeys, newKeys] = await Promise.all([credentials(previousContext, current), credentials(credentialContext, next)]);
+    if (token !== state.token) return;
+    const wrappedDraftKey = await wrapDraftKey(state.privateKey, newKeys.privateKey, userId);
+    await api('account/password', 'PUT', {
+      credential: oldKeys.credential, previousContext, newCredential: newKeys.credential, credentialContext, wrappedDraftKey,
+    }, 8_000);
+    if (token !== state.token) return;
+    form.reset();
+    dialog.close();
+    const notice = root.querySelector('#password-notice');
+    if (notice) notice.textContent = '密码已更改，其他设备需要重新登录。';
+    root.querySelector('[data-action="password-open"]')?.focus({ preventScroll: true });
+  } catch (error) {
+    message.textContent = error.message;
+    if (error.status === 403) {
+      currentPassword.value = '';
+      currentPassword.focus();
+    }
+  } finally {
+    submit.disabled = false;
+    state.busy = false;
+  }
 }
 
 function displayPublishedRules(rules) {
@@ -1436,6 +1527,11 @@ root.addEventListener('submit', async event => {
     }
     return;
   }
+  if (event.target.id === 'password-form') {
+    event.preventDefault();
+    await submitPasswordChange(event.target);
+    return;
+  }
   if (event.target.id === 'rename-form') {
     event.preventDefault();
     const form = event.target;
@@ -1789,6 +1885,13 @@ root.addEventListener('click', async event => {
     form.elements.username.select();
   } else if (action === 'rename-cancel') {
     button.closest('dialog').close();
+  } else if (action === 'password-open') {
+    const dialog = root.querySelector('#password-dialog');
+    dialog.querySelector('form').reset();
+    dialog.querySelector('#password-error').textContent = '';
+    dialog.showModal();
+  } else if (action === 'password-cancel') {
+    button.closest('dialog').close();
   } else if (action === 'foil-open') {
     openFoil(id);
   } else if (action === 'rules-reload') {
@@ -1894,17 +1997,26 @@ mobile.addEventListener('change', () => {
 });
 
 window.addEventListener('hashchange', async event => {
-  const exitingProfile = new URL(event.oldURL).hash === '#profile' && !profileView();
+  const oldHash = new URL(event.oldURL).hash;
+  const exitingProfile = oldHash.startsWith('#profile') && !profileView();
+  const switchingClubs = oldHash.startsWith('#profile/album') && location.hash.startsWith('#profile/album/');
+  const clubScroll = root.querySelector('.album-clubs')?.scrollLeft;
   if (exitingProfile && !rulesView() && state.user && !adminView && !state.round && !state.demo) {
     await enter().catch(showError);
   } else {
     render();
   }
   if (rulesView()) loadPublishedRules().catch(() => {});
-  window.scrollTo(0, 0);
-  const focus = profileView() ? '#profile-heading' : rulesView() ? '#rules-heading' : exitingProfile ? '.account-name' : '.rules-link';
+  if (switchingClubs && clubScroll) root.querySelector('.album-clubs')?.scrollTo(clubScroll, 0);
+  if (!switchingClubs) window.scrollTo(0, 0);
+  const focus = switchingClubs ? '.album-club[aria-current]' : profileView() ? '#profile-heading'
+    : rulesView() ? '#rules-heading' : exitingProfile ? '.account-name' : '.rules-link';
   root.querySelector(focus)?.focus({ preventScroll: true });
 });
+
+root.addEventListener('cancel', event => {
+  if (event.target.id === 'password-dialog' && state.busy) event.preventDefault();
+}, true);
 
 window.addEventListener('popstate', syncAdminRoute);
 

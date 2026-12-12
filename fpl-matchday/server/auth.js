@@ -103,6 +103,43 @@ export async function resetAccountPassword(db, id, input) {
   return updated.meta.changes ? { status: 200, ok: true } : { status: 404, error: '这个账号已不存在。' };
 }
 
+export async function passwordChangeContext(db, user) {
+  const current = await db.prepare(`SELECT COALESCE(credential_context, username) AS context, password_hash
+    FROM users WHERE id = ? AND deleted_at IS NULL`).bind(user.id).first();
+  if (!current?.password_hash.startsWith('v2$')) return { status: 409, error: '请先退出并重新登录，再更改密码。' };
+  return { status: 200, credentialContext: current.context };
+}
+
+export async function changeAccountPassword(request, db, user, input) {
+  const { credential, previousContext, newCredential, credentialContext, wrappedDraftKey } = input ?? {};
+  if (typeof previousContext !== 'string' || typeof credential !== 'string' || !/^[0-9a-f]{64}$/.test(credential)
+    || typeof newCredential !== 'string' || !/^[0-9a-f]{64}$/.test(newCredential)
+    || !isStableCredentialContext(credentialContext) || typeof wrappedDraftKey !== 'string' || !/^[A-Za-z0-9+/]{80}$/.test(wrappedDraftKey)) {
+    return { status: 400, error: '密码资料无效，请重试。' };
+  }
+  if (!await allowAuthAttempt(request, db)) return { status: 429, error: '尝试次数过多，请稍后再试。' };
+  const current = await db.prepare(`SELECT username, salt, password_hash, credential_context
+    FROM users WHERE id = ? AND deleted_at IS NULL`).bind(user.id).first();
+  if (!current?.password_hash.startsWith('v2$')) return { status: 409, error: '请先退出并重新登录，再更改密码。' };
+  if (previousContext !== (current.credential_context ?? current.username)) return { status: 409, error: '账号资料已更新，请再试一次。' };
+  if (!equal(await passwordHash(credential, current.salt), current.password_hash.slice(3))) {
+    return { status: 403, error: '当前密码不正确。' };
+  }
+  const salt = random(16);
+  const hash = `v2$${await passwordHash(newCredential, salt)}`;
+  const [updated] = await db.batch([
+    db.prepare(`UPDATE users SET password_hash = ?, salt = ?, credential_context = ?, wrapped_draft_key = ?
+      WHERE id = ? AND password_hash = ? AND COALESCE(credential_context, username) = ? COLLATE BINARY
+        AND deleted_at IS NULL AND EXISTS (
+          SELECT 1 FROM sessions WHERE token_hash = ? AND user_id = users.id AND expires > ?
+        )`).bind(hash, salt, credentialContext, wrappedDraftKey, user.id, current.password_hash, previousContext, user.hash, Date.now()),
+    db.prepare(`DELETE FROM sessions WHERE user_id = ? AND token_hash <> ? AND EXISTS (
+      SELECT 1 FROM users WHERE id = ? AND password_hash = ? AND deleted_at IS NULL
+    )`).bind(user.id, user.hash, user.id, hash),
+  ]);
+  return updated.meta.changes ? { status: 200, ok: true } : { status: 409, error: '账号资料已更新，请重新登录后再试。' };
+}
+
 export async function renameAccount(db, user, input) {
   const name = normalizeUsername(input?.username);
   if (!validUsername(name)) return { status: 400, error: '请填写 1–24 个可见字符作为用户名。' };

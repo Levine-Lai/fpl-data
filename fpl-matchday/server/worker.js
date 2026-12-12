@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { picksRevealAt, releaseAfter } from '../seal.js';
-import { account, renameAccount, resetAccountPassword, session, sha, updateCredentialContext } from './auth.js';
+import { account, changeAccountPassword, passwordChangeContext, renameAccount, resetAccountPassword, session, sha, updateCredentialContext } from './auth.js';
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
@@ -289,6 +289,11 @@ async function route(request, env, context) {
     const { status, ...value } = await renameAccount(db, user, await payload(request));
     return json(value, status);
   }
+  if (pathname === '/api/account/password' && (method === 'GET' || method === 'PUT')) {
+    const { status, ...value } = method === 'GET' ? await passwordChangeContext(db, user)
+      : await changeAccountPassword(request, db, user, await payload(request));
+    return json(value, status);
+  }
   if (method === 'PUT' && pathname === '/api/account/credential-context') {
     const { status, ...value } = await updateCredentialContext(request, db, user, await payload(request));
     return json(value, status);
@@ -307,7 +312,9 @@ async function route(request, env, context) {
         WHERE r.deadline > ? ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt)
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
     const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
-    return json({ user: { id: user.id, name: user.name, admin }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
+    // Preview cards are granted to one account by its immutable ID fingerprint.
+    const foilCards = await sha(user.id) === 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830' ? ['saka', 'rice'] : [];
+    return json({ user: { id: user.id, name: user.name, admin, foilCards }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
       canPick: !enabled || Boolean(league?.joined), leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {

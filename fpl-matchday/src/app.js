@@ -6,6 +6,8 @@ import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
 import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
+import sakaFoil from './media/foil-saka.webp';
+import riceFoil from './media/foil-rice.webp';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import './style.css';
@@ -85,6 +87,20 @@ const rulesEditor = { open: false, draft: null, loading: false, saving: false, c
 let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
+const profileView = () => location.hash === '#profile';
+// These preview awards belong to a single account, including after a rename.
+const demoCollector = 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830';
+const demoFoils = [
+  { name: 'Bukayo Saka', image: sakaFoil },
+  { name: 'Declan Rice', image: riceFoil },
+];
+
+async function hasDemoCollection(id) {
+  if (!id || !globalThis.crypto?.subtle) return false;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') === demoCollector;
+}
+
 function rememberGameweekView() {
   if (state.demo) return;
   const url = new URL(location.href);
@@ -241,7 +257,9 @@ async function loadRoundList(scope = leagueId, reuse = false) {
   }
   if (token !== state.token || request !== leagueListingRequest) return false;
   const { listing, receivedAt } = data;
-  state.user = listing.user;
+  const demoCollection = state.user?.id === listing.user.id ? state.user.demoCollection : await hasDemoCollection(listing.user.id);
+  if (token !== state.token || request !== leagueListingRequest) return false;
+  state.user = { ...listing.user, demoCollection };
   // A cached listing can predate joining a league in this tab.
   const joined = new Set(reuse ? leagues.filter(league => league.joined).map(league => league.id) : []);
   leagues = (listing.leagues ?? []).map(league => joined.has(league.id) ? { ...league, joined: 1 } : league);
@@ -262,6 +280,7 @@ async function loadRoundList(scope = leagueId, reuse = false) {
 
 async function enter() {
   if (!await loadRoundList()) return;
+  if (profileView()) return render();
   if (adminView) {
     render();
     if (state.user.admin) await refreshAdmin();
@@ -315,7 +334,7 @@ async function switchLeague(id, joined = false) {
 
 async function refreshCachedPick(preview, scope) {
   const { round } = preview;
-  const stillViewing = () => state.round === round && leagueId === scope && !pendingRound && !adminView && !rulesView()
+  const stillViewing = () => state.round === round && leagueId === scope && !pendingRound && !adminView && !rulesView() && !profileView()
     && canPick && state.tab === 'picks' && !pendingPick(state.editor);
   const receipt = await api(leaguePath(`rounds/${round.id}/submission`, scope), 'GET', undefined, 5_000);
   if (!stillViewing() || receipt.receipt === (round.receipt?.receipt ?? null)) return;
@@ -336,7 +355,7 @@ async function loadAdminUsers() {
     if (token !== state.token || request !== adminRequest) return;
     adminError = error.message;
   }
-  if (adminView && !rulesView()) render();
+  if (adminView && !rulesView() && !profileView()) render();
 }
 
 async function loadAdminLeagues() {
@@ -367,23 +386,14 @@ function refreshAdmin() {
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
   const link = adminView ? '<a href="./" data-admin-route>返回游戏</a>' : state.user.admin ? '<a href="?admin=1" data-admin-route>后台</a>' : '';
-  return `<button class="plain rename-account" type="button" data-action="rename-open">更改用户名</button>
-    <bdi class="account-name" title="${safe(state.user.name)}">${safe(state.user.name)}</bdi>${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
+  const name = safe(state.user.name);
+  return `<a class="account-name" href="#profile" title="${name}"${profileView() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
+    ${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
 }
 
 function siteHeader() {
   const brand = `${mark()}<span>Chosen 1</span>`;
-  const rename = state.user && !state.demo ? `<dialog class="panel admin-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title" aria-describedby="rename-confirmation">
-    <h2 id="rename-title">更改用户名</h2>
-    <form id="rename-form" novalidate>
-      <label class="sr-only" for="rename-username">新用户名</label>
-      <input id="rename-username" name="username" placeholder="新用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
-      <p id="rename-confirmation">更改后，下次登录请使用新用户名。</p>
-      <p id="rename-error" class="form-message" role="alert"></p>
-      <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
-    </form>
-  </dialog>` : '';
-  const leagueMenu = state.user && !state.demo && !adminView && !rulesView() ? `
+  const leagueMenu = state.user && !state.demo && !adminView && !rulesView() && !profileView() ? `
     <div class="league-actions">
       ${leagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
         ${leagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
@@ -394,7 +404,7 @@ function siteHeader() {
     <a class="brand" href="./" aria-label="Chosen 1 首页">${brand}</a>
     <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a>${leagueMenu}</nav>
     ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
-  </div></header>${rename}${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
+  </div></header>${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
     <h2 id="league-dialog-title">加入联赛</h2>
     <form id="league-join-form">
       <label class="sr-only" for="league-code">联赛码</label>
@@ -404,6 +414,44 @@ function siteHeader() {
       <div class="admin-dialog-actions"><button class="plain" type="button" data-action="league-join-cancel">取消</button><button class="primary" type="submit">继续</button></div>
     </form>
   </dialog>` : ''}`;
+}
+
+function renderProfile() {
+  const collection = state.user.demoCollection ? `<ul class="foil-collection">${demoFoils.map(({ name, image }, index) => `<li>
+      <button type="button" class="foil-card" data-action="foil-open" data-id="${index}" aria-haspopup="dialog" aria-label="查看 ${name} 闪卡">
+        <img src="${image}" alt="" width="900" height="1260" decoding="async">
+      </button>
+    </li>`).join('')}</ul>
+    <dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
+      <div class="foil-preview"><img alt="" width="900" height="1260"></div>
+      <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
+    </dialog>` : '<section class="panel empty"><p>暂无收藏</p></section>';
+  root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN">
+    <div class="collection-heading">
+      <h1 id="profile-heading" tabindex="-1">收藏</h1>
+      <button class="plain rename-account" type="button" data-action="rename-open">更改用户名</button>
+    </div>
+    ${collection}
+    <dialog class="panel admin-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title" aria-describedby="rename-confirmation">
+      <h2 id="rename-title">更改用户名</h2>
+      <form id="rename-form" novalidate>
+        <label class="sr-only" for="rename-username">新用户名</label>
+        <input id="rename-username" name="username" placeholder="新用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        <p id="rename-confirmation">更改后，下次登录请使用新用户名。</p>
+        <p id="rename-error" class="form-message" role="alert"></p>
+        <div class="admin-dialog-actions"><button class="plain" type="button" data-action="rename-cancel">取消</button><button class="primary" type="submit">确认更改</button></div>
+      </form>
+    </dialog>
+  </main>`;
+}
+
+function openFoil(id) {
+  const card = demoFoils[id];
+  const dialog = root.querySelector('#foil-dialog');
+  if (!card || !dialog || dialog.open) return;
+  dialog.setAttribute('aria-label', `${card.name} · 20 分演示闪卡`);
+  dialog.querySelector('img').src = card.image;
+  dialog.showModal();
 }
 
 function displayPublishedRules(rules) {
@@ -455,7 +503,7 @@ async function loadRulesEditor() {
   } finally {
     if (token === state.token) {
       rulesEditor.loading = false;
-      if (adminView && !rulesView()) render();
+      if (adminView && !rulesView() && !profileView()) render();
     }
   }
 }
@@ -474,7 +522,7 @@ async function saveRulesEditor() {
   } finally {
     if (token === state.token) {
       rulesEditor.saving = false;
-      if (adminView && !rulesView()) render();
+      if (adminView && !rulesView() && !profileView()) render();
     }
   }
 }
@@ -689,7 +737,7 @@ async function openRound(id, reuse = false, fresh = null) {
   if (state.tab === 'picks' && (round.cutoffPassed || !canPick)) state.tab = 'results';
   rememberGameweekView();
   rememberPickSnapshot(data);
-  render();
+  if (!profileView() || state.demo) render();
   if (cached && !fresh && canPick && state.tab === 'picks') refreshCachedPick(data, leagueId).catch(() => {});
   if (cached && state.tab === 'results') refreshLiveScores(true);
   if (round.receipt?.pick_count === null && draftKnown && !round.results) {
@@ -1112,6 +1160,7 @@ function render() {
     return;
   }
   if (!state.user) return state.token ? renderRestoringSession() : renderAuth();
+  if (profileView() && !state.demo) return renderProfile();
   if (adminView && !state.demo) return renderAdmin();
   const round = pendingRound ?? state.round;
   const cutoffPassed = pendingRound ? round.deadline <= clock() : round?.cutoffPassed;
@@ -1418,7 +1467,6 @@ root.addEventListener('submit', async event => {
       state.busy = false;
       render();
       root.querySelector('.rename-account')?.focus({ preventScroll: true });
-      if (adminView && state.user.admin) refreshAdmin();
     } catch (error) {
       message.textContent = error.message;
     } finally {
@@ -1657,7 +1705,7 @@ function syncAdminRoute() {
   adminView = next;
   render();
   window.scrollTo(0, 0);
-  if (!state.user || rulesView()) return;
+  if (!state.user || rulesView() || profileView()) return;
   if (adminView) {
     if (state.user.admin) refreshAdmin();
   } else if (!state.round) {
@@ -1667,6 +1715,10 @@ function syncAdminRoute() {
 }
 
 root.addEventListener('click', async event => {
+  if (event.target.id === 'foil-dialog') {
+    event.target.close();
+    return;
+  }
   const adminLink = event.target.closest('a[data-admin-route]');
   if (adminLink && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
@@ -1737,6 +1789,8 @@ root.addEventListener('click', async event => {
     form.elements.username.select();
   } else if (action === 'rename-cancel') {
     button.closest('dialog').close();
+  } else if (action === 'foil-open') {
+    openFoil(id);
   } else if (action === 'rules-reload') {
     if (!rulesEditor.draft || confirm('载入最新规则并放弃本次改动？')) await loadRulesEditor();
   } else if (action === 'admin-reset-open') {
@@ -1834,16 +1888,22 @@ root.addEventListener('click', async event => {
 });
 
 mobile.addEventListener('change', () => {
-  if (adminView) return;
+  if (adminView || profileView()) return;
   if (!mobile.matches && state.round && state.editor === null) state.editor = state.round.snapshot.fixtures[0]?.id;
   render();
 });
 
-window.addEventListener('hashchange', () => {
-  render();
+window.addEventListener('hashchange', async event => {
+  const exitingProfile = new URL(event.oldURL).hash === '#profile' && !profileView();
+  if (exitingProfile && !rulesView() && state.user && !adminView && !state.round && !state.demo) {
+    await enter().catch(showError);
+  } else {
+    render();
+  }
   if (rulesView()) loadPublishedRules().catch(() => {});
   window.scrollTo(0, 0);
-  root.querySelector(rulesView() ? '#rules-heading' : '.rules-link')?.focus({ preventScroll: true });
+  const focus = profileView() ? '#profile-heading' : rulesView() ? '#rules-heading' : exitingProfile ? '.account-name' : '.rules-link';
+  root.querySelector(focus)?.focus({ preventScroll: true });
 });
 
 window.addEventListener('popstate', syncAdminRoute);
@@ -1877,7 +1937,7 @@ let roundPolling = false;
 let lastRoundCheck = 0;
 async function refreshLiveScores(force = false) {
   const previous = state.round;
-  if (roundPolling || document.hidden || adminView || rulesView() || state.busy || pendingRound || !previous || state.demo || root.querySelector('#rename-dialog[open]')) return;
+  if (roundPolling || document.hidden || adminView || rulesView() || profileView() || state.busy || pendingRound || !previous || state.demo) return;
   if (previous.id === 'demo' || (previous.final && (!followGameweek || Date.now() - lastRoundCheck < 60_000))) return;
   if (!force && !previous.cutoffPassed && clock() < previous.deadline && Date.now() - lastRoundCheck < 60_000) return;
   roundPolling = true;
@@ -1889,7 +1949,7 @@ async function refreshLiveScores(force = false) {
       return;
     }
     const fresh = await api(leaguePath(`rounds/${previous.id}?after=${previous.resultUpdatedAt ?? 0}`), 'GET', undefined, 8_000);
-    if (state.round !== previous || request !== roundRequest) return;
+    if (state.round !== previous || request !== roundRequest || profileView()) return;
     const round = { ...previous, ...fresh };
     state.round = round;
     state.timeOffset = round.now - Date.now();
@@ -1930,7 +1990,7 @@ async function refreshLiveScores(force = false) {
 
 async function advanceGameweek(round, request) {
   if (!await loadRoundList()) return;
-  if (state.round !== round || request !== roundRequest || !followGameweek || adminView || rulesView()) return;
+  if (state.round !== round || request !== roundRequest || !followGameweek || adminView || rulesView() || profileView()) return;
   const next = defaultRound();
   if (next && next.id !== round.id && next.deadline > round.deadline) await openRound(next.id, true);
 }

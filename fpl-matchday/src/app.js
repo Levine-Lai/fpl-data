@@ -894,7 +894,7 @@ function leagueFixtureScore(match, entry, count) {
 }
 
 function resultSelf(result) {
-  return result?.totals.find(row => row.isSelf) ?? (state.demo ? result?.totals[0] : undefined);
+  return result?.totals.find(row => row.isSelf) ?? (state.round.id === 'demo' ? result?.totals[0] : undefined);
 }
 
 function ownMatchEntry(match, self) {

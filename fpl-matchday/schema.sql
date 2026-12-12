@@ -28,6 +28,12 @@ CREATE TABLE IF NOT EXISTS game_rules (
   version INTEGER NOT NULL CHECK (version >= 1)
 );
 
+CREATE TABLE IF NOT EXISTS collection_roster (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  source_at INTEGER NOT NULL,
+  roster TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS rounds (
   id TEXT PRIMARY KEY,
   event INTEGER NOT NULL,

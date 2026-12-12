@@ -4,6 +4,7 @@ import { account, changeAccountPassword, passwordChangeContext, renameAccount, r
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
+import { accountCollection, saveCollectionRoster } from './collection.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -47,6 +48,7 @@ async function sync(env) {
   const db = env.DB;
   await publishDuePicks(db, Date.now());
   const schedule = await loadSchedule();
+  if (schedule.teams.length && schedule.players.length) await saveCollectionRoster(db, schedule);
   const now = schedule.fetchedAt;
   const events = new Map(schedule.events.map(event => [event.id, event]));
   const season = `${schedule.season}-%`;
@@ -281,6 +283,9 @@ async function route(request, env, context) {
   const user = await session(request, db, pathname !== '/api/logout');
   if (!user) return failure('Sign in first', 401);
   const admin = user.id === env.ADMIN_USER_ID;
+  if (method === 'GET' && pathname === '/api/account/collection') {
+    return json(await accountCollection(db, user.id));
+  }
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
     return json({ ok: true });

@@ -91,6 +91,21 @@ a.brand { color: inherit; text-decoration: none; }
 .foil-card { display: block; width: 100%; padding: 0; background: transparent; border-radius: 6%; transition: transform var(--dur-fast) var(--ease-out); }
 .foil-card:hover { transform: translateY(-3px); }
 .foil-card img, .foil-preview img { display: block; width: 100%; height: auto; }
+.foil-face { display: block; position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 5/7; container-type: inline-size; border-radius: 6%; border: 1px solid #d6a6cc; background: linear-gradient(152deg, #170f2b 12%, #562354 39%, #fdaaca 48%, #b72b74 57%, #29163b 68%); color: #fff6ff; text-align: start; }
+.foil-face .player-photo { position: absolute; inset: 15% 0 10%; display: block; width: auto; height: auto; background: transparent; }
+.foil-face .player-photo img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.foil-face-top, .foil-face-bottom { position: absolute; inset-inline: 6%; z-index: 1; }
+.foil-face-top { inset-block-start: 4%; display: flex; align-items: center; gap: 2cqw; font-size: 4cqw; }
+.foil-face-top img { width: 8cqw; height: auto; }
+.foil-face-top b { margin-inline-start: auto; padding: 0 2cqw; border-radius: 2cqw; color: #220d25; background: #ffd0e7; }
+.foil-face-bottom { inset: 69% 0 0; display: grid; align-content: end; padding: 0 6% 7%; background: linear-gradient(transparent, #160c24 49%); }
+.foil-face-title, .foil-face-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; }
+.foil-face-title { font-size: 8cqw; font-weight: 850; line-height: 1.15; }
+.foil-face-title bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foil-face-title strong { font-size: 11cqw; flex: none; }
+.foil-face-meta { padding-top: 2cqw; margin-top: 3cqw; border-top: 1px solid #ffcae4; white-space: nowrap; font-size: 3.2cqw; }
+.album-art .foil-face { filter: grayscale(1); opacity: .6; }
+.album-art .foil-face img { filter: none; opacity: 1; }
 .foil-dialog {
   position: fixed;
   inset: 0;

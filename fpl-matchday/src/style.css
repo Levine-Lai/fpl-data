@@ -153,7 +153,7 @@ input::placeholder { color: var(--color-muted); }
 .nav-button.active { color: var(--color-white); background: var(--color-brand); }
 .pick-progress { grid-area: progress; display: flex; align-items: center; justify-self: end; gap: var(--space-md); }
 .select-count { padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-line); border-radius: var(--radius-pill); background: var(--color-white); color: var(--color-muted); white-space: nowrap; font-size: var(--text-small); }
-.select-count.complete { background: var(--color-mint-soft); border-color: var(--color-def); }
+.select-count.complete { background: var(--color-mint-soft); border-color: var(--color-mint-line); }
 .select-count b { color: var(--color-ink); font-size: var(--text-title); font-variant-numeric: tabular-nums; }
 .workspace { display: grid; grid-template-columns: minmax(232px, 295px) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
 .fixture-list { display: grid; gap: var(--space-sm); min-width: 0; }

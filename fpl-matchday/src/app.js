@@ -881,7 +881,7 @@ function fixtureLabel(fixture) {
 function fixtureButton(fixture) {
   const [home, away] = fixture.teams.map(teamFor);
   const opened = state.editor === fixture.id;
-  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''} ${pendingPick(fixture.id) ? 'pending-pick' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
+  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''} ${pendingNewPick(fixture.id) ? 'pending-pick' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
     <span class="fixture-body"><strong>${safe(formatDate(fixture.kickoff))}</strong></span>
     ${crest(away)}
@@ -1289,8 +1289,8 @@ function restorePickEdits(round, picks) {
     for (const fixture of round.snapshot.fixtures) {
       const stored = localStorage.getItem(pickEditKey(round, fixture.id));
       if (stored === null) continue;
-      const player = stored === 'null' ? null : Number(stored);
-      if (player !== (picks[fixture.id] ?? null) && (player === null || fixture.teams.includes(teams.get(player)))) {
+      const player = Number(stored);
+      if (picks[fixture.id] == null && fixture.teams.includes(teams.get(player))) {
         edits[fixture.id] = player;
       } else {
         storePickEdit(round, fixture.id);
@@ -1301,13 +1301,22 @@ function restorePickEdits(round, picks) {
 }
 
 const pendingPick = fixture => Object.hasOwn(state.pickEdits, fixture);
+const pendingNewPick = fixture => state.picks[fixture] == null && pendingPick(fixture);
 const selectionFor = fixture => pendingPick(fixture) ? state.pickEdits[fixture] : state.picks[fixture] ?? null;
+
+function discardPickChange() {
+  if (state.picks[state.editor] == null || !pendingPick(state.editor)) return false;
+  delete state.pickEdits[state.editor];
+  clearTimeout(prepareTimer);
+  state.message = '';
+  return true;
+}
 
 function editSelection(player) {
   const fixture = state.editor;
   if (player === (state.picks[fixture] ?? null)) delete state.pickEdits[fixture];
   else state.pickEdits[fixture] = player;
-  storePickEdit(state.round, fixture, state.pickEdits[fixture]);
+  storePickEdit(state.round, fixture, pendingNewPick(fixture) ? player : undefined);
   updateSelection();
 }
 
@@ -1320,7 +1329,7 @@ function syncPickHighlights() {
     button.setAttribute('aria-pressed', String(selected));
   }
   for (const button of root.querySelectorAll('.fixture.pending-pick, .fixture.current')) {
-    button.classList.toggle('pending-pick', pendingPick(Number(button.dataset.id)));
+    button.classList.toggle('pending-pick', pendingNewPick(Number(button.dataset.id)));
   }
 }
 
@@ -1798,6 +1807,7 @@ function showError(error) {
 function syncAdminRoute() {
   const next = isAdminPage();
   if (adminView === next) return;
+  discardPickChange();
   adminView = next;
   render();
   window.scrollTo(0, 0);
@@ -1929,7 +1939,9 @@ root.addEventListener('click', async event => {
       render();
     }
   } else if (action === 'fixture') {
-    state.editor = mobile.matches && state.editor === Number(id) ? null : Number(id);
+    const next = mobile.matches && state.editor === Number(id) ? null : Number(id);
+    if (next !== state.editor) discardPickChange();
+    state.editor = next;
     state.query = '';
     state.message = '';
     if (mobile.matches) {
@@ -1976,6 +1988,7 @@ root.addEventListener('click', async event => {
     rememberGameweekView();
     updateScoreView();
   } else if (action === 'picks' || action === 'results' || action === 'standing') {
+    if (action !== state.tab) discardPickChange();
     state.tab = action;
     followGameweek = action !== 'results' && state.round.id === defaultRound()?.id;
     rememberGameweekView();
@@ -1997,6 +2010,7 @@ mobile.addEventListener('change', () => {
 });
 
 window.addEventListener('hashchange', async event => {
+  if (rulesView() || profileView()) discardPickChange();
   const oldHash = new URL(event.oldURL).hash;
   const exitingProfile = oldHash.startsWith('#profile') && !profileView();
   const switchingClubs = oldHash.startsWith('#profile/album') && location.hash.startsWith('#profile/album/');
@@ -2019,6 +2033,9 @@ root.addEventListener('cancel', event => {
 }, true);
 
 window.addEventListener('popstate', syncAdminRoute);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !state.busy && discardPickChange()) render();
+});
 
 window.addEventListener('storage', event => {
   if (!state.demo && event.storageArea === localStorage && (event.key === browserSessionKey || event.key === null)) location.reload();

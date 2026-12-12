@@ -1,15 +1,16 @@
 :root {
   --color-header: oklch(39% .134 323);
   --color-gk: oklch(93% .07 87);
-  --color-def: oklch(93% .055 159);
-  --color-mid: oklch(92.5% .063 50);
-  --color-fwd: oklch(93% .064 346);
+  --color-def: oklch(86% .08 22);
+  --color-mid: oklch(87% .105 58);
+  --color-fwd: oklch(92% .085 337);
   --color-selection: oklch(93% .052 240);
   --color-brand: oklch(25.5% .126 323);
   --color-brand-light: oklch(41% .185 321);
   --color-brand-shade: oklch(32% .14 323);
   --color-mint: oklch(87.9% .226 161);
   --color-mint-soft: oklch(96% .055 161);
+  --color-mint-line: oklch(93% .055 159);
   --color-collision: oklch(95.5% .04 15);
   --color-paper: oklch(97.6% .014 322);
   --color-white: oklch(99.8% .005 323);

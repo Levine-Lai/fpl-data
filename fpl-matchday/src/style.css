@@ -62,6 +62,7 @@ a.brand { color: inherit; text-decoration: none; }
 .account .plain:hover { background: var(--color-brand-shade); }
 .account :focus-visible { outline-color: var(--color-mint); }
 .site-main { max-width: 1200px; margin: 0 auto; padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
+.site-main.profile-main { padding-top: var(--space-md); }
 .profile-tabs, .profile-subtabs { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .profile-tabs { border-bottom: 1px solid var(--color-line); }
 .profile-tabs a, .profile-subtabs a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); color: var(--color-muted); text-decoration: none; }
@@ -225,8 +226,8 @@ input::placeholder { color: var(--color-muted); }
 .personal-results { display: grid; grid-template-columns: repeat(auto-fill, 9.5rem); gap: var(--space-md); }
 .personal-pick { --pick-accent: oklch(45% .12 157); display: grid; grid-template-rows: auto 1fr auto auto; align-items: end; min-width: 0; overflow: clip; padding: 0; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-white); }
 .personal-pick.collision-pick { --pick-accent: var(--color-error); }
-.result-ranking .valid-pick { background: var(--color-mint-soft); }
-.result-ranking .collision-pick { background: var(--color-collision); }
+.result-ranking .valid-pick, .standing-contributions li.valid-pick { background: var(--color-mint-soft); }
+.result-ranking .collision-pick, .standing-contributions li.collision-pick { background: var(--color-collision); }
 .personal-matchup { display: flex; justify-content: center; align-items: center; gap: var(--space-xs); min-height: 32px; margin: var(--space-sm) var(--space-xs) 0; color: var(--color-muted); font-size: var(--text-small); }
 .personal-matchup .crest { width: 32px; height: 32px; }
 .personal-player-name { padding: var(--space-xs); border-top: 3px solid var(--pick-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -271,7 +272,7 @@ input::placeholder { color: var(--color-muted); }
 .score-detail dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding-block: var(--space-md); }
 .score-detail dl > div:not(:first-child) { border-top: 1px solid var(--color-line); }
 .score-detail dd { margin: 0; font-variant-numeric: tabular-nums; }
-.score-detail-notice { margin: 0; padding-block-end: var(--space-md); }
+.score-detail-notice { margin: 0; padding-block-end: var(--space-md); overflow-wrap: anywhere; }
 .score-detail dl > .score-detail-shares { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .score-detail-shares ul { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
 .score-detail-shares li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }

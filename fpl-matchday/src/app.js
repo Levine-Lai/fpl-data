@@ -553,7 +553,7 @@ function renderProfile() {
   const cards = ownFoils();
   const collection = album ? renderAlbum(cards) : cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>`
     : collectionData ? '<section class="panel empty"><p>暂无收藏</p></section>' : collectionStatus();
-  root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN">
+  root.innerHTML = `${siteHeader()}<main class="site-main profile-main" lang="zh-CN">
     <h1 class="sr-only" id="profile-heading" tabindex="-1">个人主页</h1>
     ${profileTabs(settings ? 'settings' : 'collection')}
     ${settings ? renderProfileSettings() : `
@@ -733,7 +733,7 @@ function updateAdminLeagues() {
 function renderAdmin() {
   const users = state.user.admin && adminUsers;
   root.innerHTML = `${siteHeader()}
-  <main class="site-main admin-main" lang="zh-CN">
+  <main class="site-main profile-main admin-main" lang="zh-CN">
     ${profileTabs('admin')}
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
@@ -1098,9 +1098,11 @@ function standingDetails(row, id, open) {
   const items = state.round.results.matches.map(match => {
     const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
     const [home, away] = fixture.teams.map(teamFor);
-    const entry = row.slot === undefined ? match.entries.find(item => item.name === row.name) : match.entries[row.slot];
+    const entry = ownMatchEntry(match, row);
+    const status = match.void || entry?.player == null ? null
+      : fixturePickClass(match, entry, match.entries.filter(item => item.player === entry.player).length);
     const points = match.void || entry?.player === null ? score(0) : match.scored && entry ? score(entry.points ?? (entry.earned + entry.bonus)) : '—';
-    return `<li><span class="standing-match" aria-label="${safe(home.name)} vs ${safe(away.name)}" title="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}</span><b>${points}</b></li>`;
+    return `<li${status ? ` class="${status}"` : ''}><span class="standing-match" aria-label="${safe(home.name)} vs ${safe(away.name)}" title="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}</span><b>${status ? `<span class="sr-only">${status === 'collision-pick' ? '撞选' : '独选'} </span>` : ''}${points}</b></li>`;
   }).join('');
   return `<tr class="standing-detail${open ? ' is-open' : ''}" aria-hidden="${!open}"><td colspan="3"><div class="standing-drawer" id="${id}"><div><ul class="standing-contributions">${items}</ul></div></div></td></tr>`;
 }
@@ -1202,10 +1204,13 @@ function updateScoreDetail() {
     return;
   }
   const player = playerFor(entry.player);
-  const count = match.entries.filter(item => item.player === entry.player).length;
+  const samePick = match.entries.filter(item => item.player === entry.player);
+  const count = samePick.length;
   const { status, points } = leagueFixtureScore(match, entry, count);
   const valid = status === 'valid-pick';
-  const collided = !match.void && (entry.choice?.count ?? count) > 1;
+  const collided = !match.void && status === 'collision-pick';
+  const otherSelectors = collided ? samePick.filter(item => item !== entry)
+    .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const sharedPoints = shares.length
@@ -1219,7 +1224,7 @@ function updateScoreDetail() {
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
     <div><dt>球员得分</dt><dd class="score-detail-value">${playerPoints}</dd></div>
-    ${collided ? '<p class="score-detail-notice muted">撞选球员，无得分</p>' : match.void ? '' : sharedPoints}
+    ${collided ? `<p class="score-detail-notice muted">撞选球员，无得分${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
 }
 

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="蒂兰基尔尼的海报人物风格、参考原图和生成提示词。">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>蒂兰基尔尼的素材库</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="styles-data.js" defer></script>
+  <script src="library.js" defer></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>蒂兰基尔尼</a>
+    <a class="top-link" href="#character-styles">人物风格 <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="library-title">
+      <div class="hero-copy">
+        <h1 id="library-title">蒂兰基尔尼的<wbr>素材库</h1>
+        <a class="hero-link" href="#q01">查看冰海版 <span aria-hidden="true">↗</span></a>
+      </div>
+      <img class="hero-figures" src="assets/ice-knights.webp" alt="冰海骑士像素风格的四名球员，带盾、剑与坐骑" width="1350" height="450" fetchpriority="high">
+    </section>
+
+    <section id="character-styles" class="collection" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <h2 id="collection-title">人物风格 <span id="style-count" aria-label="风格数量"></span></h2>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="style-search" type="search" aria-label="搜索风格" placeholder="搜名称、代号或用途">
+        </label>
+      </div>
+      <div class="filters" role="group" aria-label="按画法筛选">
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="full-pixel" aria-pressed="false">全身像素</button>
+        <button type="button" data-filter="cel" aria-pressed="false">线稿 Q 版</button>
+        <button type="button" data-filter="portrait-pixel" aria-pressed="false">像素头像</button>
+      </div>
+      <p id="list-status" class="sr-only" role="status"></p>
+      <div id="style-grid" class="style-grid"></div>
+      <p id="empty-results" class="empty-results" hidden>没有符合条件的风格。<button type="button" id="reset-filters">清除筛选</button></p>
+      <noscript><p>启用 JavaScript 后即可浏览风格和复制提示词。</p></noscript>
+    </section>
+  </main>
+
+  <template id="style-card">
+    <button class="style-card" type="button">
+      <span class="card-image"><img src="" alt="" width="620" height="414"></span>
+      <span class="card-copy">
+        <span class="card-meta"></span>
+        <span class="card-title"></span>
+        <span class="card-signature"></span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">↗</span>
+    </button>
+  </template>
+
+  <dialog id="style-dialog" aria-labelledby="style-name">
+    <article class="style-detail">
+      <button id="close-detail" class="close-detail" type="button" aria-label="关闭详情" autofocus>×</button>
+      <figure class="poster-preview">
+        <a id="poster-link" target="_blank" rel="noopener">
+          <img id="poster-image" alt="">
+        </a>
+        <figcaption>
+          <span id="poster-caption"></span>
+          <a id="poster-download" download>下载原图 ↓</a>
+        </figcaption>
+      </figure>
+      <div class="detail-copy">
+        <span id="style-code" class="detail-code"></span>
+        <h2 id="style-name"></h2>
+        <p id="style-use" class="detail-use"></p>
+        <div class="example">
+          <p id="style-example"></p>
+          <button type="button" class="action-button" id="copy-example">复制调用指令</button>
+        </div>
+        <div class="detail-sections" role="group" aria-label="查看风格资料">
+          <button type="button" data-section="facts" aria-pressed="true" aria-controls="facts-panel">画法要点</button>
+          <button type="button" data-section="prompt" aria-pressed="false" aria-controls="prompt-panel">通用提示词</button>
+          <button type="button" data-section="history" aria-pressed="false" aria-controls="history-panel">原提示词</button>
+        </div>
+        <dl class="facts-list" id="facts-panel"></dl>
+        <section id="prompt-panel" hidden>
+          <button type="button" class="action-button" id="copy-prompt">复制提示词</button>
+          <p class="prompt-text" id="prompt-text"></p>
+        </section>
+        <section id="history-panel" hidden></section>
+        <p class="sr-only" id="copy-status" role="status"></p>
+      </div>
+    </article>
+  </dialog>
+</body>
+</html>

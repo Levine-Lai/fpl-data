@@ -412,10 +412,9 @@ function refreshAdmin() {
 
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
-  const link = adminView ? '<a href="./" data-admin-route>返回游戏</a>' : state.user.admin ? '<a href="?admin=1" data-admin-route>后台</a>' : '';
   const name = safe(state.user.name);
-  return `<a class="account-name" href="#profile" title="${name}"${profileView() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
-    ${link}<button class="plain" type="button" data-action="logout" aria-label="${adminView ? '退出登录' : 'Sign out'}" title="${adminView ? '退出登录' : 'Sign out'}">↪</button>`;
+  return `<a class="account-name" href="${adminView ? './#profile' : '#profile'}" title="${name}"${adminView ? ' data-admin-route' : profileView() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
+    <button class="plain account-logout" type="button" data-action="logout" title="退出登录"><span aria-hidden="true">↪</span>退出</button>`;
 }
 
 function siteHeader() {
@@ -536,6 +535,17 @@ function renderProfileSettings() {
     </dialog>`;
 }
 
+function profileTabs(active) {
+  const prefix = adminView ? './' : '';
+  const back = adminView ? ' data-admin-route' : '';
+  const selected = tab => tab === active ? ' aria-current="page"' : '';
+  return `<nav class="profile-tabs" aria-label="个人主页">
+    <a href="${prefix}#profile"${back}${selected('collection')}>收集</a>
+    <a href="${prefix}#profile/settings"${back}${selected('settings')}>设置</a>
+    ${state.user.admin ? `<a href="?admin=1" data-admin-route${selected('admin')}>后台</a>` : ''}
+  </nav>`;
+}
+
 function renderProfile() {
   const settings = location.hash === '#profile/settings';
   const album = location.hash.startsWith('#profile/album');
@@ -544,10 +554,7 @@ function renderProfile() {
     : collectionData ? '<section class="panel empty"><p>暂无收藏</p></section>' : collectionStatus();
   root.innerHTML = `${siteHeader()}<main class="site-main" lang="zh-CN">
     <h1 class="sr-only" id="profile-heading" tabindex="-1">个人主页</h1>
-    <nav class="profile-tabs" aria-label="个人主页">
-      <a href="#profile"${!settings ? ' aria-current="page"' : ''}>收集</a>
-      <a href="#profile/settings"${settings ? ' aria-current="page"' : ''}>设置</a>
-    </nav>
+    ${profileTabs(settings ? 'settings' : 'collection')}
     ${settings ? renderProfileSettings() : `
       <nav class="profile-subtabs" aria-label="收集">
         <a href="#profile"${!album ? ' aria-current="page"' : ''}>我的收藏</a>
@@ -726,6 +733,7 @@ function renderAdmin() {
   const users = state.user.admin && adminUsers;
   root.innerHTML = `${siteHeader()}
   <main class="site-main admin-main" lang="zh-CN">
+    ${profileTabs('admin')}
     <h1>账号管理</h1>
     ${!state.user.admin ? '<p class="panel empty">当前账号没有后台权限。</p>' : `
       ${renderRulesEditor()}
@@ -909,10 +917,21 @@ async function openRound(id, reuse = false, fresh = null) {
   }
 }
 
+function authPassword(id, name, label, autocomplete) {
+  return `<label for="${id}">${label}</label>
+    <div class="auth-password"><input id="${id}" name="${name}" type="password" required autocomplete="${autocomplete}">
+      <button class="plain password-eye" type="button" data-action="password-visibility" aria-controls="${id}" aria-label="显示${label}" data-label="${label}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m4 4 16 16"/>
+        </svg>
+      </button>
+    </div>`;
+}
+
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()}<span>Chosen 1</span></a><div class="pitch" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()}</a></div>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>
@@ -920,9 +939,8 @@ function renderAuth() {
       </nav>
       <h1>${signup ? '创建账号' : '登录账号'}</h1>
       <label>用户名<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-      <label for="auth-password">密码</label>
-      <div class="auth-password"><input id="auth-password" name="password" type="password" required autocomplete="${signup ? 'new-password' : 'current-password'}"><button class="plain" type="button" data-action="password-visibility" aria-controls="auth-password">显示</button></div>
-      ${signup ? '<label>再次输入密码<input name="confirmPassword" type="password" autocomplete="new-password" required></label>' : ''}
+      ${authPassword('auth-password', 'password', '密码', signup ? 'new-password' : 'current-password')}
+      ${signup ? authPassword('auth-confirm-password', 'confirmPassword', '再次输入密码', 'new-password') : ''}
       <div class="form-message" id="auth-message" role="alert">${safe(state.message)}</div>
       <button class="primary" type="submit">${signup ? '立即注册' : '立即登录'}</button>
     </form></section></main>`;
@@ -1880,7 +1898,11 @@ function syncAdminRoute() {
   adminView = next;
   render();
   window.scrollTo(0, 0);
-  if (!state.user || rulesView() || profileView()) return;
+  if (!state.user || rulesView()) return;
+  if (profileView()) {
+    refreshCollection();
+    return;
+  }
   if (adminView) {
     if (state.user.admin) refreshAdmin();
   } else if (!state.round) {
@@ -1918,10 +1940,11 @@ root.addEventListener('click', async event => {
     root.querySelector('#auth-form').elements.username.value = username;
     root.querySelector(`button[data-action="${action}"]`).focus();
   } else if (action === 'password-visibility') {
-    const input = root.querySelector('#auth-password');
+    const input = document.getElementById(button.getAttribute('aria-controls'));
     const reveal = input.type === 'password';
     input.type = reveal ? 'text' : 'password';
-    button.textContent = reveal ? '隐藏' : '显示';
+    button.setAttribute('aria-label', `${reveal ? '隐藏' : '显示'}${button.dataset.label}`);
+    button.classList.toggle('is-revealed', reveal);
   } else if (action === 'logout') {
     const signOut = api('logout', 'POST').catch(() => {});
     clearSession();

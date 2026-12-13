@@ -338,13 +338,14 @@ input::placeholder { color: var(--color-muted); }
 .error-notice, .form-message { color: var(--color-error); font-size: var(--text-small); }
 .error-notice { padding-bottom: var(--space-md); }
 .auth-shell { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-xl); }
-.auth-card { width: min(100%, 744px); display: grid; grid-template-columns: minmax(0, .99fr) minmax(0, 1fr); min-height: 452px; overflow: hidden; background: var(--color-white); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
-.auth-side { display: grid; place-items: center; background: var(--color-brand); padding: var(--space-2xl); }
-.auth-side .brand-mark { width: clamp(9rem, 20vw, 17rem); }
-.auth-form { display: flex; flex-direction: column; align-self: center; padding: var(--space-2xl); gap: var(--space-md); }
-.auth-form h1 { margin-bottom: var(--space-lg); }
+.auth-card { width: min(100%, 840px); display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); overflow: hidden; background: var(--color-white); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+.auth-side { display: grid; place-items: center; background: var(--color-mint); color: var(--color-brand); }
+.auth-side svg { display: block; width: 100%; max-width: 23rem; }
+.auth-side:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.auth-form { display: flex; flex-direction: column; align-self: center; padding: clamp(1.5rem, 3vw, 2.5rem); gap: var(--space-md); }
+.auth-form h1 { margin-bottom: var(--space-md); font-size: clamp(1.9rem, 2.8vw, 2.5rem); }
 .auth-form label { display: grid; gap: var(--space-xs); font-weight: 700; }
-.auth-register .auth-side { background: var(--color-mint-soft); }
+.auth-register .auth-side { background: var(--color-brand); color: var(--color-mint); }
 .auth-register .primary { background: var(--color-brand); color: var(--color-white); }
 .auth-register .primary:hover:not(:disabled) { background: var(--color-brand-shade); }
 .auth-register .primary:disabled { background: var(--color-soft); color: var(--color-muted); }
@@ -458,8 +459,7 @@ input::placeholder { color: var(--color-muted); }
   .league-table th, .league-table td { padding-inline: var(--space-sm); }
   .auth-shell { padding-inline: var(--space-lg); }
   .auth-card { max-width: 460px; grid-template-columns: minmax(0, 1fr); }
-  .auth-side { min-height: 128px; padding: var(--space-lg); }
-  .auth-side .brand-mark { width: clamp(4.5rem, 19vw, 6rem); }
+  .auth-side svg { width: clamp(7.5rem, 32vw, 10rem); }
   .auth-form { padding: var(--space-xl); }
   .auth-form input, .auth-form button { min-height: 48px; }
 }
@@ -516,8 +516,5 @@ input::placeholder { color: var(--color-muted); }
   .player-stack { gap: var(--space-sm); }
   .player .player-photo { width: auto; height: calc(var(--pick-row-height) - 12px); aspect-ratio: 110 / 140; }
   .position-filters .player-pos { min-height: 42px; }
-  .auth-card { width: min(100%, 1140px); min-height: min(660px, 86vh); }
-  .auth-form { padding: clamp(1.5rem, 4vw, 4.5rem); }
-  .auth-form input, .auth-form button { min-height: 54px; }
-  .auth-side { padding: clamp(1.5rem, 4vw, 4rem); }
+  .auth-form input, .auth-form button { min-height: 48px; }
 }

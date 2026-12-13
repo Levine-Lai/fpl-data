@@ -6,6 +6,7 @@ import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
 import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
+import authLion from './media/chosen-1-auth-lion.svg?raw';
 import sakaFoil from './media/foil-saka.webp';
 import riceFoil from './media/foil-rice.webp';
 import albumRoster from './album-roster.json';
@@ -931,7 +932,7 @@ function authPassword(id, name, label, autocomplete) {
 function renderAuth() {
   const signup = state.signup;
   root.innerHTML = `<main class="auth-shell" lang="zh-CN"><section class="auth-card ${signup ? 'auth-register' : ''}">
-    <div class="auth-side"><a class="brand" href="./" aria-label="Chosen 1 首页">${mark()}</a></div>
+    <a class="auth-side" href="./" aria-label="Chosen 1 首页">${authLion}</a>
     <form class="auth-form" id="auth-form" novalidate>
       <nav class="auth-tabs" aria-label="账号操作">
         <button type="button" class="nav-button ${signup ? '' : 'active'}" aria-pressed="${!signup}" data-action="auth-login">登录</button>

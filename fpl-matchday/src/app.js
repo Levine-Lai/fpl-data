@@ -1076,6 +1076,8 @@ function renderTable() {
   return `${scoreStatus(round)}${rankTable(round.results.totals, `GW${round.event} standings`, showMedals)}`;
 }
 
+const standingPlayerKey = row => `${state.round.id}:${row.slot ?? row.name}`;
+
 function rankTable(rows, label, showMedals) {
   let rank = 0;
   let previous;
@@ -1089,7 +1091,7 @@ function rankTable(rows, label, showMedals) {
       const medal = showMedals && ['gold', 'silver', 'bronze'][rank - 1];
       const position = medal ? `<span class="standing-medal standing-medal-${medal}">${rank}</span>` : rank;
       const id = `standing-player-${index}`;
-      const key = `${state.round.id}:${row.slot ?? row.name}`;
+      const key = standingPlayerKey(row);
       const open = expandedStanding.has(key);
       const hasDetails = state.round.results && (!leagueId || state.round.id === 'demo' || row.slot !== undefined);
       const player = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>` : name;
@@ -1098,16 +1100,9 @@ function rankTable(rows, label, showMedals) {
 }
 
 function standingDetails(row, id, open) {
-  const items = state.round.results.matches.map(match => {
-    const fixture = state.round.snapshot.fixtures.find(item => item.id === match.fixture);
-    const [home, away] = fixture.teams.map(teamFor);
-    const entry = ownMatchEntry(match, row);
-    const status = match.void || entry?.player == null ? null
-      : fixturePickClass(match, entry, match.entries.filter(item => item.player === entry.player).length);
-    const points = match.void || entry?.player === null ? score(0) : match.scored && entry ? score(entry.points ?? (entry.earned + entry.bonus)) : '—';
-    return `<li${status ? ` class="${status}"` : ''}><span class="standing-match" aria-label="${safe(home.name)} vs ${safe(away.name)}" title="${safe(home.name)} vs ${safe(away.name)}">${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}</span><b>${status ? `<span class="sr-only">${status === 'collision-pick' ? '撞选' : '独选'} </span>` : ''}${points}</b></li>`;
-  }).join('');
-  return `<tr class="standing-detail${open ? ' is-open' : ''}" aria-hidden="${!open}"><td colspan="3"><div class="standing-drawer" id="${id}"><div><ul class="standing-contributions">${items}</ul></div></div></td></tr>`;
+  return `<tr class="standing-detail${open ? ' is-open' : ''}" aria-hidden="${!open}"><td colspan="3">
+    <div class="standing-drawer" id="${id}" ${open ? '' : 'inert'}><div><div class="standing-cards">${open ? renderPlayerCards(state.round.results, row) : ''}</div></div></div>
+  </td></tr>`;
 }
 
 function fixturePoints(match, entry) {
@@ -1132,7 +1127,7 @@ function ownMatchEntry(match, self) {
   return self?.slot === undefined ? match.entries.find(entry => entry.name === self?.name) : match.entries[self.slot];
 }
 
-function renderPersonalResult(result, self) {
+function renderPlayerCards(result, self) {
   const picks = result.matches.flatMap(match => {
     const entry = ownMatchEntry(match, self);
     if (entry?.player == null) return [];
@@ -1198,11 +1193,11 @@ function resultScoreTrigger(fixture, slot) {
 
 function updateScoreDetail() {
   if (!openScoreDetail) return;
-  const { dialog, scope, fixture, slot, mode } = openScoreDetail;
+  const { dialog, scope, fixture, slot, tab, mode } = openScoreDetail;
   const sameRound = state.round && roundCacheKey(state.round.id) === scope;
   const match = sameRound && state.round.results?.matches.find(item => item.fixture === fixture);
   const entry = match?.entries[slot];
-  if (state.tab !== 'results' || resultMode !== mode || !entry || entry.player == null) {
+  if (state.tab !== tab || (tab === 'results' && resultMode !== mode) || !entry || entry.player == null) {
     dialog.close();
     return;
   }
@@ -1241,7 +1236,7 @@ function showScoreDetail(button) {
   dialog.innerHTML = `<header class="score-detail-head"><div><h2 id="score-detail-name"></h2><p class="score-detail-owner muted"></p></div>
     <form method="dialog"><button type="submit" class="plain" aria-label="关闭" autofocus>×</button></form></header><dl></dl>`;
   const scope = roundCacheKey(state.round.id);
-  openScoreDetail = { dialog, scope, fixture, slot, mode: resultMode };
+  openScoreDetail = { dialog, scope, fixture, slot, tab: state.tab, mode: resultMode };
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
@@ -1306,7 +1301,7 @@ function renderMatchday() {
     <button type="button" class="nav-button${personal ? '' : ' active'}" data-action="result-league" aria-pressed="${!personal}">League</button>
   </div>` : '';
   const body = !result?.totals.length ? resultWaiting(state.round, true)
-    : personal ? renderPersonalResult(result, self) : renderLeagueResult(result);
+    : personal ? renderPlayerCards(result, self) : renderLeagueResult(result);
   return `<div class="result-toolbar">${toggle}${scoreStatus(state.round)}</div>${body}`;
 }
 
@@ -2080,7 +2075,14 @@ root.addEventListener('click', async event => {
     const key = button.dataset.key;
     const open = !expandedStanding.delete(key);
     if (open) expandedStanding.add(key);
-    const detail = document.getElementById(button.getAttribute('aria-controls')).closest('tr');
+    const drawer = document.getElementById(button.getAttribute('aria-controls'));
+    if (open) {
+      const result = state.round.results;
+      const row = result.totals.find(total => standingPlayerKey(total) === key);
+      drawer.querySelector('.standing-cards').innerHTML = renderPlayerCards(result, row);
+    }
+    drawer.inert = !open;
+    const detail = drawer.closest('tr');
     detail.classList.toggle('is-open', open);
     detail.setAttribute('aria-hidden', String(!open));
     button.setAttribute('aria-expanded', String(open));
@@ -2149,10 +2151,12 @@ function updateScoreView() {
   if (adminView || rulesView()) return;
   const standing = root.querySelector('#standing-content');
   if (standing) {
-    const key = document.activeElement?.dataset.key;
+    const { key, resultFixture, slot } = document.activeElement?.dataset ?? {};
     standing.innerHTML = renderTable();
     if (key) [...standing.querySelectorAll('.standing-player')].find(button => button.dataset.key === key)?.focus({ preventScroll: true });
+    else if (resultFixture) resultScoreTrigger(resultFixture, slot)?.focus({ preventScroll: true });
   }
+  updateScoreDetail();
   const result = root.querySelector('#result-content');
   if (!result) return;
   const focused = result.contains(document.activeElement) ? document.activeElement : null;
@@ -2160,7 +2164,6 @@ function updateScoreView() {
   const fixture = focused?.closest('[data-result-fixture]')?.dataset.resultFixture;
   const slot = focused?.dataset.slot;
   result.innerHTML = renderMatchday();
-  updateScoreDetail();
   if (slot !== undefined) resultScoreTrigger(fixture, slot)?.focus({ preventScroll: true });
   else if (fixture) result.querySelector(`[data-result-fixture="${fixture}"] summary`)?.focus({ preventScroll: true });
   else if (action) result.querySelector(`[data-action="${action}"]`)?.focus({ preventScroll: true });

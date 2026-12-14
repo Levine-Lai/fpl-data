@@ -302,12 +302,18 @@ input::placeholder { color: var(--color-muted); }
   .result-footballer .player-photo { width: 25px; height: 32px; }
 }
 .table-wrap { overflow: hidden; }
-.league-table { width: 100%; border-collapse: collapse; text-align: left; }
-.league-table th, .league-table td { padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; }
+.league-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.league-table th, .league-table td { padding: var(--space-md) var(--space-lg); }
 .league-table thead { background: var(--color-soft); color: var(--color-muted); }
 .league-table tbody tr + tr { border-top: 1px solid var(--color-line); }
 .league-table .standing-self { background: var(--color-selection); }
-.league-table :is(th, td):not(.league-player) { text-align: center; width: 15%; font-variant-numeric: tabular-nums; }
+.league-table thead th:first-child, .league-table thead th:last-child { width: 15%; }
+.league-table tr:not(.standing-detail) > :is(th, td):not(.league-player) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.league-table .participant-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.standing-medal { display: inline-grid; place-items: center; width: 1.85em; aspect-ratio: 1; border: 1px solid var(--medal-edge); border-radius: 50%; color: var(--medal-ink); background: var(--medal-fill); }
+.standing-medal-gold { --medal-fill: #f9e3a1; --medal-edge: #d0a34a; --medal-ink: #563a09; }
+.standing-medal-silver { --medal-fill: #e5e8ee; --medal-edge: #a5adbc; --medal-ink: #394050; }
+.standing-medal-bronze { --medal-fill: #f2d5bc; --medal-edge: #c28760; --medal-ink: #583219; }
 .standing-player { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-md); min-height: 32px; width: 100%; padding: 0; background: transparent; text-align: left; }
 .standing-player::after { content: ''; flex: none; width: .45em; height: .45em; border-inline-end: 2px solid; border-block-end: 2px solid; transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .standing-player[aria-expanded='true']::after { transform: rotate(225deg); }
@@ -458,6 +464,8 @@ input::placeholder { color: var(--color-muted); }
   .admin-table th, .admin-table td { padding-inline: var(--space-sm); }
   .match-results { gap: var(--space-sm); }
   .league-table th, .league-table td { padding-inline: var(--space-sm); }
+  .league-table thead th:first-child { width: 3.4rem; }
+  .league-table thead th:last-child { width: 5rem; }
   .auth-shell { padding-inline: var(--space-lg); }
   .auth-card { max-width: 460px; grid-template-columns: minmax(0, 1fr); }
   .auth-side svg { width: clamp(7.5rem, 32vw, 10rem); }

@@ -1063,19 +1063,20 @@ function updateDesktopEditor() {
 
 function renderTable() {
   const round = state.round;
+  const showMedals = round.results?.matches.some(match => match.scored && !match.void);
   const members = warmLeagueLists.get(leagueId)?.data?.listing.members;
   if (leagueId && round.id !== 'demo' && members?.length) {
     const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
     const rows = members.map(member => ({
       points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name, isSelf: member.id === state.user?.id,
     })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
-    return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`)}`;
+    return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`, showMedals)}`;
   }
   if (!round.results?.totals.length) return resultWaiting(round);
-  return `${scoreStatus(round)}${rankTable(round.results.totals, `GW${round.event} standings`)}`;
+  return `${scoreStatus(round)}${rankTable(round.results.totals, `GW${round.event} standings`, showMedals)}`;
 }
 
-function rankTable(rows, label) {
+function rankTable(rows, label, showMedals) {
   let rank = 0;
   let previous;
   return `<div class="panel table-wrap"><table class="league-table" aria-label="${label}">
@@ -1084,13 +1085,15 @@ function rankTable(rows, label) {
       const scoreKey = row.exact?.join('/') ?? String(row.points);
       if (scoreKey !== previous) rank = index + 1;
       previous = scoreKey;
-      const name = `<bdi class="participant-name">${safe(row.name)}</bdi>`;
+      const name = `<bdi class="participant-name" title="${safe(row.name)}">${safe(row.name)}</bdi>`;
+      const medal = showMedals && ['gold', 'silver', 'bronze'][rank - 1];
+      const position = medal ? `<span class="standing-medal standing-medal-${medal}">${rank}</span>` : rank;
       const id = `standing-player-${index}`;
       const key = `${state.round.id}:${row.slot ?? row.name}`;
       const open = expandedStanding.has(key);
       const hasDetails = state.round.results && (!leagueId || state.round.id === 'demo' || row.slot !== undefined);
       const player = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>` : name;
-      return `<tr${row.isSelf ? ' class="standing-self"' : ''}><td>${rank}</td><th class="league-player" scope="row">${player}</th><td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
+      return `<tr${row.isSelf ? ' class="standing-self"' : ''}><td>${position}</td><th class="league-player" scope="row">${player}</th><td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
     }).join('')}</tbody></table></div>`;
 }
 

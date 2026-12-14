@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>FPL 奖励分是怎么来的？</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #080808;
+      --white: #edefe9;
+      --mint: #d7e5d7;
+      --yellow: #ffed39;
+      --orange: #ff5029;
+      --lilac: #ada0be;
+      --muted: #b6b1bb;
+      --line: #3c3e3a;
+      --font: Inter, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--black); color: var(--white); font: 16px/1.45 var(--font); }
+    button, select { font: inherit; }
+    button, select, a { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    a { color: inherit; text-underline-offset: .22em; }
+    small { font-size: inherit; }
+    .deck { max-width: 1150px; margin-inline: auto; }
+    .page {
+      container-type: inline-size;
+      padding: clamp(16px, 3vw, 42px) clamp(16px, 3.6vw, 48px) clamp(19px, 2.7vw, 34px);
+      min-height: min(780px, calc(100svh - 70px));
+      display: flex;
+      flex-direction: column;
+      gap: clamp(15px, 2.25vw, 32px);
+    }
+    .page + .page { border-top: 1px solid var(--line); }
+    .js .page { display: none; border: 0; }
+    .js .page[data-active], .js:not(.ready) .page:first-child { display: flex; }
+    .mast, .meta, .foot, .label-row { display: flex; align-items: center; }
+    .mast, .foot, .label-row { justify-content: space-between; gap: 10px; }
+    .mast { color: var(--mint); }
+    .brand { display: flex; align-items: center; gap: .52em; font-size: clamp(17px, 2.15cqw, 26px); font-weight: 700; white-space: nowrap; }
+    .ball { width: 1.22em; aspect-ratio: 1; border-radius: 50%; background: var(--mint); position: relative; overflow: hidden; flex: none; }
+    .ball::before { content: ""; position: absolute; inset: 0; background: var(--black); clip-path: polygon(50% 32%, 70% 47%, 62% 70%, 38% 70%, 30% 47%); }
+    .ball::after { content: ""; position: absolute; inset: 0; background: var(--black); clip-path: polygon(35% 0,65% 0,58% 17%,50% 19%,42% 17%,35% 0,100% 34%,100% 63%,85% 55%,81% 41%,100% 34%,78% 100%,54% 100%,62% 85%,74% 80%,78% 100%,22% 100%,26% 80%,38% 85%,46% 100%,22% 100%,0 63%,0 34%,19% 41%,15% 55%,0 63%); }
+    .meta { gap: .55em; white-space: nowrap; font-size: clamp(12px, 1.55cqw, 18px); }
+    .pill { padding: .32em .83em; border: 1px solid currentColor; border-radius: 999px; }
+    .page-no { background: var(--mint); color: var(--black); border-color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .title { font-size: clamp(35px, 8.4cqw, 102px); line-height: 1.035; letter-spacing: -.064em; font-weight: 800; }
+    .title:focus { outline: none; }
+    .title .accent { color: var(--yellow); }
+    .grid { display: grid; gap: clamp(9px, 1.4cqw, 17px); }
+    .grid > *, .label-row > * { min-width: 0; }
+    .split { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+    .halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile {
+      --tile: var(--mint);
+      border-radius: clamp(12px, 2.1cqw, 26px);
+      color: var(--black);
+      background: var(--tile);
+      padding: clamp(13px, 2.45cqw, 32px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, .9cqw, 12px);
+    }
+    .yellow { --tile: var(--yellow); }
+    .orange { --tile: var(--orange); }
+    .lavender { --tile: var(--lilac); }
+    .outline { background: transparent; color: var(--mint); box-shadow: inset 0 0 0 1px var(--line); }
+    .tag { align-self: flex-start; font-size: clamp(12px, 1.55cqw, 18px); font-weight: 650; }
+    .display {
+      display: block;
+      font: 650 clamp(57px, 14.7cqw, 170px)/.94 Arial, sans-serif;
+      letter-spacing: -.085em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .display.medium { font-size: clamp(38px, 7.2cqw, 92px); }
+    .display.small { font-size: clamp(31px, 5.15cqw, 65px); }
+    .display small { font-size: .38em; letter-spacing: -.04em; vertical-align: .17em; }
+    .tile h3, .subhead { font-size: clamp(17px, 2.15cqw, 28px); font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
+    .tile p, .text { font-size: clamp(14px, 1.74cqw, 21px); line-height: 1.38; }
+    .caption, .foot { font-size: clamp(12px, 1.36cqw, 16px); color: var(--muted); }
+    .foot { margin-top: auto; }
+    .foot span:last-child { text-align: right; }
+    .cover .hero-main { min-height: clamp(170px, 27cqw, 320px); justify-content: space-between; }
+    .cover .hero-side { justify-content: space-between; min-height: 100%; }
+    .cover .hero-side b { font-size: clamp(45px, 9cqw, 112px); line-height: .82; }
+    .cover .hero-side .display { margin-top: .12em; }
+    .cover .lower .tile { justify-content: space-between; }
+    .cover .lower p { font-size: clamp(13px, 1.55cqw, 18px); }
+    .strip { display: flex; gap: .3em .85em; align-items: baseline; flex-wrap: wrap; }
+    .strip strong { font-size: clamp(20px, 2.8cqw, 34px); letter-spacing: -.045em; }
+    .score-main { justify-content: space-between; }
+    .ledger { display: grid; align-content: center; gap: 0; color: var(--mint); }
+    .ledger div { display: flex; justify-content: space-between; gap: 1em; padding-block: clamp(4px, .68cqw, 9px); border-bottom: 1px solid var(--line); }
+    .ledger div:last-child { border-bottom: 0; }
+    .ledger dt, .ledger dd { font-size: clamp(14px, 1.8cqw, 22px); }
+    .ledger dd { font-weight: 700; color: var(--white); }
+    .ledger .negative { color: var(--orange); }
+    .profile { min-height: 0; }
+    .profile .display { margin-block: .06em; }
+    .profile p { font-size: clamp(13px, 1.58cqw, 19px); }
+    .profile .tag { font-weight: 700; }
+    .profile .display small { font-size: .3em; }
+    .rules .tile { min-height: clamp(105px, 12.2cqw, 152px); }
+    .rules .gain { font-size: clamp(23px, 3.3cqw, 41px); letter-spacing: -.05em; line-height: 1.08; font-weight: 750; }
+    .rank, .matrix { font-size: clamp(13px, 1.7cqw, 20px); }
+    .matrix { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .matrix th, .matrix td { padding: clamp(5px, .7cqw, 8px) .2em; text-align: right; border-bottom: 1px solid var(--line); }
+    .matrix th:first-child, .matrix td:first-child { text-align: left; }
+    .matrix thead th { font-weight: 500; color: var(--muted); font-size: .85em; }
+    .matrix tbody th { font-weight: 650; }
+    .plus { color: var(--yellow); }
+    .minus { color: var(--orange); }
+    .impact .tile { min-height: clamp(100px, 12cqw, 145px); justify-content: space-between; }
+    .impact .rank { padding: 0; list-style: none; margin: 0; }
+    .impact .rank li { padding-block: .35em; border-bottom: 1px solid var(--line); }
+    .impact .rank strong { white-space: nowrap; }
+    .bar-list { display: grid; gap: clamp(6px, 1.2cqw, 16px); }
+    .bar-row { --bar: var(--mint); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .22em .6em; align-items: baseline; font-size: clamp(13px, 1.63cqw, 20px); }
+    .bar-row strong { color: var(--bar); font-variant-numeric: tabular-nums; }
+    .track { grid-column: 1/-1; height: clamp(4px, .62cqw, 7px); border-radius: 999px; background: var(--line); overflow: hidden; }
+    .track i { display: block; height: 100%; width: var(--width); background: var(--bar); border-radius: inherit; }
+    .bar-row.lead { --bar: var(--yellow); }
+    .action-main { justify-content: space-between; min-height: clamp(175px, 29cqw, 345px); }
+    .action-main .display { font-size: clamp(55px, 12.5cqw, 150px); }
+    .position .tile { min-height: clamp(113px, 15.6cqw, 184px); justify-content: space-between; }
+    .position .tile .caption { color: var(--black); }
+    .quality .tile { justify-content: space-between; }
+    .quality .display { margin-block: .08em; }
+    .notes { border-top: 1px solid var(--line); padding-top: .7em; color: var(--muted); font-size: clamp(13px, 1.55cqw, 17px); }
+    .notes summary { color: var(--mint); cursor: pointer; font-weight: 650; min-height: 40px; align-content: center; }
+    .notes p { margin-block: .5em; }
+    .links { display: flex; flex-wrap: wrap; gap: .34em 1.2em; }
+    .nav { display: none; }
+    .js .nav {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      position: sticky; bottom: 0; max-width: 1150px; margin-inline: auto;
+      padding: 8px clamp(16px, 3.6vw, 48px) max(8px, env(safe-area-inset-bottom));
+      background: var(--black); border-top: 1px solid var(--line);
+    }
+    .nav button, .nav select {
+      min-height: 44px; border: 1px solid var(--line); background: var(--black); color: var(--mint);
+      border-radius: 999px; padding: 5px clamp(10px, 1.65vw, 21px); cursor: pointer; font-size: 14px;
+    }
+    .nav button:first-child { justify-self: start; }
+    .nav button:last-child { justify-self: end; }
+    .nav button:disabled { opacity: .42; cursor: default; }
+    .nav select { max-width: 100%; }
+    .nav button:not(:disabled):hover, .nav select:hover { border-color: var(--mint); }
+    @media (min-width: 1050px) and (max-height: 950px) {
+      .page { gap: 23px; padding-block: 30px 23px; }
+      .cover .hero-main { min-height: 255px; }
+      .cover .lower .tile { padding-block: 17px; }
+    }
+    @media (max-width: 600px) {
+      .page { min-height: calc(100svh - 62px); }
+      .title { letter-spacing: -.054em; }
+      .split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+      .cover .hero-main { min-height: 212px; }
+      .cover .lower .tile { min-height: 105px; }
+      .cover .hero-side .display { font-size: clamp(37px, 10cqw, 57px); }
+      .cover .hero-side h3 { font-size: clamp(14px, 4cqw, 20px); }
+      .foot { align-items: flex-start; }
+      .action-grid, .score-grid { grid-template-columns: 1fr; }
+      .action-main { min-height: 0; }
+      .score-grid .score-main { min-height: 150px; }
+      .rank { font-size: 13px; }
+      .position .tile { gap: 6px; }
+      .rules { grid-template-columns: 1fr; }
+      .rules .tile { display: grid; min-height: 0; grid-template-columns: 1fr auto; align-items: center; padding: 10px 13px; }
+      .rules .tile p { grid-column: 1/-1; }
+      .rules .gain { white-space: nowrap; }
+    }
+    @media (max-width: 355px) {
+      .title { font-size: 32px; }
+      .nav select { width: 117px; padding-inline: 8px; }
+      .nav button { padding-inline: 7px; }
+      .rules .tile { padding-inline: 8px; }
+      .rules .gain { font-size: 20px; }
+    }
+    @page { size: 260mm 260mm; margin: 0; }
+    @media print {
+      html, body { background: var(--black); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .deck { max-width: none; }
+      .js .nav { display: none; }
+      .page, .js .page { display: flex; min-height: 258mm; padding: 11mm; gap: 7mm; break-after: page; }
+      .page:last-child { break-after: auto; }
+      .page + .page { border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="FPL 奖励分报告">
+    <section class="page cover" id="page-1" aria-labelledby="title-1">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">01 / 08</span></div></header>
+      <h1 class="title" id="title-1" tabindex="-1">新规则改变了<br>六成比赛的奖励分</h1>
+      <div class="grid split">
+        <div class="tile yellow hero-main"><span class="tag pill">本季前 14 轮</span><strong class="display">87 <small>/ 140 场</small></strong><h3>用新旧规则算，奖励分有变化</h3></div>
+        <div class="tile orange hero-side"><b aria-hidden="true">↓</b><strong class="display medium">−35 <small>分</small></strong><h3>后卫合计少拿的奖励分</h3></div>
+      </div>
+      <div class="grid three lower">
+        <div class="tile lavender"><span class="tag">中场</span><strong class="display small">+29</strong><p>奖励分</p></div>
+        <div class="tile"><span class="tag">前锋</span><strong class="display small">+9</strong><p>奖励分</p></div>
+        <div class="tile outline"><span class="tag">门将</span><strong class="display small">+2</strong><p>奖励分</p></div>
+      </div>
+      <footer class="foot"><span>同一批比赛，分别按两套规则排名</span><span>FPL · Opta</span></footer>
+    </section>
+
+    <section class="page" id="page-2" aria-labelledby="title-2">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">02 / 08</span></div></header>
+      <h2 class="title" id="title-2" tabindex="-1">库杜斯的 <span class="accent">30</span> BPS<br>从哪来？</h2>
+      <div class="grid split score-grid">
+        <div class="tile yellow score-main"><span class="tag pill">第 14 轮 · 热刺对阿森纳</span><strong class="display">30 <small>BPS</small></strong><div class="strip"><strong>拿到 3 分</strong><span>计入 FPL 得分</span></div></div>
+        <dl class="ledger">
+          <div><dt>非点球进球</dt><dd>+18</dd></div><div><dt>出场 88 分钟</dt><dd>+6</dd></div>
+          <div><dt>射正</dt><dd>+2</dd></div><div><dt>夺回球权</dt><dd>+2</dd></div>
+          <div><dt>造犯规</dt><dd>+2</dd></div><div><dt>成功过人</dt><dd>+1</dd></div>
+          <div><dt>越位</dt><dd class="negative">−1</dd></div>
+        </dl>
+      </div>
+      <footer class="foot"><span>BPS 用来排单场名次。排在前面，才拿得到奖励分。</span><span>FPL · Opta</span></footer>
+    </section>
+
+    <section class="page" id="page-3" aria-labelledby="title-3">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">03 / 08</span></div></header>
+      <h2 class="title" id="title-3" tabindex="-1">不同位置，<br>靠什么拿 BPS？</h2>
+      <div class="grid halves">
+        <div class="tile yellow profile"><span class="tag">前锋 · 哈兰德</span><strong class="display medium">410 <small>BPS</small></strong><p>进球 +276 · 出场 +84 · 射正 +46</p><p><strong>奖励分 19</strong></p></div>
+        <div class="tile lavender profile"><span class="tag">中场 · 布鲁诺</span><strong class="display medium">329 <small>BPS</small></strong><p>进球 +78 · 关键传球 +40 · 助攻 +36</p><p><strong>奖励分 6</strong></p></div>
+        <div class="tile profile"><span class="tag">后卫 · 加布里埃尔</span><strong class="display medium">278 <small>BPS</small></strong><p>零封 +84 · 传球成功率 +68 · 失球 −44</p><p><strong>奖励分 7</strong></p></div>
+        <div class="tile outline profile"><span class="tag">门将 · 凯莱赫</span><strong class="display medium">275 <small>BPS</small></strong><p>扑救 +132 · 零封 +60 · 失球 −52</p><p><strong>奖励分 2</strong></p></div>
+      </div>
+      <footer class="foot"><span>本季前 14 轮累计，各列出几项主要来源</span><span>FPL · Opta</span></footer>
+    </section>
+
+    <section class="page" id="page-4" aria-labelledby="title-4">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">04 / 08</span></div></header>
+      <h2 class="title" id="title-4" tabindex="-1">新规则改了<br>哪三件事？</h2>
+      <div class="grid three rules">
+        <div class="tile orange"><span class="tag">解围、封堵、拦截</span><strong class="gain">2 次 → 3 次</strong><p>每满 3 次才加 1 BPS</p></div>
+        <div class="tile yellow"><span class="tag">被铲断</span><strong class="gain">−1 → 0</strong><p>取消被铲断扣分</p></div>
+        <div class="tile"><span class="tag">门将扑救</span><strong class="gain">绝佳机会 +1</strong><p>扑救至少 +2，禁区内再加 1</p></div>
+      </div>
+      <div>
+        <h3 class="subhead">新规则下，各位置合计多拿或少拿的奖励分</h3>
+        <table class="matrix" aria-label="各位置奖励分变化">
+          <thead><tr><th scope="col">比赛样本</th><th scope="col">门将</th><th scope="col">后卫</th><th scope="col">中场</th><th scope="col">前锋</th></tr></thead>
+          <tbody><tr><th scope="row">上季全季</th><td>+5</td><td class="minus">−79</td><td class="plus">+54</td><td>+15</td></tr>
+          <tr><th scope="row">本季前 14 轮</th><td>+2</td><td class="minus">−35</td><td class="plus">+29</td><td>+9</td></tr></tbody>
+        </table>
+      </div>
+      <footer class="foot"><span>同一批比赛，分别按两套规则排名</span><a href="https://www.premierleague.com/en/news/4679946/">英超规则</a></footer>
+    </section>
+
+    <section class="page" id="page-5" aria-labelledby="title-5">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">05 / 08</span></div></header>
+      <h2 class="title" id="title-5" tabindex="-1">谁多拿了分？<br>谁少拿了分？</h2>
+      <div class="grid halves impact">
+        <div class="tile yellow"><span class="tag">本季 · 库杜斯、费布鲁亨</span><strong class="display medium">+4</strong><p>各多拿 4 分</p></div>
+        <div class="tile orange"><span class="tag">本季 · 安东尼奥·席尔瓦</span><strong class="display medium">−4</strong><p>从 8 分降到 4 分</p></div>
+        <div><h3 class="subhead">上季套用新规则</h3><ul class="rank"><li class="label-row"><span>库杜斯、加克波、刘易斯-波特</span><strong class="plus">各 +5</strong></li><li class="label-row"><span>加布里埃尔</span><strong class="minus">−8</strong></li></ul></div>
+        <div class="tile lavender"><span class="tag">同场排名才决定奖励分</span><p>上季的摩根·罗杰斯按新规则多了 <strong>142 BPS</strong>，奖励分仍是 17。</p></div>
+      </div>
+      <footer class="foot"><span>数字指规则变化带来的奖励分增减</span><span>FPL · Opta</span></footer>
+    </section>
+
+    <section class="page" id="page-6" aria-labelledby="title-6">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">06 / 08</span></div></header>
+      <h2 class="title" id="title-6" tabindex="-1">进球最容易<br>换来奖励分</h2>
+      <div class="grid split action-grid">
+        <div class="tile yellow action-main"><span class="tag pill">有进球的 335 次出场</span><strong class="display">69<small>%</small></strong><h3>去掉进球的 BPS，奖励分就会减少</h3></div>
+        <div class="bar-list" aria-label="各项 BPS 被拿掉后，奖励分下降的比例">
+          <div class="bar-row lead"><span>进球</span><strong>69.0%</strong><span class="track" aria-hidden="true"><i style="--width:69%"></i></span></div>
+          <div class="bar-row"><span>零封</span><strong>32.0%</strong><span class="track" aria-hidden="true"><i style="--width:32%"></i></span></div>
+          <div class="bar-row"><span>助攻</span><strong>31.4%</strong><span class="track" aria-hidden="true"><i style="--width:31.4%"></i></span></div>
+          <div class="bar-row"><span>射正</span><strong>9.7%</strong><span class="track" aria-hidden="true"><i style="--width:9.7%"></i></span></div>
+          <div class="bar-row"><span>传球成功率</span><strong>8.4%</strong><span class="track" aria-hidden="true"><i style="--width:8.4%"></i></span></div>
+          <div class="bar-row"><span>成功抢断</span><strong>5.6%</strong><span class="track" aria-hidden="true"><i style="--width:5.6%"></i></span></div>
+          <div class="bar-row"><span>解围、封堵、拦截</span><strong>4.3%</strong><span class="track" aria-hidden="true"><i style="--width:4.3%"></i></span></div>
+        </div>
+      </div>
+      <footer class="foot"><span>每项只看该项拿到 BPS 的出场记录</span><span>本季前 14 轮</span></footer>
+    </section>
+
+    <section class="page" id="page-7" aria-labelledby="title-7">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">07 / 08</span></div></header>
+      <h2 class="title" id="title-7" tabindex="-1">看球员表现，<br>各位置该看什么？</h2>
+      <div class="grid halves position">
+        <div class="tile yellow"><span class="tag">前锋 · 进球</span><strong class="display small">5.45</strong><p>进球贡献的场均 BPS</p></div>
+        <div class="tile lavender"><span class="tag">中场 · 创造机会和突破</span><strong class="display small">3.14</strong><p>关键传球、绝佳机会、传中、过人和造犯规的场均 BPS</p></div>
+        <div class="tile"><span class="tag">后卫 · 零封之外看传球</span><strong class="display small">2.34</strong><p>传球成功率贡献的场均 BPS，成功抢断是 1.60</p></div>
+        <div class="tile outline"><span class="tag">门将 · 扑救</span><strong class="display small">8.51</strong><p>扑救贡献的场均 BPS，零封是 3.30</p></div>
+      </div>
+      <footer class="foot"><span>按实际出场计算，前 14 轮中共 4,287 条明细加总一致</span><span>FPL · Opta</span></footer>
+    </section>
+
+    <section class="page" id="page-8" aria-labelledby="title-8">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">数据核对</span><span class="pill page-no">08 / 08</span></div></header>
+      <h2 class="title" id="title-8" tabindex="-1">逐项加总，<br>能对上官方多少？</h2>
+      <div class="grid halves quality">
+        <div class="tile lavender"><span class="tag">2025/26 · 全季 380 场</span><strong class="display medium">96.6<small>%</small></strong><p>11,101 / 11,493 条球员场次</p></div>
+        <div class="tile yellow"><span class="tag">2026/27 · 前 14 轮 140 场</span><strong class="display medium">99.2<small>%</small></strong><p>4,287 / 4,323 条球员场次</p></div>
+      </div>
+      <p class="text">上季大部分差额发生在每轮最后一个比赛日。本季改为次日上午 9 点（英国时间）锁分，给 Opta 留出了复核时间。</p>
+      <details class="notes">
+        <summary>统计方法与来源</summary>
+        <p>用同一场的官方 BPS 作起点，只换三组规则，再按新分数重排名。分析动作时，每次只拿掉一项 BPS，观察该球员的奖励分是否变化。</p>
+        <p>加总一致只能核对总分。逐项数据仍可能有差异，尤其是上季末场锁分前后的改动。</p>
+        <p class="links"><a href="https://www.premierleague.com/en/news/106533">上季规则</a><a href="https://www.premierleague.com/en/news/4679946/">本季规则</a><a href="https://www.premierleague.com/en/news/4679873">结算时间</a><a href="https://github.com/peteowen1/pannadata/releases/tag/opta-latest">Opta 数据归档</a></p>
+      </details>
+      <footer class="foot"><span>数据截至北京时间 2026 年 12 月 14 日</span><span>FPL · Opta</span></footer>
+    </section>
+  </main>
+  <nav class="nav" aria-label="报告翻页">
+    <button id="previous" type="button">← 上一页</button>
+    <select id="page-picker" aria-label="选择报告页">
+      <option value="0">01　规则影响</option><option value="1">02　单场拆分</option>
+      <option value="2">03　球员对比</option><option value="3">04　规则变化</option>
+      <option value="4">05　球员得失</option><option value="5">06　哪些动作值钱</option>
+      <option value="6">07　按位置看</option><option value="7">08　数据核对</option>
+    </select>
+    <button id="next" type="button">下一页 →</button>
+  </nav>
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const previous = document.querySelector('#previous');
+    const next = document.querySelector('#next');
+    const picker = document.querySelector('#page-picker');
+    let index = 0;
+
+    function showPage(target, moveFocus = false) {
+      index = Math.min(Math.max(target, 0), pages.length - 1);
+      pages.forEach((page, i) => page.toggleAttribute('data-active', index === i));
+      picker.value = String(index);
+      previous.disabled = index === 0;
+      next.disabled = index === pages.length - 1;
+      document.documentElement.classList.add('ready');
+      window.scrollTo(0, 0);
+      if (moveFocus) pages[index].querySelector('.title').focus({ preventScroll: true });
+    }
+
+    function selectPage(target) {
+      showPage(target, true);
+      const fragment = `#${pages[index].id}`;
+      if (location.hash !== fragment) history.pushState(null, '', fragment);
+    }
+
+    function readPage() {
+      const target = pages.findIndex(page => `#${page.id}` === location.hash);
+      showPage(target);
+    }
+
+    previous.addEventListener('click', () => selectPage(index - 1));
+    next.addEventListener('click', () => selectPage(index + 1));
+    picker.addEventListener('change', () => selectPage(Number(picker.value)));
+    window.addEventListener('hashchange', readPage);
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('select, summary, a, input, textarea')) return;
+      const offsets = { ArrowLeft: -1, ArrowRight: 1 };
+      if (Object.hasOwn(offsets, event.key)) {
+        event.preventDefault();
+        selectPage(index + offsets[event.key]);
+      }
+    });
+    readPage();
+  </script>
+</body>
+</html>

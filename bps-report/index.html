@@ -184,6 +184,28 @@
       .rules .tile { padding-inline: 8px; }
       .rules .gain { font-size: 20px; }
     }
+
+    .count-charts { gap: clamp(12px, 2cqw, 22px); }
+    .chart-group { display: grid; gap: clamp(7px, 1cqw, 13px); }
+    .chart-group h3 { color: var(--white); }
+    .count-bar { --fill: var(--yellow); display: grid; grid-template-columns: 2.5em minmax(0, 1fr) 2.2em; gap: .65em; align-items: center; font-size: clamp(13px, 1.56cqw, 18px); }
+    .count-bar:nth-of-type(2) { --fill: var(--mint); }
+    .count-bar:nth-of-type(3) { --fill: var(--lilac); }
+    .count-bar strong { color: var(--fill); text-align: right; font-variant-numeric: tabular-nums; }
+    .count-bar meter { width: 100%; height: .57em; appearance: none; border: 0; border-radius: 999px; background: var(--line); }
+    .count-bar meter::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 999px; }
+    .count-bar meter::-webkit-meter-optimum-value { background: var(--fill); border-radius: 999px; }
+    .count-bar meter::-moz-meter-bar { background: var(--fill); border-radius: 999px; }
+    .bonus-tables { align-items: start; }
+    .bonus-table { min-width: 0; color: var(--white); --table-accent: var(--yellow); }
+    .bonus-tables > :nth-child(2) .bonus-table { --table-accent: var(--mint); }
+    .bonus-tables > :nth-child(3) .bonus-table { --table-accent: var(--lilac); }
+    .bonus-table caption { color: var(--table-accent); text-align: left; margin-bottom: .45em; }
+    .bonus-table tfoot { color: var(--table-accent); font-weight: 700; }
+    @media (max-width: 600px) {
+      .count-charts, .bonus-tables { grid-template-columns: 1fr; }
+      .chart-group { padding: 12px 15px; }
+    }
     @page { size: 260mm 260mm; margin: 0; }
     @media print {
       html, body { background: var(--black); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -198,7 +220,7 @@
 <body>
   <main class="deck" aria-label="FPL 奖励分报告">
     <section class="page cover" id="page-1" aria-labelledby="title-1">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">01 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">01 / 10</span></div></header>
       <h1 class="title" id="title-1" tabindex="-1">新规则改变了<br>六成比赛的奖励分</h1>
       <div class="grid split">
         <div class="tile yellow hero-main"><span class="tag pill">本季前 14 轮</span><strong class="display">87 <small>/ 140 场</small></strong><h3>用新旧规则算，奖励分有变化</h3></div>
@@ -213,7 +235,7 @@
     </section>
 
     <section class="page" id="page-2" aria-labelledby="title-2">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">02 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">02 / 10</span></div></header>
       <h2 class="title" id="title-2" tabindex="-1">库杜斯的 <span class="accent">30</span> BPS<br>从哪来？</h2>
       <div class="grid split score-grid">
         <div class="tile yellow score-main"><span class="tag pill">第 14 轮 · 热刺对阿森纳</span><strong class="display">30 <small>BPS</small></strong><div class="strip"><strong>拿到 3 分</strong><span>计入 FPL 得分</span></div></div>
@@ -228,7 +250,7 @@
     </section>
 
     <section class="page" id="page-3" aria-labelledby="title-3">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">03 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">03 / 10</span></div></header>
       <h2 class="title" id="title-3" tabindex="-1">不同位置，<br>靠什么拿 BPS？</h2>
       <div class="grid halves">
         <div class="tile yellow profile"><span class="tag">前锋 · 哈兰德</span><strong class="display medium">410 <small>BPS</small></strong><p>进球 +276 · 出场 +84 · 射正 +46</p><p><strong>奖励分 19</strong></p></div>
@@ -240,7 +262,7 @@
     </section>
 
     <section class="page" id="page-4" aria-labelledby="title-4">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">04 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">04 / 10</span></div></header>
       <h2 class="title" id="title-4" tabindex="-1">新规则改了<br>哪三件事？</h2>
       <div class="grid three rules">
         <div class="tile orange"><span class="tag">解围、封堵、拦截</span><strong class="gain">2 次 → 3 次</strong><p>每满 3 次才加 1 BPS</p></div>
@@ -259,7 +281,7 @@
     </section>
 
     <section class="page" id="page-5" aria-labelledby="title-5">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">05 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">两季对比</span><span class="pill page-no">05 / 10</span></div></header>
       <h2 class="title" id="title-5" tabindex="-1">谁多拿了分？<br>谁少拿了分？</h2>
       <div class="grid halves impact">
         <div class="tile yellow"><span class="tag">本季 · 库杜斯、费布鲁亨</span><strong class="display medium">+4</strong><p>各多拿 4 分</p></div>
@@ -271,7 +293,7 @@
     </section>
 
     <section class="page" id="page-6" aria-labelledby="title-6">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">06 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">06 / 10</span></div></header>
       <h2 class="title" id="title-6" tabindex="-1">进球最容易<br>换来奖励分</h2>
       <div class="grid split action-grid">
         <div class="tile yellow action-main"><span class="tag pill">有进球的 335 次出场</span><strong class="display">69<small>%</small></strong><h3>去掉进球的 BPS，奖励分就会减少</h3></div>
@@ -289,7 +311,7 @@
     </section>
 
     <section class="page" id="page-7" aria-labelledby="title-7">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">07 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">07 / 10</span></div></header>
       <h2 class="title" id="title-7" tabindex="-1">看球员表现，<br>各位置该看什么？</h2>
       <div class="grid halves position">
         <div class="tile yellow"><span class="tag">前锋 · 进球</span><strong class="display small">5.45</strong><p>进球贡献的场均 BPS</p></div>
@@ -301,7 +323,7 @@
     </section>
 
     <section class="page" id="page-8" aria-labelledby="title-8">
-      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">数据核对</span><span class="pill page-no">08 / 08</span></div></header>
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">数据核对</span><span class="pill page-no">08 / 10</span></div></header>
       <h2 class="title" id="title-8" tabindex="-1">逐项加总，<br>能对上官方多少？</h2>
       <div class="grid halves quality">
         <div class="tile lavender"><span class="tag">2025/26 · 全季 380 场</span><strong class="display medium">96.6<small>%</small></strong><p>11,101 / 11,493 条球员场次</p></div>
@@ -316,6 +338,85 @@
       </details>
       <footer class="foot"><span>数据截至北京时间 2026 年 12 月 14 日</span><span>FPL · Opta</span></footer>
     </section>
+
+    <section class="page" id="page-9" aria-labelledby="title-9">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">09 / 10</span></div></header>
+      <h2 class="title" id="title-9" tabindex="-1">各位置拿到<br>奖励分的次数</h2>
+      <div class="grid halves count-charts">
+        <section class="tile outline chart-group" aria-label="前锋">
+          <h3>前锋</h3>
+          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="41" aria-hidden="true"></meter><strong>41</strong></div>
+          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="25" aria-hidden="true"></meter><strong>25</strong></div>
+          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="11" aria-hidden="true"></meter><strong>11</strong></div>
+        </section>
+        <section class="tile outline chart-group" aria-label="中场">
+          <h3>中场</h3>
+          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="73" aria-hidden="true"></meter><strong>73</strong></div>
+          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="62" aria-hidden="true"></meter><strong>62</strong></div>
+          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="71" aria-hidden="true"></meter><strong>71</strong></div>
+        </section>
+        <section class="tile outline chart-group" aria-label="后卫">
+          <h3>后卫</h3>
+          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="24" aria-hidden="true"></meter><strong>24</strong></div>
+          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="45" aria-hidden="true"></meter><strong>45</strong></div>
+          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="56" aria-hidden="true"></meter><strong>56</strong></div>
+        </section>
+        <section class="tile outline chart-group" aria-label="门将">
+          <h3>门将</h3>
+          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="14" aria-hidden="true"></meter><strong>14</strong></div>
+          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="13" aria-hidden="true"></meter><strong>13</strong></div>
+          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="9" aria-hidden="true"></meter><strong>9</strong></div>
+        </section>
+      </div>
+      <footer class="foot"><span>本季前 14 轮 · 140 场 · 并列球员分别计一次</span><span>FPL 官方奖励分</span></footer>
+    </section>
+
+    <section class="page" id="page-10" aria-labelledby="title-10">
+      <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">10 / 10</span></div></header>
+      <h2 class="title" id="title-10" tabindex="-1">分开看<br>3、2、1 分</h2>
+      <div class="grid three bonus-tables">
+        <div class="tile outline">
+          <table class="matrix bonus-table">
+            <caption class="subhead">3 分奖励</caption>
+            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">前锋</th><td>41</td></tr>
+              <tr><th scope="row">中场</th><td>73</td></tr>
+              <tr><th scope="row">后卫</th><td>24</td></tr>
+              <tr><th scope="row">门将</th><td>14</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">合计</th><td>152</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="tile outline">
+          <table class="matrix bonus-table">
+            <caption class="subhead">2 分奖励</caption>
+            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">前锋</th><td>25</td></tr>
+              <tr><th scope="row">中场</th><td>62</td></tr>
+              <tr><th scope="row">后卫</th><td>45</td></tr>
+              <tr><th scope="row">门将</th><td>13</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">合计</th><td>145</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="tile outline">
+          <table class="matrix bonus-table">
+            <caption class="subhead">1 分奖励</caption>
+            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">前锋</th><td>11</td></tr>
+              <tr><th scope="row">中场</th><td>71</td></tr>
+              <tr><th scope="row">后卫</th><td>56</td></tr>
+              <tr><th scope="row">门将</th><td>9</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">合计</th><td>147</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <footer class="foot"><span>本季前 14 轮 · 140 场 · 并列球员分别计一次</span><span>FPL 官方奖励分</span></footer>
+    </section>
   </main>
   <nav class="nav" aria-label="报告翻页">
     <button id="previous" type="button">← 上一页</button>
@@ -324,6 +425,7 @@
       <option value="2">03　球员对比</option><option value="3">04　规则变化</option>
       <option value="4">05　球员得失</option><option value="5">06　哪些动作值钱</option>
       <option value="6">07　按位置看</option><option value="7">08　数据核对</option>
+      <option value="8">09　奖励分条形图</option><option value="9">10　奖励分次数表</option>
     </select>
     <button id="next" type="button">下一页 →</button>
   </nav>

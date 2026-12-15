@@ -106,16 +106,31 @@ const ownFoils = () => [
   ...demoFoils.filter(card => state.user?.foilCards?.includes(card.id)).map(card => ({ ...card, club: albumRoster.find(club => club.code === 3) })),
 ];
 
+async function readMemberCollection(load) {
+  const path = `players/${load.id}/collection`;
+  try {
+    return await api(path, 'GET', undefined, 8_000);
+  } catch (error) {
+    if (viewedCollection() !== load || (!error.retryable && !(error.status >= 500))) throw error;
+    return api(path, 'GET', undefined, 12_000);
+  }
+}
+
 function refreshCollection() {
   if (!profileView() || location.hash === '#profile/settings' || !state.user || state.demo) return;
   const id = profileMember();
   if (id) {
-    if (viewedCollection()?.pending) return;
-    const load = { id, token: state.token, pending: true };
+    const previous = viewedCollection();
+    if (previous?.pending) return;
+    const load = { id, token: state.token, pending: true, data: previous?.data };
     memberCollection = load;
-    api(`players/${id}/collection`, 'GET', undefined, 10_000)
+    readMemberCollection(load)
       .then(data => { load.data = data; })
-      .catch(() => { load.error = true; })
+      .catch(error => {
+        load.missing = error.status === 404;
+        if (load.missing) load.data = null;
+        load.error = true;
+      })
       .finally(() => {
         load.pending = false;
         if (viewedCollection() !== load || root.querySelector('.foil-dialog[open]')) return;
@@ -588,7 +603,7 @@ function renderMemberProfile() {
       <h1 id="profile-heading" tabindex="-1"><bdi>${safe(view?.data?.name ?? '闪卡收藏')}</bdi></h1>
     </header>
     ${cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>${foilDialog()}`
-      : view?.data ? '<section class="panel empty"><p>暂无收藏</p></section>' : collectionStatus(view?.error ?? false)}
+      : view?.data || view?.missing ? `<section class="panel empty"><p>${view.missing ? '找不到该玩家' : '暂无收藏'}</p></section>` : collectionStatus(view?.error ?? false)}
   </main>`;
 }
 
@@ -1026,7 +1041,7 @@ function playerButtons(fixture) {
     const players = state.round.snapshot.players.filter(player => player.team === teamId && (!state.position || player.position === state.position) && `${player.name} ${player.fullName}`.toLocaleLowerCase().includes(query))
       .toSorted((a, b) => b.ownership - a.ownership || a.id - b.id);
     return `<section class="player-team"><h3>${safe(team.name)}</h3><div class="player-stack">${players.length ? players.map((player, index) => `<button type="button" class="player pos-${player.position} ${selected === player.id ? 'selected' : ''} ${state.picks[fixture.id] === player.id ? 'saved' : ''}" aria-pressed="${selected === player.id}" data-action="player" data-id="${player.id}">
-      ${portrait(player, index < 4)}<span class="player-pos">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="ownership">${formatOwnership.format(player.ownership)}%</span>
+      ${portrait(player, index < 4)}<span class="player-pos">${safe(positions[player.position] ?? '')}</span><strong title="${safe(player.fullName)}">${safe(player.name)}</strong><span class="player-meta"><span class="ownership">${formatOwnership.format(player.ownership)}%</span><span class="pick-state" aria-hidden="true"></span><span class="sr-only player-saved-label">已保存</span></span>
     </button>`).join('') : '<p class="muted empty-small">No players found</p>'}</div></section>`;
   }).join('');
 }
@@ -1255,10 +1270,11 @@ function updateScoreDetail() {
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
+  const ownBoost = match.scored && entry.choice?.boosted;
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
-        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${score(share.points)} ÷ ${share.divisor} = <b class="score-detail-value">${score(share.points / share.divisor)}</b></span></li>`
+        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = <b class="score-detail-value">${score(share.points / share.divisor)}</b></span></li>`
       ).join('')}</ul></dd></div>`
     : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const title = player?.fullName?.trim() || player?.name || '球员得分';
@@ -1266,7 +1282,7 @@ function updateScoreDetail() {
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
-    <div><dt>球员得分</dt><dd class="score-detail-value">${playerPoints}</dd></div>
+    <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value">${playerPoints}</b></dd></div>
     ${collided ? `<p class="score-detail-notice muted">撞选球员，无得分${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
 }
@@ -2048,6 +2064,7 @@ root.addEventListener('click', async event => {
     openFoil(id);
   } else if (action === 'collection-retry') {
     refreshCollection();
+    if (profileMember()) render();
   } else if (action === 'rules-reload') {
     if (!rulesEditor.draft || confirm('载入最新规则并放弃本次改动？')) await loadRulesEditor();
   } else if (action === 'admin-reset-open') {

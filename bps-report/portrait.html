@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL Bonus Points · Portrait Edition</title>
+<style>
+  :root{color-scheme:dark;--black:#101010;--ink:#f3f3e9;--muted:#b9baaf;--line:#4c4d46;--yellow:#ffeb3b;--mint:#d5e6d6;--lilac:#afa3bf;--orange:#ff825e}
+  *{box-sizing:border-box}
+  body{margin:0;background:#242424;color:var(--ink);font-family:Arial,"Microsoft YaHei","PingFang SC",sans-serif}
+  main{display:grid;justify-items:center;gap:20px;padding:20px 0}
+  .sheet{width:min(100%,720px);aspect-ratio:3/4;container-type:inline-size;background:var(--black)}
+  .art{height:100%;padding:5.5cqw;display:flex;flex-direction:column;gap:2.55cqw;font-size:3.15cqw;line-height:1.24;font-variant-numeric:tabular-nums}
+  h1,h2,p,dl,dd{margin:0}
+  h1{font-size:9.4cqw;line-height:1.08;letter-spacing:-.065em;font-weight:900;text-wrap:balance}
+  h2{font-size:4.2cqw;line-height:1.12}
+  .scope{color:var(--muted);font-size:2.85cqw}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2cqw}
+  .triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card,.panel{min-width:0;border-radius:3cqw;padding:3.4cqw;border:1px solid var(--line);display:grid;align-content:start;gap:1.4cqw}
+  .yellow{background:var(--yellow);color:var(--black);border-color:transparent}
+  .orange{background:var(--orange);color:var(--black);border-color:transparent}
+  .mint{background:var(--mint);color:var(--black);border-color:transparent}
+  .lilac{background:var(--lilac);color:var(--black);border-color:transparent}
+  .number{font-size:11cqw;font-weight:800;line-height:1;letter-spacing:-.05em}
+  .number small{font-size:.44em;letter-spacing:0}
+  .hero .number{font-size:16cqw}
+  .hero{gap:1.5cqw;padding:3.5cqw}
+  .triple h2{font-size:3.35cqw}
+  #page-1 .hero .number{font-size:14cqw}
+  #page-6 .hero .number{font-size:13cqw}
+  .lede{font-size:4.3cqw;font-weight:700}
+  .ledger div,.caption{display:flex;justify-content:space-between;align-items:baseline;gap:1.4cqw}
+  .ledger div{padding:1.2cqw 0;border-bottom:1px solid var(--line);font-size:3.7cqw}
+  .ledger dd{font-weight:bold;color:var(--mint)}
+  .ledger .minus,.minus{color:var(--orange)}
+  .plus{color:var(--yellow)}
+  .rules{display:grid;gap:1.65cqw}
+  .rules .card{padding:2.4cqw 3cqw;gap:.65cqw}
+  .rules h2{font-size:3.65cqw}
+  table{width:100%;border-collapse:collapse;font-size:3cqw;text-align:right}
+  th:first-child{text-align:left}
+  th,td{padding:1.35cqw .55cqw;border-bottom:1px solid var(--line)}
+  .action-list{display:grid;gap:1.25cqw}
+  .track{display:block;height:1.25cqw;border-radius:99px;background:var(--line);overflow:hidden}
+  .track i{display:block;height:100%;width:var(--width);border-radius:inherit;background:var(--tone,var(--mint))}
+  .action-row{display:grid;gap:.6cqw}
+  .action-row:first-child{--tone:var(--yellow)}
+  .season{display:grid;gap:.75cqw;padding:1.9cqw 3cqw}
+  .season .caption h2{font-size:4cqw}
+  .legend{display:flex;gap:3cqw;font-size:3cqw}
+  .legend span{display:flex;align-items:center;gap:.9cqw}
+  .legend i{width:2.25cqw;height:2.25cqw;border-radius:.45cqw;background:var(--tone)}
+  .count-row{display:grid;gap:.4cqw}
+  .count-row .caption{font-weight:bold;font-size:3.05cqw;line-height:1.05}
+  .count-row .caption span+span{font-weight:400;color:var(--muted)}
+  .stack{display:flex;width:var(--width)}
+  .segment{flex:var(--count) 0 0;min-width:0;font-size:2.5cqw;line-height:1.08;font-weight:bold;color:var(--tone)}
+  .segment i{display:block;background:var(--tone);height:1.75cqw;margin-top:.45cqw;box-shadow:inset -1px 0 var(--black)}
+  .segment:first-child i{border-radius:99px 0 0 99px}
+  .segment:last-child i{border-radius:0 99px 99px 0;box-shadow:none}
+  .tier{gap:.7cqw;padding:1.5cqw 3cqw}
+  .tier h2{color:var(--tone)}
+  .tier .grid{gap:3.5cqw}
+  .shares{display:grid;gap:.45cqw}
+  .share-row{display:grid;gap:.25cqw;font-size:3.05cqw;line-height:1.06}
+  .share-row .track{height:.95cqw}
+  .share-row .caption span:last-child{color:var(--tone);font-weight:bold}
+  .award3{--tone:var(--yellow)} .award2{--tone:var(--mint)} .award1{--tone:var(--lilac)}
+  .editor{position:sticky;top:0;z-index:1;background:#242424;padding:10px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;font-size:14px}
+  .editor[hidden]{display:none}
+  .editor button{font:inherit;padding:6px 12px;cursor:pointer}
+  [contenteditable]:focus{outline:2px dashed #697cff;outline-offset:2px}
+  @media(max-width:720px){main{padding-top:0;gap:10px}}
+  @page{size: 7.5in 10in;margin:0}
+  @media print{
+    body,main{margin:0;padding:0;display:block}
+    .editor{display:none}
+    .sheet{width:7.5in;height:10in;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .sheet:last-child{break-after:auto}
+    [contenteditable]:focus{outline:none}
+  }
+</style>
+</head>
+<body>
+<aside class="editor" hidden><span>Click any text to edit it. Chart lengths reflect the original data.</span><button type="button" id="save">Download edited HTML</button></aside>
+<main aria-label="FPL bonus points report">
+  <article class="sheet" id="page-1"><div class="art">
+    <h1 lang="zh">新规则改变了<br>六成比赛的奖励分</h1>
+    <p class="scope">FPL Bonus Points System · 2026/27 · GW 1–14</p>
+    <section class="card yellow hero"><strong class="number">87 <small>/ 140</small></strong><p class="lede">Matches with different bonus awards under the new rules</p></section>
+    <section class="card orange hero"><strong class="number">−35</strong><p class="lede">Bonus points for defenders</p></section>
+    <div class="grid triple">
+      <section class="card lilac"><h2>Midfielders</h2><strong class="number">+29</strong></section>
+      <section class="card mint"><h2>Forwards</h2><strong class="number">+9</strong></section>
+      <section class="card"><h2>Goalkeepers</h2><strong class="number">+2</strong></section>
+    </div>
+  </div></article>
+  <article class="sheet" id="page-2"><div class="art">
+    <h1 lang="zh">库杜斯的 30 BPS<br>从哪来？</h1>
+    <p class="scope">2026/27 · GW 14 · Spurs vs Arsenal</p>
+    <section class="card yellow hero"><strong class="number">30 <small>BPS</small></strong><p class="lede">Earned 3 FPL bonus points</p></section>
+    <dl class="ledger">
+      <div><dt>Non-penalty goal</dt><dd>+18</dd></div>
+      <div><dt>88 minutes played</dt><dd>+6</dd></div>
+      <div><dt>Shot on target</dt><dd>+2</dd></div>
+      <div><dt>Ball recoveries</dt><dd>+2</dd></div>
+      <div><dt>Fouls won</dt><dd>+2</dd></div>
+      <div><dt>Successful dribble</dt><dd>+1</dd></div>
+      <div><dt>Offside</dt><dd class="minus">−1</dd></div>
+    </dl>
+    <p class="scope">BPS ranks players in a match and determines who earns bonus points.</p>
+  </div></article>
+  <article class="sheet" id="page-3"><div class="art">
+    <h1 lang="zh">不同位置<br>靠什么拿 BPS？</h1>
+    <p class="scope">2026/27 · GW 1–14 · Selected BPS contributions</p>
+    <div class="grid">
+      <section class="card yellow"><h2>Erling Haaland</h2><p>Forward</p><strong class="number">410 <small>BPS</small></strong><p>Goals +276<br>Minutes +84<br>Shots on target +46</p><strong>19 bonus points</strong></section>
+      <section class="card lilac"><h2>Bruno Fernandes</h2><p>Midfielder</p><strong class="number">329 <small>BPS</small></strong><p>Goals +78<br>Key passes +40<br>Assists +36</p><strong>6 bonus points</strong></section>
+      <section class="card mint"><h2>Gabriel</h2><p>Defender</p><strong class="number">278 <small>BPS</small></strong><p>Clean sheets +84<br>Pass completion +68<br>Goals conceded −44</p><strong>7 bonus points</strong></section>
+      <section class="card"><h2>Caoimhín Kelleher</h2><p>Goalkeeper</p><strong class="number">275 <small>BPS</small></strong><p>Saves +132<br>Clean sheets +60<br>Goals conceded −52</p><strong>2 bonus points</strong></section>
+    </div>
+  </div></article>
+  <article class="sheet" id="page-4"><div class="art">
+    <h1 lang="zh">新规则改了<br>哪三件事？</h1>
+    <div class="rules">
+      <section class="card orange"><h2>Clearances, blocks and interceptions</h2><p>+1 BPS per 3 actions, up from 2</p></section>
+      <section class="card yellow"><h2>Being tackled</h2><p>−1 → 0 BPS</p></section>
+      <section class="card mint"><h2>Goalkeeper saves</h2><p>+2 per save, +1 inside the box, +1 for saving a big chance</p></section>
+    </div>
+    <h2>Bonus point change under the new rules</h2>
+    <table aria-label="Bonus point change by position">
+      <thead><tr><th scope="col">Sample</th><th scope="col">GK</th><th scope="col">DEF</th><th scope="col">MID</th><th scope="col">FWD</th></tr></thead>
+      <tbody><tr><th scope="row">2025/26 · Full season</th><td>+5</td><td class="minus">−79</td><td class="plus">+54</td><td>+15</td></tr>
+      <tr><th scope="row">2026/27 · GW 1–14</th><td>+2</td><td class="minus">−35</td><td class="plus">+29</td><td>+9</td></tr></tbody>
+    </table>
+    <p class="scope">Same matches scored under both sets of rules.</p>
+  </div></article>
+  <article class="sheet" id="page-5"><div class="art">
+    <h1 lang="zh">谁多拿了分？<br>谁少拿了分？</h1>
+    <p class="scope">Change in bonus points under the new rules</p>
+    <h2>2026/27 · GW 1–14</h2>
+    <div class="grid">
+      <section class="card yellow"><strong class="number">+4 <small>each</small></strong><p>Mohammed Kudus<br>Bart Verbruggen</p></section>
+      <section class="card orange"><strong class="number">−4</strong><p>António Silva<br>8 → 4 bonus points</p></section>
+    </div>
+    <h2>2025/26 · Full season</h2>
+    <div class="grid">
+      <section class="card mint"><strong class="number">+5 <small>each</small></strong><p>Mohammed Kudus<br>Cody Gakpo<br>Keane Lewis-Potter</p></section>
+      <section class="card"><strong class="number minus">−8</strong><p>Gabriel</p></section>
+    </div>
+    <section class="card lilac"><h2>Morgan Rogers</h2><p>+142 BPS in the 2025/26 replay. His bonus total stayed at 17.</p></section>
+  </div></article>
+  <article class="sheet" id="page-6"><div class="art">
+    <h1 lang="zh">进球最容易<br>换来奖励分</h1>
+    <p class="scope">2026/27 · GW 1–14</p>
+    <section class="card yellow hero"><strong class="number">69<small>%</small></strong><p>Of 335 goalscoring appearances would lose bonus points if goal BPS were removed.</p></section>
+    <div><h2>Share losing bonus without that BPS</h2><p class="scope">Among appearances earning BPS from each action</p></div>
+    <div class="action-list">
+      <div class="action-row"><div class="caption"><span>Goals</span><strong>69.0%</strong></div><span class="track" aria-hidden="true"><i style="--width:69%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Clean sheets</span><strong>32.0%</strong></div><span class="track" aria-hidden="true"><i style="--width:32%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Assists</span><strong>31.4%</strong></div><span class="track" aria-hidden="true"><i style="--width:31.4%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Shots on target</span><strong>9.7%</strong></div><span class="track" aria-hidden="true"><i style="--width:9.7%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Pass completion</span><strong>8.4%</strong></div><span class="track" aria-hidden="true"><i style="--width:8.4%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Tackles won</span><strong>5.6%</strong></div><span class="track" aria-hidden="true"><i style="--width:5.6%"></i></span></div>
+      <div class="action-row"><div class="caption"><span>Clearances, blocks and interceptions</span><strong>4.3%</strong></div><span class="track" aria-hidden="true"><i style="--width:4.3%"></i></span></div>
+    </div>
+  </div></article>
+  <article class="sheet" id="page-7"><div class="art">
+    <h1 lang="zh">看球员表现<br>各位置该看什么？</h1>
+    <p class="scope">2026/27 · GW 1–14 · Average BPS per appearance</p>
+    <div class="grid">
+      <section class="card yellow"><h2>Forwards</h2><strong class="number">5.45</strong><p>Goals</p></section>
+      <section class="card lilac"><h2>Midfielders</h2><strong class="number">3.14</strong><p>Key passes, big chances created, crosses, dribbles and fouls won</p></section>
+      <section class="card mint"><h2>Defenders</h2><strong class="number">2.34</strong><p>Pass completion<br>Tackles won · 1.60</p></section>
+      <section class="card"><h2>Goalkeepers</h2><strong class="number">8.51</strong><p>Saves<br>Clean sheets · 3.30</p></section>
+    </div>
+    <p class="scope">4,287 appearances with fully reconciled BPS totals.</p>
+  </div></article>
+  <article class="sheet" id="page-8"><div class="art">
+    <h1 lang="zh">逐项加总<br>能对上官方多少？</h1>
+    <section class="card lilac hero"><h2>2025/26 · 380 matches</h2><strong class="number">96.6<small>%</small></strong><p>11,101 / 11,493 player-match records</p></section>
+    <section class="card yellow hero"><h2>2026/27 · 140 matches</h2><strong class="number">99.2<small>%</small></strong><p>4,287 / 4,323 player-match records</p></section>
+    <p>Most 2025/26 discrepancies occurred on the final matchday of a Gameweek. In 2026/27, points lock at 9am UK time the next morning.</p>
+    <p class="scope">FPL and Opta · Data as of 14 December 2026</p>
+  </div></article>
+  <article class="sheet" id="page-9"><div class="art">
+    <h1 lang="zh">各位置获奖次数</h1>
+    <div class="legend"><span class="award3"><i aria-hidden="true"></i><span>3 points</span></span><span class="award2"><i aria-hidden="true"></i><span>2 points</span></span><span class="award1"><i aria-hidden="true"></i><span>1 point</span></span></div>
+    <div id="counts" style="display:contents"></div>
+    <p class="scope">Bar lengths are scaled within each season. Tied awards count once per player.</p>
+  </div></article>
+  <article class="sheet" id="page-10"><div class="art">
+    <h1 lang="zh">三档奖励分占比</h1>
+    <p class="scope">Share of each bonus tier · 2026/27 GW 1–14 vs 2025/26 full season</p>
+    <div id="shares" style="display:contents"></div>
+  </div></article>
+</main>
+<script>
+  const positions = ['Midfielders', 'Defenders', 'Forwards', 'Goalkeepers'];
+  // Official FPL bonus recipient counts by position, in 3-, 2-, 1-point order.
+  const seasons = [
+    {year:'2026/27', sample:'GW 1–14 · 140 matches', counts:[[73,62,71],[24,45,56],[41,25,11],[14,13,9]]},
+    {year:'2025/26', sample:'Full season · 380 matches', counts:[[186,182,176],[95,126,139],[102,59,55],[24,30,30]]}
+  ];
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  const pct = (value, total) => value / total * 100;
+  const counts = document.querySelector('#counts');
+  const shares = document.querySelector('#shares');
+
+  if (!counts.children.length) {
+    counts.innerHTML = seasons.map(season => {
+      const rows = season.counts.map((values, index) => ({
+        values, position: positions[index], total: sum(values)
+      })).sort((a, b) => b.total - a.total);
+      return `<section class="panel season">
+        <div class="caption"><h2>${season.year}</h2><span class="scope">${season.sample}</span></div>
+        ${rows.map(row => `<div class="count-row">
+          <div class="caption"><span>${row.position}</span><span>${row.total} total</span></div>
+          <div class="stack" style="--width:${pct(row.total, rows[0].total)}%">
+            ${row.values.map((value, index) => `<div class="segment award${3-index}" style="--count:${value}">
+              <span>${value}</span><i aria-hidden="true"></i>
+            </div>`).join('')}
+          </div>
+        </div>`).join('')}
+      </section>`;
+    }).join('');
+  }
+
+  if (!shares.children.length) {
+    shares.innerHTML = [0, 1, 2].map(tier => `<section class="panel tier award${3-tier}">
+      <h2>${3-tier}-point awards</h2>
+      <div class="grid">
+        ${seasons.map(season => {
+          const rows = season.counts.map((values, index) => ({
+            count: values[tier], position: positions[index]
+          })).sort((a, b) => b.count - a.count);
+          const total = sum(rows.map(row => row.count));
+          return `<div class="shares"><strong>${season.year}</strong>${rows.map(row => {
+            const share = pct(row.count, total);
+            return `<div class="share-row">
+              <div class="caption"><span>${row.position}</span><span>${share.toFixed(1)}%</span></div>
+              <span class="track" aria-hidden="true"><i style="--width:${share}%"></i></span>
+            </div>`;
+          }).join('')}</div>`;
+        }).join('')}
+      </div>
+    </section>`).join('');
+  }
+
+  if (new URLSearchParams(location.search).has('edit')) {
+    document.querySelector('.editor').hidden = false;
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    const targets = new Set();
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.textContent.trim()) targets.add(node.parentElement);
+    }
+    for (const target of targets) {
+      if (![...targets].some(other => other !== target && other.contains(target))) {
+        target.contentEditable = 'plaintext-only';
+      }
+    }
+    document.querySelector('#save').addEventListener('click', () => {
+      const copy = document.documentElement.cloneNode(true);
+      copy.querySelector('.editor').hidden = true;
+      copy.querySelectorAll('[contenteditable]').forEach(node => node.removeAttribute('contenteditable'));
+      const blob = new Blob(['<!doctype html>\n', copy.outerHTML], {type:'text/html;charset=utf-8'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'fpl-bps-portrait-edited.html';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    });
+  }
+</script>
+</body>
+</html>

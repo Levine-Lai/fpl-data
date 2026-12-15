@@ -27,10 +27,8 @@ export function earnedCards(rows) {
   return [...cards.values()];
 }
 
-export async function accountCollection(db, userId) {
-  const [current, { results }] = await Promise.all([
-    db.prepare('SELECT roster FROM collection_roster WHERE id = 1').first(),
-    db.prepare(`WITH finalized AS (
+export async function collectEarnedCards(db, userId) {
+  const { results } = await db.prepare(`WITH finalized AS (
       SELECT id AS round, event, snapshot, members, results FROM rounds WHERE final = 1 AND results IS NOT NULL
       UNION ALL
       SELECT r.id, r.event, r.snapshot, lr.members, lr.results FROM league_rounds lr JOIN rounds r ON r.id = lr.round_id
@@ -43,10 +41,17 @@ export async function accountCollection(db, userId) {
     WHERE json_extract(member.value, '$.id') = ?
       AND json_extract(match.value, '$.scored') = 1 AND COALESCE(json_extract(match.value, '$.void'), 0) = 0
       AND json_extract(match.value, '$.entries[' || member.key || '].points') = ?
-    ORDER BY substr(round, 1, 4) DESC, event DESC, kickoff DESC, fixture DESC`).bind(userId, fixturePointLimit * 4).all(),
+    ORDER BY substr(round, 1, 4) DESC, event DESC, kickoff DESC, fixture DESC`).bind(userId, fixturePointLimit * 4).all();
+  return earnedCards(results);
+}
+
+export async function accountCollection(db, userId) {
+  const [current, cards] = await Promise.all([
+    db.prepare('SELECT roster FROM collection_roster WHERE id = 1').first(),
+    collectEarnedCards(db, userId),
   ]);
   const fallback = current ? null : await db.prepare('SELECT id, snapshot FROM rounds ORDER BY snapshot_at DESC LIMIT 1').first();
   const roster = current ? JSON.parse(current.roster) : fallback
     ? { ...JSON.parse(fallback.snapshot), season: Number(fallback.id.split('-')[0]) } : null;
-  return { roster, cards: earnedCards(results) };
+  return { roster, cards };
 }

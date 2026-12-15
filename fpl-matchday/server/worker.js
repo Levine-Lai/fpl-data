@@ -4,7 +4,7 @@ import { account, changeAccountPassword, passwordChangeContext, renameAccount, r
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
-import { accountCollection, saveCollectionRoster } from './collection.js';
+import { accountCollection, collectEarnedCards, saveCollectionRoster } from './collection.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -286,6 +286,12 @@ async function route(request, env, context) {
   if (method === 'GET' && pathname === '/api/account/collection') {
     return json(await accountCollection(db, user.id));
   }
+  const profile = method === 'GET' && pathname.match(/^\/api\/players\/([a-f0-9-]{36})\/collection$/);
+  if (profile) {
+    const owner = await db.prepare('SELECT id, username AS name FROM users WHERE id = ? AND deleted_at IS NULL').bind(profile[1]).first();
+    if (!owner) return failure('Player not found', 404);
+    return json({ name: owner.name, cards: await collectEarnedCards(db, owner.id) });
+  }
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
     return json({ ok: true });
@@ -557,7 +563,7 @@ async function route(request, env, context) {
     }
     const result = { privateResult: Boolean(scoreboard && !mayView),
       results: scoreboard && mayView ? { ...scoreboard, totals: scoreboard.totals.map(({ id, ...entry }) => ({
-        ...entry, isSelf: id === user.id, ...(league ? { memberId: id } : {}), slot: positions.get(id), submissionRank: submissionRanks.get(id),
+        ...entry, isSelf: id === user.id, memberId: id, slot: positions.get(id), submissionRank: submissionRanks.get(id),
       })) } : null };
     if (watching) return json({ ...status, ...result });
     const receipt = spectator ? null : await db.prepare(`SELECT ${receiptFields}, private_draft FROM ${store.table}

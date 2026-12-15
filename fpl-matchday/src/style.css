@@ -63,6 +63,9 @@ a.brand { color: inherit; text-decoration: none; }
 .account :focus-visible { outline-color: var(--color-mint); }
 .site-main { max-width: 1200px; margin: 0 auto; padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
 .site-main.profile-main { padding-top: var(--space-md); }
+.member-profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.member-profile-head h1 { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-title); }
+.member-profile-head a { color: var(--color-brand); text-underline-offset: .18em; }
 .profile-tabs, .profile-subtabs { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .profile-tabs { border-bottom: 1px solid var(--color-line); }
 .profile-tabs a, .profile-subtabs a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); color: var(--color-muted); text-decoration: none; }
@@ -287,6 +290,7 @@ input::placeholder { color: var(--color-muted); }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @keyframes loader-appear { from { opacity: 0; } }
 @media (max-width: 760px) {
+  .foil-collection { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
   .personal-results { grid-template-columns: repeat(3, minmax(0, 7.5rem)); gap: var(--space-sm); }
   .personal-pick .player-photo { width: min(100%, 80px); }
   .personal-matchup { min-height: 24px; }
@@ -314,7 +318,10 @@ input::placeholder { color: var(--color-muted); }
 .standing-medal-gold { --medal-fill: #f9e3a1; --medal-edge: #d0a34a; --medal-ink: #563a09; }
 .standing-medal-silver { --medal-fill: #e5e8ee; --medal-edge: #a5adbc; --medal-ink: #394050; }
 .standing-medal-bronze { --medal-fill: #f2d5bc; --medal-edge: #c28760; --medal-ink: #583219; }
-.standing-player { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-md); min-height: 32px; width: 100%; padding: 0; background: transparent; text-align: left; }
+.standing-expandable { cursor: pointer; }
+.standing-player-cell { display: flex; align-items: center; gap: var(--space-sm); }
+.standing-profile { color: inherit; text-underline-offset: .18em; }
+.standing-player { display: grid; place-items: center; flex: none; width: 32px; min-height: 32px; padding: 0; background: transparent; }
 .standing-player::after { content: ''; flex: none; width: .45em; height: .45em; border-inline-end: 2px solid; border-block-end: 2px solid; transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .standing-player[aria-expanded='true']::after { transform: rotate(225deg); }
 .league-table tbody .standing-detail { border-top: 0; }

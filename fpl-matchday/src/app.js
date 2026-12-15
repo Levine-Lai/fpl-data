@@ -90,7 +90,8 @@ const rulesEditor = { open: false, draft: null, loading: false, saving: false, c
 let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
-const profileView = () => /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
+const profileMember = () => location.hash.match(/^#profile\/player\/([a-f0-9-]{36})$/)?.[1];
+const profileView = () => Boolean(profileMember()) || /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
 const demoFoils = [
   { id: 'saka', player: 223340, name: 'Bukayo Saka', image: sakaFoil },
   { id: 'rice', player: 204480, name: 'Declan Rice', image: riceFoil },
@@ -98,13 +99,33 @@ const demoFoils = [
 let collectionData = null;
 let collectionRequest = null;
 let collectionError = false;
+let memberCollection = null;
+const viewedCollection = () => memberCollection?.id === profileMember() && memberCollection?.token === state.token ? memberCollection : null;
 const ownFoils = () => [
   ...(collectionData?.cards ?? []).map(card => ({ ...card, name: card.player.fullName || card.player.name })),
   ...demoFoils.filter(card => state.user?.foilCards?.includes(card.id)).map(card => ({ ...card, club: albumRoster.find(club => club.code === 3) })),
 ];
 
 function refreshCollection() {
-  if (!profileView() || location.hash === '#profile/settings' || !state.user || state.demo || collectionRequest) return;
+  if (!profileView() || location.hash === '#profile/settings' || !state.user || state.demo) return;
+  const id = profileMember();
+  if (id) {
+    if (viewedCollection()?.pending) return;
+    const load = { id, token: state.token, pending: true };
+    memberCollection = load;
+    api(`players/${id}/collection`, 'GET', undefined, 10_000)
+      .then(data => { load.data = data; })
+      .catch(() => { load.error = true; })
+      .finally(() => {
+        load.pending = false;
+        if (viewedCollection() !== load || root.querySelector('.foil-dialog[open]')) return;
+        const focused = document.activeElement?.id === 'profile-heading';
+        render();
+        if (focused) root.querySelector('#profile-heading')?.focus({ preventScroll: true });
+      });
+    return;
+  }
+  if (collectionRequest) return;
   const token = state.token;
   collectionError = false;
   const request = api('account/collection', 'GET', undefined, 10_000)
@@ -113,7 +134,7 @@ function refreshCollection() {
     .finally(() => {
       if (collectionRequest !== request) return;
       collectionRequest = null;
-      if (token === state.token && profileView() && location.hash !== '#profile/settings' && !root.querySelector('.foil-dialog[open]')) {
+      if (token === state.token && profileView() && !profileMember() && location.hash !== '#profile/settings' && !root.querySelector('.foil-dialog[open]')) {
         const clubs = root.querySelector('.album-clubs');
         const scroll = clubs?.scrollLeft;
         const focus = document.activeElement?.getAttribute('href');
@@ -414,7 +435,7 @@ function refreshAdmin() {
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
   const name = safe(state.user.name);
-  return `<a class="account-name" href="${adminView ? './#profile' : '#profile'}" title="${name}"${adminView ? ' data-admin-route' : profileView() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
+  return `<a class="account-name" href="${adminView ? './#profile' : '#profile'}" title="${name}"${adminView ? ' data-admin-route' : profileView() && !profileMember() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
     <button class="plain account-logout" type="button" data-action="logout" title="退出登录"><span aria-hidden="true">↪</span>退出</button>`;
 }
 
@@ -500,8 +521,8 @@ function renderAlbum(cards) {
     </section>`;
 }
 
-function collectionStatus() {
-  const message = collectionError ? '<p>暂时无法加载收藏</p><button type="button" class="plain" data-action="collection-retry">重试</button>'
+function collectionStatus(error = collectionError) {
+  const message = error ? '<p>暂时无法加载收藏</p><button type="button" class="plain" data-action="collection-retry">重试</button>'
     : `<p role="status">${loadingIndicator('正在载入收藏…')}</p>`;
   return `<section class="panel empty">${message}</section>`;
 }
@@ -547,7 +568,32 @@ function profileTabs(active) {
   </nav>`;
 }
 
+function foilDialog() {
+  return `<dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
+    <div class="foil-preview"></div>
+    <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
+  </dialog>`;
+}
+
+function memberFoils() {
+  return (viewedCollection()?.data?.cards ?? []).map(card => ({ ...card, name: card.player.fullName || card.player.name }));
+}
+
+function renderMemberProfile() {
+  const view = viewedCollection();
+  const cards = memberFoils();
+  root.innerHTML = `${siteHeader()}<main class="site-main profile-main" lang="zh-CN">
+    <header class="member-profile-head">
+      <a class="plain" href="${state.tab === 'standing' && !adminView ? '#' : '?view=standing'}">返回积分榜</a>
+      <h1 id="profile-heading" tabindex="-1"><bdi>${safe(view?.data?.name ?? '闪卡收藏')}</bdi></h1>
+    </header>
+    ${cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>${foilDialog()}`
+      : view?.data ? '<section class="panel empty"><p>暂无收藏</p></section>' : collectionStatus(view?.error ?? false)}
+  </main>`;
+}
+
 function renderProfile() {
+  if (profileMember()) return renderMemberProfile();
   const settings = location.hash === '#profile/settings';
   const album = location.hash.startsWith('#profile/album');
   const cards = ownFoils();
@@ -562,15 +608,12 @@ function renderProfile() {
         <a href="#profile/album"${album ? ' aria-current="page"' : ''}>球星卡册</a>
       </nav>
       ${collection}
-      ${cards.length ? `<dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
-        <div class="foil-preview"></div>
-        <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
-      </dialog>` : ''}`}
+      ${cards.length ? foilDialog() : ''}`}
   </main>`;
 }
 
 function openFoil(id) {
-  const card = ownFoils().find(card => card.id === id);
+  const card = (profileMember() ? memberFoils() : ownFoils()).find(card => card.id === id);
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
   dialog.setAttribute('aria-label', `${card.name} · ${card.points ?? 20} 分${card.image ? '演示' : ''}闪卡`);
@@ -1068,7 +1111,7 @@ function renderTable() {
   if (leagueId && round.id !== 'demo' && members?.length) {
     const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
     const rows = members.map(member => ({
-      points: 0, exact: ['0', '1'], ...scored.get(member.id), name: member.name, isSelf: member.id === state.user?.id,
+      points: 0, exact: ['0', '1'], ...scored.get(member.id), memberId: member.id, name: member.name, isSelf: member.id === state.user?.id,
     })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
     return `${round.results ? scoreStatus(round) : ''}${rankTable(rows, `GW${round.event} standings`, showMedals)}`;
   }
@@ -1094,8 +1137,10 @@ function rankTable(rows, label, showMedals) {
       const key = standingPlayerKey(row);
       const open = expandedStanding.has(key);
       const hasDetails = state.round.results && (!leagueId || state.round.id === 'demo' || row.slot !== undefined);
-      const player = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-expanded="${open}" aria-controls="${id}">${name}</button>` : name;
-      return `<tr${row.isSelf ? ' class="standing-self"' : ''}><td>${position}</td><th class="league-player" scope="row">${player}</th><td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
+      const profile = row.memberId && !state.demo && state.round.id !== 'demo'
+        ? `<a class="standing-profile participant-name" href="${row.isSelf ? '#profile' : `#profile/player/${safe(row.memberId)}`}">${name}</a>` : name;
+      const toggle = hasDetails ? `<button type="button" class="standing-player" data-action="standing-player" data-key="${safe(key)}" aria-label="查看 ${safe(row.name)} 本轮得分" aria-expanded="${open}" aria-controls="${id}"></button>` : '';
+      return `<tr class="${row.isSelf ? 'standing-self ' : ''}${hasDetails ? 'standing-expandable' : ''}"><td>${position}</td><th class="league-player" scope="row"><div class="standing-player-cell">${profile}${toggle}</div></th><td>${score(row.points)}</td></tr>${hasDetails ? standingDetails(row, id, open) : ''}`;
     }).join('')}</tbody></table></div>`;
 }
 
@@ -1930,7 +1975,8 @@ root.addEventListener('click', async event => {
     return;
   }
   const button = event.target.closest('button[data-action]')
-    ?? event.target.closest('[data-score-row]')?.querySelector('[data-action="result-score"]');
+    ?? event.target.closest('[data-score-row]')?.querySelector('[data-action="result-score"]')
+    ?? (event.target.closest('a') ? null : event.target.closest('.standing-expandable')?.querySelector('.standing-player'));
   if (!button || state.busy) return;
   const { action, id } = button.dataset;
   if (action === 'auth-signup' || action === 'auth-login') {
@@ -2126,7 +2172,7 @@ window.addEventListener('hashchange', async event => {
     render();
   }
   if (rulesView()) loadPublishedRules().catch(() => {});
-  if (!oldHash.startsWith('#profile') || !collectionData) refreshCollection();
+  if (profileMember() || oldHash.startsWith('#profile/player/') || !oldHash.startsWith('#profile') || !collectionData) refreshCollection();
   if (switchingClubs && clubScroll) root.querySelector('.album-clubs')?.scrollTo(clubScroll, 0);
   if (!switchingClubs) window.scrollTo(0, 0);
   const focus = switchingClubs ? '.album-club[aria-current]' : profileView() ? '#profile-heading'

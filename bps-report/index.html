@@ -195,7 +195,7 @@
     .distribution-row { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: clamp(8px, 1.3cqw, 16px); align-items: start; }
     .distribution-position h3 { color: var(--white); }
     .distribution-position span { color: var(--muted); font-size: clamp(12px, 1.35cqw, 16px); }
-    .stacked-bar { display: flex; height: clamp(11px, 1.75cqw, 20px); border-radius: 999px; overflow: hidden; }
+    .stacked-bar { display: flex; width: var(--total-width); max-width: 100%; height: clamp(11px, 1.75cqw, 20px); border-radius: 999px; overflow: hidden; background: var(--track); }
     .stacked-bar span { flex: var(--count) 0 0; background: var(--award-color); }
     .stacked-bar span + span { background-image: linear-gradient(to right, var(--black) 2px, transparent 2px); }
     .distribution-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: .4em; font-size: clamp(12px, 1.48cqw, 17px); font-variant-numeric: tabular-nums; }
@@ -355,7 +355,7 @@
         <section class="distribution-row" aria-label="前锋">
           <div class="distribution-position"><h3>前锋</h3><span>共 77 次</span></div>
           <div>
-            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:41"></span><span class="award-2" style="--count:25"></span><span class="award-1" style="--count:11"></span></div>
+            <div class="stacked-bar" style="--total-width:37.4%" aria-hidden="true"><span class="award-3" style="--count:41"></span><span class="award-2" style="--count:25"></span><span class="award-1" style="--count:11"></span></div>
             <div class="distribution-values">
               <span class="award-3" aria-label="3 分，41 次，占 53.2%"><strong>41 次</strong> · 53.2%</span>
               <span class="award-2" aria-label="2 分，25 次，占 32.5%"><strong>25 次</strong> · 32.5%</span>
@@ -366,7 +366,7 @@
         <section class="distribution-row" aria-label="中场">
           <div class="distribution-position"><h3>中场</h3><span>共 206 次</span></div>
           <div>
-            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:73"></span><span class="award-2" style="--count:62"></span><span class="award-1" style="--count:71"></span></div>
+            <div class="stacked-bar" style="--total-width:100%" aria-hidden="true"><span class="award-3" style="--count:73"></span><span class="award-2" style="--count:62"></span><span class="award-1" style="--count:71"></span></div>
             <div class="distribution-values">
               <span class="award-3" aria-label="3 分，73 次，占 35.4%"><strong>73 次</strong> · 35.4%</span>
               <span class="award-2" aria-label="2 分，62 次，占 30.1%"><strong>62 次</strong> · 30.1%</span>
@@ -377,7 +377,7 @@
         <section class="distribution-row" aria-label="后卫">
           <div class="distribution-position"><h3>后卫</h3><span>共 125 次</span></div>
           <div>
-            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:24"></span><span class="award-2" style="--count:45"></span><span class="award-1" style="--count:56"></span></div>
+            <div class="stacked-bar" style="--total-width:60.7%" aria-hidden="true"><span class="award-3" style="--count:24"></span><span class="award-2" style="--count:45"></span><span class="award-1" style="--count:56"></span></div>
             <div class="distribution-values">
               <span class="award-3" aria-label="3 分，24 次，占 19.2%"><strong>24 次</strong> · 19.2%</span>
               <span class="award-2" aria-label="2 分，45 次，占 36.0%"><strong>45 次</strong> · 36.0%</span>
@@ -388,7 +388,7 @@
         <section class="distribution-row" aria-label="门将">
           <div class="distribution-position"><h3>门将</h3><span>共 36 次</span></div>
           <div>
-            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:14"></span><span class="award-2" style="--count:13"></span><span class="award-1" style="--count:9"></span></div>
+            <div class="stacked-bar" style="--total-width:17.5%" aria-hidden="true"><span class="award-3" style="--count:14"></span><span class="award-2" style="--count:13"></span><span class="award-1" style="--count:9"></span></div>
             <div class="distribution-values">
               <span class="award-3" aria-label="3 分，14 次，占 38.9%"><strong>14 次</strong> · 38.9%</span>
               <span class="award-2" aria-label="2 分，13 次，占 36.1%"><strong>13 次</strong> · 36.1%</span>

@@ -185,26 +185,34 @@
       .rules .gain { font-size: 20px; }
     }
 
-    .count-charts { gap: clamp(12px, 2cqw, 22px); }
-    .chart-group { display: grid; gap: clamp(7px, 1cqw, 13px); }
-    .chart-group h3 { color: var(--white); }
-    .count-bar { --fill: var(--yellow); display: grid; grid-template-columns: 2.5em minmax(0, 1fr) 2.2em; gap: .65em; align-items: center; font-size: clamp(13px, 1.56cqw, 18px); }
-    .count-bar:nth-of-type(2) { --fill: var(--mint); }
-    .count-bar:nth-of-type(3) { --fill: var(--lilac); }
-    .count-bar strong { color: var(--fill); text-align: right; font-variant-numeric: tabular-nums; }
-    .count-bar meter { width: 100%; height: .57em; appearance: none; border: 0; border-radius: 999px; background: var(--line); }
-    .count-bar meter::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 999px; }
-    .count-bar meter::-webkit-meter-optimum-value { background: var(--fill); border-radius: 999px; }
-    .count-bar meter::-moz-meter-bar { background: var(--fill); border-radius: 999px; }
-    .bonus-tables { align-items: start; }
-    .bonus-table { min-width: 0; color: var(--white); --table-accent: var(--yellow); }
-    .bonus-tables > :nth-child(2) .bonus-table { --table-accent: var(--mint); }
-    .bonus-tables > :nth-child(3) .bonus-table { --table-accent: var(--lilac); }
-    .bonus-table caption { color: var(--table-accent); text-align: left; margin-bottom: .45em; }
-    .bonus-table tfoot { color: var(--table-accent); font-weight: 700; }
+    .award-3 { --award-color: var(--yellow); }
+    .award-2 { --award-color: var(--mint); }
+    .award-1 { --award-color: var(--lilac); }
+    .bonus-distribution { gap: clamp(12px, 1.5cqw, 20px); }
+    .award-legend { display: flex; flex-wrap: wrap; gap: .35em 1.25em; color: var(--mint); font-size: clamp(13px, 1.53cqw, 18px); }
+    .award-legend span { display: flex; align-items: center; gap: .42em; }
+    .award-legend span::before { content: ""; background: var(--award-color); width: .72em; height: .72em; border-radius: .15em; }
+    .distribution-row { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: clamp(8px, 1.3cqw, 16px); align-items: start; }
+    .distribution-position h3 { color: var(--white); }
+    .distribution-position span { color: var(--muted); font-size: clamp(12px, 1.35cqw, 16px); }
+    .stacked-bar { display: flex; height: clamp(11px, 1.75cqw, 20px); border-radius: 999px; overflow: hidden; }
+    .stacked-bar span { flex: var(--count) 0 0; background: var(--award-color); }
+    .stacked-bar span + span { background-image: linear-gradient(to right, var(--black) 2px, transparent 2px); }
+    .distribution-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: .4em; font-size: clamp(12px, 1.48cqw, 17px); font-variant-numeric: tabular-nums; }
+    .distribution-values > span { white-space: nowrap; }
+    .distribution-values > span:nth-child(2) { text-align: center; }
+    .distribution-values > span:last-child { text-align: right; }
+    .distribution-values strong { color: var(--award-color); }
+    .award-charts { align-items: start; }
+    .award-panel { gap: clamp(8px, 1.02cqw, 14px); }
+    .award-panel h3, .award-panel strong { color: var(--award-color); }
+    .award-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; align-items: baseline; font-size: clamp(13px, 1.56cqw, 18px); font-variant-numeric: tabular-nums; }
+    .award-line .track i { background: var(--award-color); }
+    .award-line small { color: var(--muted); margin-left: .36em; }
     @media (max-width: 600px) {
-      .count-charts, .bonus-tables { grid-template-columns: 1fr; }
-      .chart-group { padding: 12px 15px; }
+      .award-charts { grid-template-columns: 1fr; }
+      .distribution-row { grid-template-columns: 1fr; gap: 4px; }
+      .distribution-position { display: flex; align-items: baseline; justify-content: space-between; }
     }
     @page { size: 260mm 260mm; margin: 0; }
     @media print {
@@ -341,81 +349,84 @@
 
     <section class="page" id="page-9" aria-labelledby="title-9">
       <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">09 / 10</span></div></header>
-      <h2 class="title" id="title-9" tabindex="-1">各位置拿到<br>奖励分的次数</h2>
-      <div class="grid halves count-charts">
-        <section class="tile outline chart-group" aria-label="前锋">
-          <h3>前锋</h3>
-          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="41" aria-hidden="true"></meter><strong>41</strong></div>
-          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="25" aria-hidden="true"></meter><strong>25</strong></div>
-          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="11" aria-hidden="true"></meter><strong>11</strong></div>
+      <h2 class="title" id="title-9" tabindex="-1">各位置的<br>奖励分分布</h2>
+      <div class="tile outline bonus-distribution">
+        <div class="award-legend"><span class="award-3">3 分</span><span class="award-2">2 分</span><span class="award-1">1 分</span></div>
+        <section class="distribution-row" aria-label="前锋">
+          <div class="distribution-position"><h3>前锋</h3><span>共 77 次</span></div>
+          <div>
+            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:41"></span><span class="award-2" style="--count:25"></span><span class="award-1" style="--count:11"></span></div>
+            <div class="distribution-values">
+              <span class="award-3" aria-label="3 分，41 次，占 53.2%"><strong>41 次</strong> · 53.2%</span>
+              <span class="award-2" aria-label="2 分，25 次，占 32.5%"><strong>25 次</strong> · 32.5%</span>
+              <span class="award-1" aria-label="1 分，11 次，占 14.3%"><strong>11 次</strong> · 14.3%</span>
+            </div>
+          </div>
         </section>
-        <section class="tile outline chart-group" aria-label="中场">
-          <h3>中场</h3>
-          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="73" aria-hidden="true"></meter><strong>73</strong></div>
-          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="62" aria-hidden="true"></meter><strong>62</strong></div>
-          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="71" aria-hidden="true"></meter><strong>71</strong></div>
+        <section class="distribution-row" aria-label="中场">
+          <div class="distribution-position"><h3>中场</h3><span>共 206 次</span></div>
+          <div>
+            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:73"></span><span class="award-2" style="--count:62"></span><span class="award-1" style="--count:71"></span></div>
+            <div class="distribution-values">
+              <span class="award-3" aria-label="3 分，73 次，占 35.4%"><strong>73 次</strong> · 35.4%</span>
+              <span class="award-2" aria-label="2 分，62 次，占 30.1%"><strong>62 次</strong> · 30.1%</span>
+              <span class="award-1" aria-label="1 分，71 次，占 34.5%"><strong>71 次</strong> · 34.5%</span>
+            </div>
+          </div>
         </section>
-        <section class="tile outline chart-group" aria-label="后卫">
-          <h3>后卫</h3>
-          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="24" aria-hidden="true"></meter><strong>24</strong></div>
-          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="45" aria-hidden="true"></meter><strong>45</strong></div>
-          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="56" aria-hidden="true"></meter><strong>56</strong></div>
+        <section class="distribution-row" aria-label="后卫">
+          <div class="distribution-position"><h3>后卫</h3><span>共 125 次</span></div>
+          <div>
+            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:24"></span><span class="award-2" style="--count:45"></span><span class="award-1" style="--count:56"></span></div>
+            <div class="distribution-values">
+              <span class="award-3" aria-label="3 分，24 次，占 19.2%"><strong>24 次</strong> · 19.2%</span>
+              <span class="award-2" aria-label="2 分，45 次，占 36.0%"><strong>45 次</strong> · 36.0%</span>
+              <span class="award-1" aria-label="1 分，56 次，占 44.8%"><strong>56 次</strong> · 44.8%</span>
+            </div>
+          </div>
         </section>
-        <section class="tile outline chart-group" aria-label="门将">
-          <h3>门将</h3>
-          <div class="count-bar"><span>3 分</span><meter min="0" max="80" value="14" aria-hidden="true"></meter><strong>14</strong></div>
-          <div class="count-bar"><span>2 分</span><meter min="0" max="80" value="13" aria-hidden="true"></meter><strong>13</strong></div>
-          <div class="count-bar"><span>1 分</span><meter min="0" max="80" value="9" aria-hidden="true"></meter><strong>9</strong></div>
+        <section class="distribution-row" aria-label="门将">
+          <div class="distribution-position"><h3>门将</h3><span>共 36 次</span></div>
+          <div>
+            <div class="stacked-bar" aria-hidden="true"><span class="award-3" style="--count:14"></span><span class="award-2" style="--count:13"></span><span class="award-1" style="--count:9"></span></div>
+            <div class="distribution-values">
+              <span class="award-3" aria-label="3 分，14 次，占 38.9%"><strong>14 次</strong> · 38.9%</span>
+              <span class="award-2" aria-label="2 分，13 次，占 36.1%"><strong>13 次</strong> · 36.1%</span>
+              <span class="award-1" aria-label="1 分，9 次，占 25.0%"><strong>9 次</strong> · 25.0%</span>
+            </div>
+          </div>
         </section>
       </div>
-      <footer class="foot"><span>本季前 14 轮 · 140 场 · 并列球员分别计一次</span><span>FPL 官方奖励分</span></footer>
+      <footer class="foot"><span>比例按各位置拿到奖励分的总次数计算</span><span>本季前 14 轮 · 140 场</span></footer>
     </section>
 
     <section class="page" id="page-10" aria-labelledby="title-10">
       <header class="mast"><span class="brand"><span class="ball" aria-hidden="true"></span>FPL 奖励分</span><div class="meta"><span class="pill">2026/27</span><span class="pill page-no">10 / 10</span></div></header>
       <h2 class="title" id="title-10" tabindex="-1">分开看<br>3、2、1 分</h2>
-      <div class="grid three bonus-tables">
-        <div class="tile outline">
-          <table class="matrix bonus-table">
-            <caption class="subhead">3 分奖励</caption>
-            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">前锋</th><td>41</td></tr>
-              <tr><th scope="row">中场</th><td>73</td></tr>
-              <tr><th scope="row">后卫</th><td>24</td></tr>
-              <tr><th scope="row">门将</th><td>14</td></tr>
-            </tbody>
-            <tfoot><tr><th scope="row">合计</th><td>152</td></tr></tfoot>
-          </table>
-        </div>
-        <div class="tile outline">
-          <table class="matrix bonus-table">
-            <caption class="subhead">2 分奖励</caption>
-            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">前锋</th><td>25</td></tr>
-              <tr><th scope="row">中场</th><td>62</td></tr>
-              <tr><th scope="row">后卫</th><td>45</td></tr>
-              <tr><th scope="row">门将</th><td>13</td></tr>
-            </tbody>
-            <tfoot><tr><th scope="row">合计</th><td>145</td></tr></tfoot>
-          </table>
-        </div>
-        <div class="tile outline">
-          <table class="matrix bonus-table">
-            <caption class="subhead">1 分奖励</caption>
-            <thead><tr><th scope="col">位置</th><th scope="col">次数</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">前锋</th><td>11</td></tr>
-              <tr><th scope="row">中场</th><td>71</td></tr>
-              <tr><th scope="row">后卫</th><td>56</td></tr>
-              <tr><th scope="row">门将</th><td>9</td></tr>
-            </tbody>
-            <tfoot><tr><th scope="row">合计</th><td>147</td></tr></tfoot>
-          </table>
-        </div>
+      <div class="grid three award-charts">
+        <section class="tile outline award-panel award-3" aria-label="3 分奖励">
+          <div class="label-row"><h3>3 分奖励</h3><span class="caption">共 152 次</span></div>
+          <div class="award-line"><span>前锋</span><span><strong>41 次</strong><small>27.0%</small></span><span class="track" aria-hidden="true"><i style="--width:27.0%"></i></span></div>
+          <div class="award-line"><span>中场</span><span><strong>73 次</strong><small>48.0%</small></span><span class="track" aria-hidden="true"><i style="--width:48.0%"></i></span></div>
+          <div class="award-line"><span>后卫</span><span><strong>24 次</strong><small>15.8%</small></span><span class="track" aria-hidden="true"><i style="--width:15.8%"></i></span></div>
+          <div class="award-line"><span>门将</span><span><strong>14 次</strong><small>9.2%</small></span><span class="track" aria-hidden="true"><i style="--width:9.2%"></i></span></div>
+        </section>
+        <section class="tile outline award-panel award-2" aria-label="2 分奖励">
+          <div class="label-row"><h3>2 分奖励</h3><span class="caption">共 145 次</span></div>
+          <div class="award-line"><span>前锋</span><span><strong>25 次</strong><small>17.2%</small></span><span class="track" aria-hidden="true"><i style="--width:17.2%"></i></span></div>
+          <div class="award-line"><span>中场</span><span><strong>62 次</strong><small>42.8%</small></span><span class="track" aria-hidden="true"><i style="--width:42.8%"></i></span></div>
+          <div class="award-line"><span>后卫</span><span><strong>45 次</strong><small>31.0%</small></span><span class="track" aria-hidden="true"><i style="--width:31.0%"></i></span></div>
+          <div class="award-line"><span>门将</span><span><strong>13 次</strong><small>9.0%</small></span><span class="track" aria-hidden="true"><i style="--width:9.0%"></i></span></div>
+        </section>
+        <section class="tile outline award-panel award-1" aria-label="1 分奖励">
+          <div class="label-row"><h3>1 分奖励</h3><span class="caption">共 147 次</span></div>
+          <div class="award-line"><span>前锋</span><span><strong>11 次</strong><small>7.5%</small></span><span class="track" aria-hidden="true"><i style="--width:7.5%"></i></span></div>
+          <div class="award-line"><span>中场</span><span><strong>71 次</strong><small>48.3%</small></span><span class="track" aria-hidden="true"><i style="--width:48.3%"></i></span></div>
+          <div class="award-line"><span>后卫</span><span><strong>56 次</strong><small>38.1%</small></span><span class="track" aria-hidden="true"><i style="--width:38.1%"></i></span></div>
+          <div class="award-line"><span>门将</span><span><strong>9 次</strong><small>6.1%</small></span><span class="track" aria-hidden="true"><i style="--width:6.1%"></i></span></div>
+        </section>
       </div>
-      <footer class="foot"><span>本季前 14 轮 · 140 场 · 并列球员分别计一次</span><span>FPL 官方奖励分</span></footer>
+      <footer class="foot"><span>比例按每档奖励分的总次数计算</span><span>本季前 14 轮 · 140 场 · 并列各计一次</span></footer>
     </section>
   </main>
   <nav class="nav" aria-label="报告翻页">
@@ -425,7 +436,7 @@
       <option value="2">03　球员对比</option><option value="3">04　规则变化</option>
       <option value="4">05　球员得失</option><option value="5">06　哪些动作值钱</option>
       <option value="6">07　按位置看</option><option value="7">08　数据核对</option>
-      <option value="8">09　奖励分条形图</option><option value="9">10　奖励分次数表</option>
+      <option value="8">09　奖励分分布</option><option value="9">10　分档条形图</option>
     </select>
     <button id="next" type="button">下一页 →</button>
   </nav>

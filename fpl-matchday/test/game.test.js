@@ -98,6 +98,25 @@ test('fully collided and postponed fixtures award zero points', () => {
   assert(totals.every(entry => entry.points === 0));
 });
 
+test('GW16 collision barrier uses raw FPL points and preserves the full independent share', () => {
+  const picks = { a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 2 }, c: { 101: 3, 102: 4 } };
+  const results = { 101: { points: { 2: { base: 10, sub: true }, 3: { base: 1 } } },
+    102: { points: { 2: { base: 9, sub: true } } } };
+  const { matches } = scoreRound(snapshot, members, picks, results, '2026-16');
+  assert.deepEqual(matches[0].entries.map(entry => entry.points), [20, 20, 64]);
+  assert.equal(matches[0].entries[0].choice.barrierBroken, true);
+  assert.deepEqual(matches[1].entries.map(entry => entry.points), [0, 0, 54]);
+  const prior = scoreRound(snapshot, members, picks, results, '2026-15');
+  assert.deepEqual(prior.matches[0].entries.map(entry => entry.points), [0, 0, 64]);
+});
+
+test('GW16 collision fractions stay exact even with no unique pick', () => {
+  const picks = Object.fromEntries(members.map(({ id }) => [id, { 101: 2 }]));
+  const { matches, totals } = scoreRound(snapshot, members, picks, { 101: { points: { 2: { base: 11 } } } }, '2026-16');
+  assert.deepEqual(matches[0].shares, []);
+  assert.deepEqual(totals.map(entry => entry.exact), [['44', '3'], ['44', '3'], ['44', '3']]);
+});
+
 test('envelope size hides picks and envelope must target the pinned chain and post-deadline round', async () => {
   const deadline = Date.now() + 60_000;
   const round = { id: '2026-14', deadline, releaseRound: releaseAfter(deadline) };

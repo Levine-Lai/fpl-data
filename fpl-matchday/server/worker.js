@@ -156,7 +156,7 @@ async function readRoundPicks(db, round, snapshot) {
   const migrated = round.league_id ? '' : `AND NOT EXISTS (
     SELECT 1 FROM league_members m JOIN leagues l ON l.id = m.league_id
     WHERE m.user_id = s.user_id AND l.migration_round = s.round_id)`;
-  const { results: rows } = await db.prepare(`SELECT s.user_id, s.ciphertext, s.player_name, u.username, u.deleted_at ${round.league_id ? ', s.legacy' : ''}
+  const { results: rows } = await db.prepare(`SELECT s.user_id, s.ciphertext, s.player_name, u.username, u.deleted_at ${round.league_id ? ', s.legacy, s.origin_league_id' : ''}
     FROM ${table} s JOIN users u ON u.id = s.user_id
     WHERE s.round_id = ? AND s.submitted_at < ? ${scope} ${migrated} ORDER BY s.submitted_at, s.user_id`)
     .bind(round.id, round.deadline, ...args).all();
@@ -228,7 +228,7 @@ async function settleRound(db, schedule, event, round, now) {
     if (schedule.fixturesAt < previous.fixturesAt || (sourceAt !== null && sourceAt < previous.scoreboard?.fplUpdatedAt)) continue;
     if (previous.scoreboard?.matches?.some(match => match.scored && !match.void && !matches[match.fixture]?.points && !matches[match.fixture]?.void)) continue;
     const final = members.length ? confirmedRound(event, snapshot, matches, leaguePlayers) : Boolean(event.finished && event.data_checked);
-    const scoreboard = { ...scoreRound(snapshot, members, sealed, matches), fplUpdatedAt: sourceAt };
+    const scoreboard = { ...scoreRound(snapshot, members, sealed, matches, round.id), fplUpdatedAt: sourceAt };
     const stored = JSON.stringify({ picks: sealed, scoreboard, fixturesAt: schedule.fixturesAt });
     if (final || stored !== scope.results) await writeScoreboard(db, scope, members, stored, now, final);
   }
@@ -503,7 +503,7 @@ async function route(request, env, context) {
   if (spectator && (match[2] || method !== 'GET')) return failure('请先加入联赛。', 403);
   const id = match[1];
   const store = leagueSubmissions(league?.id);
-  const receiptFields = `receipt, submitted_at, pick_count${league ? ', legacy' : ''}`;
+  const receiptFields = `receipt, submitted_at, pick_count${league ? ', legacy, origin_league_id' : ''}`;
   const watching = method === 'GET' && !match[2] && searchParams.has('after');
   const cursor = searchParams.get('after');
   const after = /^\d{1,16}$/.test(cursor ?? '') ? Number(cursor) : 0;
@@ -599,7 +599,7 @@ async function route(request, env, context) {
         ${membership}
       ON CONFLICT(${league ? 'league_id, ' : ''}round_id, user_id) DO UPDATE SET ciphertext = excluded.ciphertext, receipt = excluded.receipt,
         submitted_at = excluded.submitted_at, private_draft = excluded.private_draft, player_name = excluded.player_name, pick_count = excluded.pick_count
-        ${league ? ', legacy = excluded.legacy, excluded = 0' : ''}
+        ${league ? ', legacy = excluded.legacy, origin_league_id = NULL, excluded = 0' : ''}
       RETURNING ${receiptFields}`)
       .bind(user.id, input.ciphertext, receipt, draft, user.name, count, ...(league ? [league.id, Number(compatible)] : []),
         id, round.release_round, user.id, ...store.args, previous, user.id, ...(league ? [user.id, league.id] : [])).first();

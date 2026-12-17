@@ -339,6 +339,7 @@ async function loadRoundList(scope = leagueId, reuse = false) {
 }
 
 async function enter() {
+  const requestedPicks = state.tab === 'picks';
   if (!await loadRoundList()) return;
   if (profileView()) {
     render();
@@ -349,6 +350,10 @@ async function enter() {
     render();
     if (state.user.admin) await refreshAdmin();
     return;
+  }
+  if (requestedPicks && !canPick && leagues.some(league => league.joined)) {
+    if (!await loadRoundList(null)) return;
+    if (canPick) state.tab = 'picks';
   }
   const upcoming = defaultRound();
   const requested = new URLSearchParams(location.search).get('gw');
@@ -929,7 +934,8 @@ async function openRound(id, reuse = false, fresh = null) {
   if (request !== roundRequest || token !== state.token) return;
   const { round, receivedAt } = data;
   if ((!cached || fresh) && typeof round.canPick === 'boolean') canPick = round.canPick;
-  const localDraftKey = draftKey(state.user?.id ?? 'demo', round, round.receipt?.legacy);
+  const draftRound = round.receipt?.origin_league_id ? { ...round, leagueId: round.receipt.origin_league_id } : round;
+  const localDraftKey = draftKey(state.user?.id ?? 'demo', draftRound, round.receipt?.legacy);
   let picks = {};
   let draftKnown = !round.receipt;
   let message = '';
@@ -1123,7 +1129,7 @@ function renderTable() {
   const round = state.round;
   const showMedals = round.results?.matches.some(match => match.scored && !match.void);
   const members = warmLeagueLists.get(leagueId)?.data?.listing.members;
-  if (leagueId && round.id !== 'demo' && members?.length) {
+  if (!round.cutoffPassed && leagueId && round.id !== 'demo' && members?.length) {
     const scored = new Map((round.results?.totals ?? []).map(row => [row.memberId, row]));
     const rows = members.map(member => ({
       points: 0, exact: ['0', '1'], ...scored.get(member.id), memberId: member.id, name: member.name, isSelf: member.id === state.user?.id,
@@ -1175,7 +1181,7 @@ function fixturePickClass(match, entry, count) {
 
 function leagueFixtureScore(match, entry, count) {
   const status = fixturePickClass(match, entry, count);
-  const points = status === 'collision-pick' ? 0 : fixturePoints(match, entry);
+  const points = fixturePoints(match, entry);
   return { status, points };
 }
 
@@ -1213,6 +1219,7 @@ function renderLeagueRanking(match, result) {
   if (match.void) return '<p class="muted league-empty">Postponed</p>';
   const self = resultSelf(result);
   const submissionRanks = new Map(result.totals.map(row => [row.slot, row.submissionRank]));
+  const hasBarrierBreak = match.entries.some(entry => entry.choice?.barrierBroken);
   const counts = new Map();
   for (const entry of match.entries) {
     if (entry.player != null) counts.set(entry.player, (counts.get(entry.player) ?? 0) + 1);
@@ -1220,6 +1227,10 @@ function renderLeagueRanking(match, result) {
   const rows = match.entries.flatMap((entry, slot) => entry.player == null ? [] : [{
     entry, slot, player: playerFor(entry.player), ...leagueFixtureScore(match, entry, counts.get(entry.player)),
   }]).sort((a, b) => {
+    if (hasBarrierBreak) {
+      const difference = b.points - a.points;
+      if (difference) return difference;
+    }
     if (a.status !== b.status) return a.status === 'valid-pick' ? -1 : 1;
     const order = a.status === 'collision-pick'
       ? (a.player?.name ?? '').localeCompare(b.player?.name ?? '') || a.entry.player - b.entry.player
@@ -1267,6 +1278,7 @@ function updateScoreDetail() {
   const { status, points } = leagueFixtureScore(match, entry, count);
   const valid = status === 'valid-pick';
   const collided = !match.void && status === 'collision-pick';
+  const barrierBroken = collided && entry.choice?.barrierBroken;
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
@@ -1277,13 +1289,16 @@ function updateScoreDetail() {
         `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = <b class="score-detail-value">${score(share.points / share.divisor)}</b></span></li>`
       ).join('')}</ul></dd></div>`
     : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
+  const collisionDetail = barrierBroken
+    ? `<div><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${formatScore.format(entry.choice.base)} ÷ ${entry.choice.count} = </span><b class="score-detail-value">${score(entry.earned)}</b></dd></div>`
+    : '';
   const title = player?.fullName?.trim() || player?.name || '球员得分';
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
     <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value">${playerPoints}</b></dd></div>
-    ${collided ? `<p class="score-detail-notice muted">撞选球员，无得分${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '' : sharedPoints}
+    ${collided ? `${collisionDetail}<p class="score-detail-notice muted">${barrierBroken ? '撞选球员' : match.scored ? '撞选球员，无得分' : '撞选球员，待结算'}${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
 }
 

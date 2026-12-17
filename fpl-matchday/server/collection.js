@@ -41,6 +41,7 @@ export async function collectEarnedCards(db, userId) {
     WHERE json_extract(member.value, '$.id') = ?
       AND json_extract(match.value, '$.scored') = 1 AND COALESCE(json_extract(match.value, '$.void'), 0) = 0
       AND json_extract(match.value, '$.entries[' || member.key || '].points') = ?
+      AND COALESCE(json_extract(match.value, '$.entries[' || member.key || '].choice.count'), 1) = 1
     ORDER BY substr(round, 1, 4) DESC, event DESC, kickoff DESC, fixture DESC`).bind(userId, fixturePointLimit * 4).all();
   return earnedCards(results);
 }

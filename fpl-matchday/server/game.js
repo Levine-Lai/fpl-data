@@ -1,6 +1,8 @@
 import { addScore, compareScore, serializeScore } from './score-math.js';
 
 export const fixturePointLimit = 20;
+export const collisionBarrierStart = '2026-16';
+const collisionBarrierPoints = 10;
 const quarterPointLimit = fixturePointLimit * 4;
 
 export function validPicks(input, snapshot) {
@@ -17,7 +19,8 @@ export function validPicks(input, snapshot) {
   return picks;
 }
 
-export function scoreRound(snapshot, members, sealed, matchResults) {
+export function scoreRound(snapshot, members, sealed, matchResults, roundId = '') {
+  const collisionBarrier = roundId >= collisionBarrierStart;
   const submissions = members.map(member => validPicks(sealed[member.id], snapshot));
   const totals = members.map(member => ({ id: member.id, name: member.name, sum: [0n, 1n] }));
   const matches = snapshot.fixtures.map(fixture => {
@@ -47,19 +50,22 @@ export function scoreRound(snapshot, members, sealed, matchResults) {
         const boosted = line?.sub === true;
         const points = base * (boosted ? 6 : 4);
         const source = { player, base, boosted, points, count: selectors.length };
+        const barrierBroken = collisionBarrier && selectors.length > 1 && base >= collisionBarrierPoints;
+        if (barrierBroken) source.barrierBroken = true;
         if (line?.sub === null && base !== 0) source.subPending = true;
         for (const entry of selectors) {
           entry.choice = source;
           if (selectors.length === 1) entry.earned = points;
+          if (barrierBroken) entry.earned = base * 4 / selectors.length;
         }
         if (selectors.length > 1 && points !== 0 && divisor > 0) shares.push({ ...source, divisor });
       }
       const shared = shares.reduce((sum, item) => sum + item.points, 0);
       entries.forEach((entry, index) => {
         const eligible = entry.choice?.count === 1;
-        const parts = eligible ? divisor : 1;
+        const parts = eligible ? divisor : entry.choice?.barrierBroken ? entry.choice.count : 1;
         if (eligible) entry.bonus = shared / divisor;
-        const raw = entry.earned * parts + (eligible ? shared : 0);
+        const raw = entry.choice?.barrierBroken ? entry.choice.base * 4 : entry.earned * parts + (eligible ? shared : 0);
         const limit = quarterPointLimit * parts;
         const numerator = Math.min(raw, limit);
         entry.points = numerator / parts;

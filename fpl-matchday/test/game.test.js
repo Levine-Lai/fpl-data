@@ -98,16 +98,18 @@ test('fully collided and postponed fixtures award zero points', () => {
   assert(totals.every(entry => entry.points === 0));
 });
 
-test('GW16 collision barrier uses raw FPL points and caps the contribution after the substitute boost', () => {
+test('GW16 collision barrier uses boosted points for qualification and division', () => {
   const picks = { a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 2 }, c: { 101: 3, 102: 4 } };
-  const results = { 101: { points: { 2: { base: 10, sub: true }, 3: { base: 1 } } },
-    102: { points: { 2: { base: 9, sub: true } } } };
+  const results = { 101: { points: { 2: { base: 7, sub: true }, 3: { base: 1 } } },
+    102: { points: { 2: { base: 6, sub: true } } } };
   const { matches } = scoreRound(snapshot, members, picks, results, '2026-16');
-  assert.deepEqual(matches[0].entries.map(entry => entry.points), [20, 20, 44]);
+  assert.deepEqual(matches[0].entries.map(entry => entry.points), [21, 21, 44]);
   assert.equal(matches[0].entries[0].choice.barrierBroken, true);
-  assert.deepEqual(matches[1].entries.map(entry => entry.points), [0, 0, 40]);
+  assert.deepEqual(matches[1].entries.map(entry => entry.points), [0, 0, 36]);
+  const exact = scoreRound(snapshot, members, picks, { 101: { points: { 2: { base: 10 } } } }, '2026-16');
+  assert.deepEqual(exact.matches[0].entries.map(entry => entry.points), [20, 20, 40]);
   const prior = scoreRound(snapshot, members, picks, results, '2026-15');
-  assert.deepEqual(prior.matches[0].entries.map(entry => entry.points), [0, 0, 64]);
+  assert.deepEqual(prior.matches[0].entries.map(entry => entry.points), [0, 0, 46]);
 });
 
 test('GW16 each unique pick gets each full contribution once, with negatives and the fixture cap', () => {

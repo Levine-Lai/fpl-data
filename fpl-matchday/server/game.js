@@ -51,13 +51,13 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
         const boosted = line?.sub === true;
         const points = base * (boosted ? 6 : 4);
         const source = { player, base, boosted, points, count: selectors.length };
-        const barrierBroken = collisionBarrier && selectors.length > 1 && base >= collisionBarrierPoints;
+        const barrierBroken = collisionBarrier && selectors.length > 1 && points >= collisionBarrierPoints * 4;
         if (barrierBroken) source.barrierBroken = true;
         if (line?.sub === null && base !== 0) source.subPending = true;
         for (const entry of selectors) {
           entry.choice = source;
           if (selectors.length === 1) entry.earned = points;
-          if (barrierBroken) entry.earned = base * 4 / selectors.length;
+          if (barrierBroken) entry.earned = points / selectors.length;
         }
         if (selectors.length > 1 && points !== 0 && divisor > 0) {
           shares.push(collisionBarrier
@@ -70,7 +70,7 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
         const eligible = entry.choice?.count === 1;
         const parts = eligible ? (collisionBarrier ? 1 : divisor) : entry.choice?.barrierBroken ? entry.choice.count : 1;
         if (eligible) entry.bonus = shared / parts;
-        const raw = entry.choice?.barrierBroken ? entry.choice.base * 4 : entry.earned * parts + (eligible ? shared : 0);
+        const raw = entry.choice?.barrierBroken ? entry.choice.points : entry.earned * parts + (eligible ? shared : 0);
         const limit = quarterPointLimit * parts;
         const numerator = Math.min(raw, limit);
         entry.points = numerator / parts;

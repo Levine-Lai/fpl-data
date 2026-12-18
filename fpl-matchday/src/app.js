@@ -1305,7 +1305,7 @@ function updateScoreDetail() {
       ).join('')}</ul></dd></div>`
     : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const collisionDetail = barrierBroken
-    ? `<div><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${formatScore.format(entry.choice.base)} ÷ ${entry.choice.count} = </span><b class="score-detail-value">${score(entry.earned)}</b></dd></div>`
+    ? `<div><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${score(entry.earned * entry.choice.count)} ÷ ${entry.choice.count} = </span><b class="score-detail-value">${score(entry.earned)}</b></dd></div>`
     : '';
   const title = player?.fullName?.trim() || player?.name || '球员得分';
   dialog.querySelector('h2').textContent = title;

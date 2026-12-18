@@ -1085,7 +1085,8 @@ function editorFooter(fixture) {
 
 function editor(fixture) {
   return `<section class="editor panel" id="editor-${fixture.id}" aria-label="Players">
-    <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div></div>
+    <div class="editor-tools"><input type="search" id="player-search" aria-label="Search players" placeholder="Search" value="${safe(state.query)}"><div class="position-filters" aria-label="Filter by position">${Object.entries(positions).map(([id,label]) => `<button type="button" class="player-pos pos-${id}" data-action="position" data-id="${id}" aria-pressed="${state.position === Number(id)}">${label}</button>`).join('')}</div>
+      <button type="button" class="random-pick-button" data-action="random-pick" aria-label="随机选择本场球员" ${state.busy ? 'disabled' : ''}>随机</button></div>
     <div class="player-grid" id="player-list">${playerButtons(fixture)}</div>
     ${editorFooter(fixture)}
     ${state.round.receipt && !state.draftKnown ? '<div class="editor-alert"><button class="plain" type="button" data-action="replace">重新选整套阵容</button></div>' : ''}
@@ -1457,7 +1458,10 @@ function render() {
   root.innerHTML = `${siteHeader()}
   <main class="site-main">${round ? `<h1 class="sr-only">GW${round.event}</h1>
   <div class="gameweek-layout">
-    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav></div>
+    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
+    ${!pendingRound && canPick && !cutoffPassed && state.tab === 'picks' && round.snapshot.fixtures.length ? `
+      <div class="random-picks"><button type="button" class="random-pick-button" data-action="random-all" ${state.busy ? 'disabled' : ''}>随机全选</button>
+        <span id="random-picks-status" role="status"></span></div>` : ''}</div>
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
     ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>${renderPickCount(round)}</div>` : ''}
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
@@ -1556,6 +1560,11 @@ function editedPicks() {
   return next;
 }
 
+function randomPlayer(fixture) {
+  const players = state.round.snapshot.players.filter(player => fixture.teams.includes(player.team));
+  return players[Math.floor(Math.random() * players.length)]?.id;
+}
+
 function prepareSubmission(picks) {
   const { round, user, privateKey } = state;
   const key = JSON.stringify([round.id, round.leagueId, round.deadline, round.releaseRound, user.id, picks]);
@@ -1584,32 +1593,49 @@ async function submitWithReceipt(path, submission) {
   }
 }
 
-async function save() {
-  if (state.busy || !canPick || state.round.cutoffPassed) return;
+async function save(next, fixtureId = null) {
+  if (state.busy || pendingRound || !canPick || state.round.cutoffPassed) return;
   const round = state.round;
   const token = state.token;
+  const bulk = fixtureId === null;
+  if (round.deadline <= clock()) {
+    const status = root.querySelector(bulk ? '#random-picks-status' : '#save-message');
+    if (status) status.textContent = '本轮选人已截止。';
+    return;
+  }
+  const affected = bulk ? round.snapshot.fixtures : round.snapshot.fixtures.filter(fixture => fixture.id === fixtureId);
   state.busy = true;
   clearTimeout(prepareTimer);
-  const next = editedPicks();
   state.message = '';
-  const fixture = round.snapshot.fixtures.find(item => item.id === state.editor);
   const pickCount = round.snapshot.fixtures.filter(item => next[item.id] != null).length;
   const previousReceipt = round.receipt?.receipt ?? null;
   const path = leaguePath(`rounds/${round.id}/submission`);
   const draftKey = keyFor();
   const cacheKey = roundCacheKey(round.id);
   warmRounds.delete(cacheKey);
-  const roundControls = root.querySelectorAll(':is(.round-navigation, .league-actions) :is(select, button):enabled');
+  const roundControls = root.querySelectorAll(':is(.round-navigation, .league-actions, .random-picks) :is(select, button):enabled, [data-action="random-pick"]:enabled');
   for (const control of roundControls) control.disabled = true;
-  document.querySelector('#save').closest('.editor-footer').outerHTML = editorFooter(fixture);
+  const updateFooter = () => {
+    const fixture = round.snapshot.fixtures.find(item => item.id === state.editor);
+    const footer = root.querySelector('#save')?.closest('.editor-footer');
+    if (fixture && footer) footer.outerHTML = editorFooter(fixture);
+  };
+  const announce = message => {
+    const status = root.querySelector('#random-picks-status');
+    if (status) status.textContent = message;
+  };
+  announce(bulk ? '正在保存…' : '');
+  updateFooter();
   try {
     const sealed = await prepareSubmission(next);
     const receipt = await submitWithReceipt(path, { ...sealed, pickCount, previousReceipt });
     try { localStorage.removeItem(draftKey); } catch { /* The encrypted copy is already saved. */ }
     if (state.token !== token || state.round?.id !== round.id) return;
     state.picks = next;
-    delete state.pickEdits[fixture.id];
-    storePickEdit(round, fixture.id);
+    for (const fixture of affected) {
+      delete state.pickEdits[fixture.id];
+      storePickEdit(round, fixture.id);
+    }
     state.round.receipt = { ...receipt, private_draft: sealed.privateDraft };
     const receivedAt = Date.now();
     state.round.now = receivedAt + state.timeOffset;
@@ -1617,20 +1643,28 @@ async function save() {
     rememberPickSnapshot({ round: state.round, receivedAt });
     state.draftKnown = true;
     state.message = '';
+    if (bulk) {
+      root.querySelector('.editor-alert')?.remove();
+      announce(`已保存 ${pickCount} 场选人`);
+    }
   } catch (error) {
-    if (state.token === token && state.round?.id === round.id) state.message = error.message;
+    if (state.token === token && state.round?.id === round.id) {
+      if (bulk) announce(error.message);
+      else state.message = error.message;
+    }
   } finally {
     state.busy = false;
     for (const control of roundControls) control.disabled = false;
     if (state.token === token && state.round?.id === round.id) {
-      const footer = root.querySelector('#save')?.closest('.editor-footer');
-      if (footer) footer.outerHTML = editorFooter(fixture);
+      updateFooter();
       const count = root.querySelector('.select-count');
       if (count) count.outerHTML = renderPickCount(round);
-      const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
-      if (button) {
-        button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
-        button.setAttribute('aria-label', fixtureLabel(fixture));
+      for (const fixture of affected) {
+        const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
+        if (button) {
+          button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
+          button.setAttribute('aria-label', fixtureLabel(fixture));
+        }
       }
       syncPickHighlights();
       prefetchRoundNeighbors(round.id);
@@ -2165,10 +2199,34 @@ root.addEventListener('click', async event => {
     document.querySelector('#player-list').innerHTML = playerButtons(fixture);
   } else if (action === 'player') {
     editSelection(Number(id));
+  } else if (action === 'random-pick') {
+    const fixture = state.round.snapshot.fixtures.find(item => item.id === state.editor);
+    if (!fixture) return;
+    const player = randomPlayer(fixture);
+    if (player === undefined) {
+      root.querySelector('#save-message').textContent = '本场暂无可选球员';
+      return;
+    }
+    state.query = '';
+    state.position = 0;
+    root.querySelector('#player-search').value = '';
+    for (const filter of root.querySelectorAll('[data-action="position"]')) filter.setAttribute('aria-pressed', 'false');
+    root.querySelector('#player-list').innerHTML = playerButtons(fixture);
+    editSelection(player);
+    root.querySelector('.player.selected')?.scrollIntoView({ block: 'nearest' });
+  } else if (action === 'random-all') {
+    const replace = state.round.receipt ? '\n本轮已保存的选人将被替换。' : '';
+    if (!confirm(`确认每场比赛随机选择一名球员并保存吗${replace}`)) return;
+    const choices = state.round.snapshot.fixtures.map(fixture => [fixture.id, randomPlayer(fixture)]);
+    if (!choices.length || choices.some(([, player]) => player === undefined)) {
+      root.querySelector('#random-picks-status').textContent = '有比赛暂无可选球员，无法随机全选。';
+      return;
+    }
+    await save(Object.fromEntries(choices));
   } else if (action === 'remove') {
     editSelection(null);
   } else if (action === 'save') {
-    await save();
+    await save(editedPicks(), state.editor);
   } else if (action === 'replace') {
     if (confirm('重新选整套阵容？下次保存时将替换这轮原有的全部选人。')) {
       state.draftKnown = true;

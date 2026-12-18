@@ -197,6 +197,8 @@ input::placeholder { color: var(--color-muted); }
 .random-pick-button:hover:not(:disabled) { background: var(--color-soft); }
 #random-picks-status { color: var(--color-muted); font-size: var(--text-small); }
 #random-picks-status:empty { display: none; }
+#random-picks-dialog .admin-dialog-actions { flex-wrap: wrap; gap: var(--space-xs); }
+#random-picks-dialog .admin-dialog-actions button { padding-inline: var(--space-sm); }
 .player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); overflow-y: auto; max-height: min(53vh, 530px); min-height: 180px; padding: 0 var(--space-xs) var(--space-xs); scrollbar-color: var(--color-line) transparent; }
 .player-team { min-width: 0; }
 .player-team h3 { margin-bottom: var(--space-sm); }

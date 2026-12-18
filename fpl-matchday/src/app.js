@@ -975,7 +975,7 @@ async function openRound(id, reuse = false, fresh = null) {
   if (id === 'demo' && state.round?.id !== 'demo') resultMode = 'league';
   state.round = round;
   state.timeOffset = round.now - receivedAt;
-  const pickEdits = !state.demo && canPick ? restorePickEdits(round, picks) : {};
+  const pickEdits = !state.demo && canPick ? restorePickEdits(round, picks, draftKnown) : {};
   Object.assign(state, { picks, pickEdits, draftKnown, message });
   state.position = 0;
   state.editor = mobile.matches ? null : round.snapshot.fixtures[0]?.id;
@@ -1046,7 +1046,7 @@ function fixtureLabel(fixture) {
 function fixtureButton(fixture) {
   const [home, away] = fixture.teams.map(teamFor);
   const opened = state.editor === fixture.id;
-  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''} ${pendingNewPick(fixture.id) ? 'pending-pick' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
+  return `<button class="fixture ${opened ? 'current' : ''} ${state.picks[fixture.id] ? 'picked' : ''} ${previewedPick(fixture.id) ? 'pending-pick' : ''}" type="button" data-action="fixture" data-id="${fixture.id}" aria-expanded="${opened}" aria-label="${safe(fixtureLabel(fixture))}" aria-controls="${mobile.matches ? 'drawer' : 'editor'}-${fixture.id}">
     ${crest(home)}
     <span class="fixture-body"><strong>${safe(formatDate(fixture.kickoff))}</strong></span>
     ${crest(away)}
@@ -1462,7 +1462,7 @@ function render() {
     ${!pendingRound && canPick && !cutoffPassed && state.tab === 'picks' && round.snapshot.fixtures.length ? `
       <div class="random-picks">
         <button type="button" class="random-pick-button" data-action="random-all" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机全选</button>
-        <button type="button" class="random-pick-button" data-action="random-fill" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机补全</button>
+        <button type="button" class="random-pick-button" data-action="random-fill" aria-haspopup="dialog" ${state.busy || !unpickedFixtures(round).length ? 'disabled' : ''}>随机补全</button>
         <span id="random-picks-status" role="status"></span>
       </div>
       <dialog class="panel admin-dialog" id="random-picks-dialog" aria-labelledby="random-picks-title" aria-describedby="random-picks-description">
@@ -1470,7 +1470,8 @@ function render() {
         <p id="random-picks-description"></p>
         <form method="dialog" class="admin-dialog-actions">
           <button type="submit" class="plain" autofocus>取消</button>
-          <button type="button" class="primary" data-action="random-confirm">确认并保存</button>
+          <button type="button" class="plain" data-action="random-confirm">确认</button>
+          <button type="button" class="primary" data-action="random-confirm" data-save="true">确认并保存</button>
         </form>
       </dialog>` : ''}</div>
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
@@ -1492,7 +1493,7 @@ function clearPickEdits(round) {
   for (const fixture of round.snapshot.fixtures) storePickEdit(round, fixture.id);
 }
 
-function restorePickEdits(round, picks) {
+function restorePickEdits(round, picks, draftKnown) {
   if (round.cutoffPassed) {
     clearPickEdits(round);
     return {};
@@ -1503,9 +1504,13 @@ function restorePickEdits(round, picks) {
     for (const fixture of round.snapshot.fixtures) {
       const stored = localStorage.getItem(pickEditKey(round, fixture.id));
       if (stored === null) continue;
-      const player = Number(stored);
-      if (picks[fixture.id] == null && fixture.teams.includes(teams.get(player))) {
-        edits[fixture.id] = player;
+      let edit;
+      try { edit = JSON.parse(stored); } catch { continue; }
+      const player = edit?.player ?? edit;
+      const saved = picks[fixture.id];
+      const canRestore = edit?.player === undefined ? saved == null : draftKnown && edit.previous === saved;
+      if (canRestore && fixture.teams.includes(teams.get(player))) {
+        edits[fixture.id] = edit;
       } else {
         storePickEdit(round, fixture.id);
       }
@@ -1516,10 +1521,15 @@ function restorePickEdits(round, picks) {
 
 const pendingPick = fixture => Object.hasOwn(state.pickEdits, fixture);
 const pendingNewPick = fixture => state.picks[fixture] == null && pendingPick(fixture);
-const selectionFor = fixture => pendingPick(fixture) ? state.pickEdits[fixture] : state.picks[fixture] ?? null;
+const selectionFor = fixture => {
+  const edit = state.pickEdits[fixture];
+  return pendingPick(fixture) ? edit?.player ?? edit : state.picks[fixture] ?? null;
+};
+const previewedPick = fixture => pendingNewPick(fixture) || state.pickEdits[fixture]?.player !== undefined;
+const unpickedFixtures = round => round.snapshot.fixtures.filter(fixture => selectionFor(fixture.id) == null);
 
 function discardPickChange() {
-  if (state.picks[state.editor] == null || !pendingPick(state.editor)) return false;
+  if (!pendingPick(state.editor) || previewedPick(state.editor)) return false;
   delete state.pickEdits[state.editor];
   clearTimeout(prepareTimer);
   state.message = '';
@@ -1542,9 +1552,11 @@ function syncPickHighlights() {
     button.classList.toggle('saved', player === state.picks[state.editor]);
     button.setAttribute('aria-pressed', String(selected));
   }
-  for (const button of root.querySelectorAll('.fixture.pending-pick, .fixture.current')) {
-    button.classList.toggle('pending-pick', pendingNewPick(Number(button.dataset.id)));
+  for (const button of root.querySelectorAll('.fixture')) {
+    button.classList.toggle('pending-pick', previewedPick(Number(button.dataset.id)));
   }
+  const fill = root.querySelector('[data-action="random-fill"]');
+  if (fill) fill.disabled = state.busy || !unpickedFixtures(state.round).length;
 }
 
 function updateSelection() {
@@ -2233,28 +2245,41 @@ root.addEventListener('click', async event => {
       status.textContent = '当前阵容无法读取，暂时无法随机补全。';
       return;
     }
-    if (fill && state.round.snapshot.fixtures.every(fixture => state.picks[fixture.id] != null)) {
-      status.textContent = '本轮每场比赛都已保存选人。';
-      return;
-    }
+    const remaining = unpickedFixtures(state.round).length;
+    if (fill && !remaining) return;
     const dialog = root.querySelector('#random-picks-dialog');
     dialog.dataset.mode = action;
     dialog.querySelector('#random-picks-title').textContent = button.textContent;
     dialog.querySelector('#random-picks-description').textContent = fill
-      ? '已保存和已选中的球员会保留。剩余未选的比赛各随机选一名球员，确认后保存整轮阵容。'
-      : '每场比赛都会随机选一名球员，替换本轮原有选人。确认后自动保存整轮阵容。';
+      ? `还剩 ${remaining} 场没选。只为这些比赛随机选人。「确认」只暂选，「确认并保存」才会提交。`
+      : '每场重新随机选一名球员。「确认」只暂选，「确认并保存」才会替换已保存的阵容。';
     dialog.showModal();
   } else if (action === 'random-confirm') {
     const dialog = button.closest('dialog');
     const fill = dialog.dataset.mode === 'random-fill';
-    const fixtures = state.round.snapshot.fixtures.filter(fixture => !fill || state.picks[fixture.id] == null);
+    const shouldSave = button.dataset.save === 'true';
+    const fixtures = !fill ? state.round.snapshot.fixtures : shouldSave
+      ? state.round.snapshot.fixtures.filter(fixture => state.picks[fixture.id] == null || selectionFor(fixture.id) == null)
+      : unpickedFixtures(state.round);
     const choices = fixtures.map(fixture => [fixture.id, (fill ? selectionFor(fixture.id) : null) ?? randomPlayer(fixture)]);
     dialog.close();
     if (!choices.length || choices.some(([, player]) => player === undefined)) {
       root.querySelector('#random-picks-status').textContent = '有比赛暂无可选球员，无法保存随机选人。';
       return;
     }
-    await save({ ...(fill ? state.picks : {}), ...Object.fromEntries(choices) }, { fixtures });
+    if (shouldSave) {
+      await save({ ...(fill ? state.picks : {}), ...Object.fromEntries(choices) }, { fixtures });
+      return;
+    }
+    for (const [fixture, player] of choices) {
+      const previous = state.picks[fixture];
+      if (player === previous) delete state.pickEdits[fixture];
+      else state.pickEdits[fixture] = previous == null ? player : { player, previous };
+      storePickEdit(state.round, fixture, state.pickEdits[fixture]);
+    }
+    if (root.querySelector('#save')) updateSelection();
+    else syncPickHighlights();
+    root.querySelector('#random-picks-status').textContent = '已暂选，尚未保存';
   } else if (action === 'remove') {
     editSelection(null);
   } else if (action === 'save') {

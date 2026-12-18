@@ -1298,7 +1298,10 @@ function updateScoreDetail() {
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
-        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = <b class="score-detail-value">${score(share.points / share.divisor)}</b></span></li>`
+        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.awarded === undefined
+          ? `${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = `
+          : share.awarded < share.points ? `${score(share.points)} → ` : ''
+        }<b class="score-detail-value">${score(share.awarded ?? share.points / share.divisor)}</b></span></li>`
       ).join('')}</ul></dd></div>`
     : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const collisionDetail = barrierBroken

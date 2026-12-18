@@ -3,6 +3,7 @@ import { addScore, compareScore, serializeScore } from './score-math.js';
 export const fixturePointLimit = 20;
 export const collisionBarrierStart = '2026-16';
 const collisionBarrierPoints = 10;
+const collisionContributionLimit = 10 * 4;
 const quarterPointLimit = fixturePointLimit * 4;
 
 export function validPicks(input, snapshot) {
@@ -58,13 +59,17 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
           if (selectors.length === 1) entry.earned = points;
           if (barrierBroken) entry.earned = base * 4 / selectors.length;
         }
-        if (selectors.length > 1 && points !== 0 && divisor > 0) shares.push({ ...source, divisor });
+        if (selectors.length > 1 && points !== 0 && divisor > 0) {
+          shares.push(collisionBarrier
+            ? { ...source, awarded: Math.min(points, collisionContributionLimit) }
+            : { ...source, divisor });
+        }
       }
-      const shared = shares.reduce((sum, item) => sum + item.points, 0);
+      const shared = shares.reduce((sum, item) => sum + (item.awarded ?? item.points), 0);
       entries.forEach((entry, index) => {
         const eligible = entry.choice?.count === 1;
-        const parts = eligible ? divisor : entry.choice?.barrierBroken ? entry.choice.count : 1;
-        if (eligible) entry.bonus = shared / divisor;
+        const parts = eligible ? (collisionBarrier ? 1 : divisor) : entry.choice?.barrierBroken ? entry.choice.count : 1;
+        if (eligible) entry.bonus = shared / parts;
         const raw = entry.choice?.barrierBroken ? entry.choice.base * 4 : entry.earned * parts + (eligible ? shared : 0);
         const limit = quarterPointLimit * parts;
         const numerator = Math.min(raw, limit);

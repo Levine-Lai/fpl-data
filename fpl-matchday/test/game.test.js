@@ -98,16 +98,27 @@ test('fully collided and postponed fixtures award zero points', () => {
   assert(totals.every(entry => entry.points === 0));
 });
 
-test('GW16 collision barrier uses raw FPL points and preserves the full independent share', () => {
+test('GW16 collision barrier uses raw FPL points and caps the contribution after the substitute boost', () => {
   const picks = { a: { 101: 2, 102: 2 }, b: { 101: 2, 102: 2 }, c: { 101: 3, 102: 4 } };
   const results = { 101: { points: { 2: { base: 10, sub: true }, 3: { base: 1 } } },
     102: { points: { 2: { base: 9, sub: true } } } };
   const { matches } = scoreRound(snapshot, members, picks, results, '2026-16');
-  assert.deepEqual(matches[0].entries.map(entry => entry.points), [20, 20, 64]);
+  assert.deepEqual(matches[0].entries.map(entry => entry.points), [20, 20, 44]);
   assert.equal(matches[0].entries[0].choice.barrierBroken, true);
-  assert.deepEqual(matches[1].entries.map(entry => entry.points), [0, 0, 54]);
+  assert.deepEqual(matches[1].entries.map(entry => entry.points), [0, 0, 40]);
   const prior = scoreRound(snapshot, members, picks, results, '2026-15');
   assert.deepEqual(prior.matches[0].entries.map(entry => entry.points), [0, 0, 64]);
+});
+
+test('GW16 each unique pick gets each full contribution once, with negatives and the fixture cap', () => {
+  const players = [...members, ...['d', 'e', 'f'].map(id => ({ id, name: id }))];
+  const picks = { a: { 102: 2 }, b: { 102: 2 }, c: { 102: 4 }, d: { 102: 4 }, e: { 102: 5 }, f: { 102: 5 } };
+  const expanded = { ...snapshot, players: [...snapshot.players, { id: 6, team: 3 }, { id: 7, team: 3 }] };
+  picks.e[102] = 6;
+  picks.f[102] = 7;
+  const { matches } = scoreRound(expanded, players, picks, { 102: { points: { 2: { base: 12 }, 4: { base: -2 }, 6: { base: 3 }, 7: { base: 15 } } } }, '2026-16');
+  assert.deepEqual(matches[1].shares.map(entry => entry.awarded), [40, -8]);
+  assert.deepEqual(matches[1].entries.map(entry => entry.points), [24, 24, 0, 0, 44, 80]);
 });
 
 test('GW16 collision fractions stay exact even with no unique pick', () => {

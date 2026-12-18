@@ -13,6 +13,7 @@ import riceFoil from './media/foil-rice.webp';
 import albumRoster from './album-roster.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
+import { roundOrder } from '../round-id.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -256,7 +257,7 @@ function portrait(player, eager = false, size = 'standard') {
   const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}`
     : foil ? `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png` : hdSrc;
   const fallback = foil ? hdSrc : src;
-  return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${foil ? 'high' : eager ? 'auto' : 'low'}" decoding="async" width="${foil ? 500 : 33}" height="${foil ? 500 : 39}">` : ''}</span>`;
+  return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? (foil ? 'high' : 'auto') : 'low'}" decoding="async" width="${foil ? 500 : 33}" height="${foil ? 500 : 39}">` : ''}</span>`;
 }
 
 function defaultRound(rounds = state.rounds, now = clock()) {
@@ -357,12 +358,14 @@ async function enter() {
     if (state.user.admin) await refreshAdmin();
     return;
   }
-  if (requestedPicks && !canPick && leagues.some(league => league.joined)) {
+  const requested = new URLSearchParams(location.search).get('gw');
+  const retiredFrom = leagues.find(league => league.id === leagueId)?.retiredFrom;
+  const archivedRound = retiredFrom && requested && state.rounds.some(round => round.id === requested);
+  if ((retiredFrom && !archivedRound) || (requestedPicks && !canPick && !archivedRound && leagues.some(league => league.joined))) {
     if (!await loadRoundList(null)) return;
-    if (canPick) state.tab = 'picks';
+    if (canPick && requestedPicks) state.tab = 'picks';
   }
   const upcoming = defaultRound();
-  const requested = new URLSearchParams(location.search).get('gw');
   const previous = state.rounds.find(round => !round.demo && round.id === requested);
   const round = previous || upcoming;
   followGameweek = state.tab !== 'results' && (!previous || previous.id === upcoming?.id);
@@ -467,10 +470,13 @@ function accountMenu() {
 
 function siteHeader() {
   const brand = `${mark()}<span>Chosen 1</span>`;
+  const round = pendingRound ?? state.round;
+  const availableLeagues = leagues.filter(league => !league.retiredFrom
+    || (round && !round.demo && roundOrder(round.id) < roundOrder(league.retiredFrom)));
   const leagueMenu = state.user && !state.demo && !adminView && !rulesView() && !profileView() ? `
     <div class="league-actions">
-      ${leagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
-        ${leagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
+      ${availableLeagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
+        ${availableLeagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
       </select></span>` : '<span class="league-label">还未加入联赛</span>'}
       <button class="league-join" type="button" data-action="league-join-open" ${state.busy ? 'disabled' : ''}>加入联赛</button>
     </div>` : '';
@@ -496,7 +502,7 @@ function foilFace(card, enlarged = false) {
   return `<span class="foil-face"><span class="foil-face-top">
       <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
       ${event ? `<b>GW${event}</b>` : ''}</span>
-      ${portrait(player, enlarged, enlarged ? 'foil' : 'hd')}
+      ${portrait(player, enlarged, enlarged || points ? 'foil' : 'hd')}
       <span class="foil-face-bottom"><span class="foil-face-title"><bdi>${safe(player.name)}</bdi>${points ? `<strong>${formatScore.format(points)}</strong>` : ''}</span>
       <span class="foil-face-meta">${(teams ?? [club]).map(team => safe(team?.short)).join(' vs ')}
       ${kickoff ? `<time>${safe(foilDate.format(new Date(kickoff)))}</time>` : ''}</span></span></span>`;

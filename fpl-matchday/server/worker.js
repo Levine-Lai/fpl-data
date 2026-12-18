@@ -8,7 +8,8 @@ import { accountCollection, collectEarnedCards, saveCollectionRoster } from './c
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
-import { inviteLeague, joinLeague, leagueById, leagueDirectory, leagueFor, leagueRoster, leagueSubmissions, newLeagueCode } from './leagues.js';
+import { roundOrder } from '../round-id.js';
+import { inviteLeague, joinLeague, leagueById, leagueDirectory, leagueFor, leagueRetirementRound, leagueRoster, leagueSubmissions, newLeagueCode, retiredLeagueId } from './leagues.js';
 
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
@@ -142,7 +143,8 @@ async function adminLeagueDirectory(db, now) {
     LEFT JOIN (league_members m JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL) ON m.league_id = l.id
     LEFT JOIN league_submissions ls ON ls.league_id = l.id AND ls.round_id = r.id AND ls.user_id = u.id
     LEFT JOIN league_rounds lr ON lr.league_id = l.id AND lr.round_id = r.id
-    ORDER BY l.id, u.username COLLATE NOCASE`).bind(now).all();
+    WHERE l.id <> ?2
+    ORDER BY l.id, u.username COLLATE NOCASE`).bind(now, retiredLeagueId).all();
   const leagues = new Map();
   for (const { id, name, code, capacity, event, memberId, memberName, pickCount } of results) {
     if (!leagues.has(id)) leagues.set(id, { id, name, code, capacity, event, members: [] });
@@ -188,7 +190,8 @@ function writeScoreboard(db, round, members, stored, now, final, publishOnly = f
 async function publishDuePicks(db, now) {
   await db.prepare(`INSERT OR IGNORE INTO league_rounds (league_id, round_id)
     SELECT l.id, r.id FROM leagues l JOIN rounds r ON l.created_at < r.deadline
-    WHERE r.deadline <= ? AND r.final = 0`).bind(now).run();
+    WHERE r.deadline <= ? AND r.final = 0 AND (l.id <> ? OR r.deadline < (SELECT deadline FROM rounds WHERE id = ?))`)
+    .bind(now, retiredLeagueId, leagueRetirementRound).run();
   const { results: due } = await db.prepare(`SELECT * FROM rounds r WHERE deadline <= ? AND
     ((final = 0 AND results IS NULL) OR EXISTS (SELECT 1 FROM league_rounds WHERE round_id = r.id AND final = 0 AND results IS NULL))
     ORDER BY deadline DESC LIMIT 4`).bind(now).all();
@@ -314,19 +317,20 @@ async function route(request, env, context) {
   const askedLeague = leagueParam === null ? null : Number(leagueParam);
   if (method === 'GET' && pathname === '/api/rounds') {
     const leagues = await leagueDirectory(db, user.id);
-    const league = askedLeague ? leagues.find(item => item.id === askedLeague) : leagues[0];
+    const league = askedLeague ? leagues.find(item => item.id === askedLeague) : leagues.find(item => !item.retiredFrom);
     if (askedLeague && !league) return failure('联赛不存在。', 404);
     const enabled = leagues.length > 0;
     const listing = league
       ? db.prepare(`SELECT r.id, r.event, r.deadline, COALESCE(lr.final, 0) AS final FROM rounds r
         LEFT JOIN league_rounds lr ON lr.round_id = r.id AND lr.league_id = ?
-        WHERE r.deadline > ? ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt)
+        WHERE r.deadline > ? AND (? IS NULL OR r.deadline < (SELECT deadline FROM rounds WHERE id = ?))
+        ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt, league.retiredFrom ?? null, league.retiredFrom ?? null)
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
     const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
     // Preview cards are granted to one account by its immutable ID fingerprint.
     const foilCards = await sha(user.id) === 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830' ? ['saka', 'rice'] : [];
     return json({ user: { id: user.id, name: user.name, admin, foilCards }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
-      canPick: !enabled || Boolean(league?.joined), leaguesEnabled: enabled, now: Date.now() });
+      canPick: !enabled || Boolean(league?.joined && !league.retiredFrom), leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {
     const input = await payload(request);
@@ -350,6 +354,7 @@ async function route(request, env, context) {
     if (!admin) return failure('当前账号没有后台权限。', 403);
     const [, id, members, removedId] = manageLeague;
     const leagueId = Number(id);
+    if (leagueId === retiredLeagueId) return failure('该联赛从 GW16 起停用。', 404);
     if (!await db.prepare('SELECT id FROM leagues WHERE id = ?').bind(leagueId).first()) return failure('联赛不存在。', 404);
     if (method === 'PUT' && !members) {
       const input = await payload(request);
@@ -499,9 +504,10 @@ async function route(request, env, context) {
   }
   const match = /^\/api\/rounds\/(\d{4}-\d{1,3})(\/submission)?$/.exec(pathname);
   if (!match) return failure('Not found', 404);
-  const spectator = league?.joined === 0;
-  if (spectator && (match[2] || method !== 'GET')) return failure('请先加入联赛。', 403);
   const id = match[1];
+  if (league?.id === retiredLeagueId && roundOrder(id) >= roundOrder(leagueRetirementRound)) return failure('该联赛从 GW16 起停用。', 404);
+  const spectator = league?.joined === 0 || league?.id === retiredLeagueId;
+  if (spectator && (match[2] || method !== 'GET')) return failure('请先加入联赛。', 403);
   const store = leagueSubmissions(league?.id);
   const receiptFields = `receipt, submitted_at, pick_count${league ? ', legacy, origin_league_id' : ''}`;
   const watching = method === 'GET' && !match[2] && searchParams.has('after');

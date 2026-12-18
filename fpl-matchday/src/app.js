@@ -14,6 +14,7 @@ import albumRoster from './album-roster.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import { roundOrder } from '../round-id.js';
+import { collisionBonusLimit, fixturePointLimit } from '../server/game.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -1189,12 +1190,13 @@ function fixturePoints(match, entry) {
 }
 
 function fixturePickClass(match, entry, count) {
+  if (!match.void && match.scored && entry.choice?.barrierBroken) return 'broken-collision-pick';
   return match.void || (entry.choice?.count ?? count) > 1 ? 'collision-pick' : 'valid-pick';
 }
 
 function leagueFixtureScore(match, entry, count) {
   const status = fixturePickClass(match, entry, count);
-  const points = fixturePoints(match, entry);
+  const points = status === 'collision-pick' ? 0 : fixturePoints(match, entry);
   return { status, points };
 }
 
@@ -1244,8 +1246,10 @@ function renderLeagueRanking(match, result) {
       const difference = b.points - a.points;
       if (difference) return difference;
     }
-    if (a.status !== b.status) return a.status === 'valid-pick' ? -1 : 1;
-    const order = a.status === 'collision-pick'
+    const aUnique = a.status === 'valid-pick';
+    const bUnique = b.status === 'valid-pick';
+    if (aUnique !== bUnique) return aUnique ? -1 : 1;
+    const order = !aUnique
       ? (a.player?.name ?? '').localeCompare(b.player?.name ?? '') || a.entry.player - b.entry.player
       : score(a.points) === score(b.points) ? 0 : b.points - a.points;
     return order || (submissionRanks.get(a.slot) ?? Number.MAX_SAFE_INTEGER) - (submissionRanks.get(b.slot) ?? Number.MAX_SAFE_INTEGER)
@@ -1290,8 +1294,9 @@ function updateScoreDetail() {
   const count = samePick.length;
   const { status, points } = leagueFixtureScore(match, entry, count);
   const valid = status === 'valid-pick';
-  const collided = !match.void && status === 'collision-pick';
-  const barrierBroken = collided && entry.choice?.barrierBroken;
+  const collided = !match.void && !valid;
+  const barrierBroken = status === 'broken-collision-pick';
+  const credited = match.scored && (valid || barrierBroken);
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored && !match.void ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
@@ -1299,8 +1304,8 @@ function updateScoreDetail() {
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const fullShares = shares.some(share => share.awarded !== undefined);
   const shareTotal = fullShares && (shares.length > 1 || entry.bonusCapped)
-    ? `<li class="score-share-total"><bdi>撞选分合计${entry.bonusCapped ? '（封顶）' : ''}</bdi><span>${entry.bonusCapped
-      ? `${score(shares.reduce((sum, share) => sum + share.awarded, 0))} → ` : ''}<b class="score-detail-value">${score(entry.bonus)}</b></span></li>`
+    ? `<li><bdi>撞选分合计${entry.bonusCapped ? `（封顶${collisionBonusLimit}分）` : ''}</bdi><span>${entry.bonusCapped
+      ? `${score(shares.reduce((sum, share) => sum + share.awarded, 0))} → ` : ''}<b class="score-detail-value score-credited">${score(entry.bonus)}</b></span></li>`
     : '';
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
@@ -1308,20 +1313,22 @@ function updateScoreDetail() {
           ? `${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = `
           : share.awarded < share.points ? `${score(share.points)} → `
             : share.boosted ? `${formatScore.format(share.base)} × 1.5 = ` : ''
-        }<b class="score-detail-value">${score(share.awarded ?? share.points / share.divisor)}</b></span></li>`
+        }<b class="score-detail-value${shareTotal ? '' : ' score-credited'}">${score(share.awarded ?? share.points / share.divisor)}</b></span></li>`
       ).join('')}${shareTotal}</ul></dd></div>`
-    : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
+    : `<div><dt>撞选得分</dt><dd class="score-detail-value${credited ? ' score-credited' : ''}">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const collisionDetail = barrierBroken
-    ? `<div><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${score(entry.earned * entry.choice.count)} ÷ ${entry.choice.count} = </span><b class="score-detail-value">${score(entry.earned)}</b></dd></div>`
-    : '';
+    ? `<div class="score-collision-detail"><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${score(entry.choice.points)} ÷ ${entry.choice.count} = </span><b class="score-detail-value score-credited">${score(entry.earned)}</b></dd>
+      ${otherSelectors ? `<dd class="muted">同选玩家 ${otherSelectors}</dd>` : ''}</div>`
+    : `<div class="score-collision-detail"><dt>${match.scored ? '撞选球员，无得分' : '撞选球员，待结算'}</dt>
+      ${otherSelectors ? `<dd class="muted">同选玩家 ${otherSelectors}</dd>` : ''}</div>`;
   const title = player?.fullName?.trim() || player?.name || '球员得分';
   dialog.querySelector('h2').textContent = title;
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
-    <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value">${playerPoints}</b></dd></div>
-    ${collided ? `${collisionDetail}<p class="score-detail-notice muted">${barrierBroken ? '撞选球员' : match.scored ? '撞选球员，无得分' : '撞选球员，待结算'}${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
-    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
+    <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value${valid && credited ? ' score-credited' : ''}">${playerPoints}</b></dd></div>
+    ${collided ? collisionDetail : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
+    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value${points === fixturePointLimit * 4 ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
 }
 
 function showScoreDetail(button) {
@@ -1358,7 +1365,7 @@ function renderLeagueResult(result) {
     if (!fixture) return '';
     const [home, away] = fixture.teams.map(teamFor);
     const open = expandedResults.has(resultFixtureKey(match.fixture));
-    const example = state.round.demoCases?.[match.fixture];
+    const example = state.round.id === 'demo' ? state.round.demoCases?.[match.fixture] : null;
     return `<details class="panel result-fixture" data-result-fixture="${match.fixture}" ${open ? 'open' : ''}>
       <summary class="result-summary">
         <span class="result-team">${crest(home)}<span>${safe(home.name)}</span></span>

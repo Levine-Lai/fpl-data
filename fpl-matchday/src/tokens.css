@@ -20,6 +20,9 @@
   --color-mint-soft: oklch(96% .055 161);
   --color-mint-line: oklch(93% .055 159);
   --color-collision: oklch(95.5% .04 15);
+  --color-barrier: #f4cf63;
+  --color-barrier-soft: #fff0bd;
+  --color-credited: #006447;
   --color-paper: oklch(97.6% .014 322);
   --color-white: oklch(99.8% .005 323);
   --color-ink: oklch(23% .071 323);

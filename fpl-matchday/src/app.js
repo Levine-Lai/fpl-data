@@ -4,6 +4,7 @@ import { browserSessionKey, forgetSession, rememberSession, restoreSession } fro
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
+import foilPortraitIndex from './portrait-foil-index.json';
 import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import authLion from './media/chosen-1-auth-lion.svg?raw';
@@ -242,15 +243,20 @@ function crest(team) {
   return `<span class="crest ${position ? 'crest-packed' : ''}" aria-hidden="true"><span class="crest-short">${safe(team.short)}</span>${art}</span>`;
 }
 
-function portrait(player, eager = false, highResolution = false) {
+function portrait(player, eager = false, size = 'standard') {
   const code = Number(player?.code);
   const local = portraitIndex.assets[code];
   const src = local ? `${photoDirectory}${local}` : code > 0 && !unavailablePhotos.has(code)
     ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`
     : anonymousPhoto;
-  const hd = highResolution && portraitHdIndex.assets[code];
+  const hd = size !== 'standard' && portraitHdIndex.assets[code];
   const hdSrc = hd ? `${import.meta.env.BASE_URL}portraits-hd/${portraitHdIndex.season}/${hd}` : src;
-  return `<span class="player-photo">${player ? `<img src="${safe(hdSrc)}" ${hd ? `data-standard-src="${safe(src)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
+  const foil = size === 'foil' && code > 0;
+  const localFoil = foil && foilPortraitIndex.assets[code];
+  const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}`
+    : foil ? `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png` : hdSrc;
+  const fallback = foil ? hdSrc : src;
+  return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${foil ? 'high' : eager ? 'auto' : 'low'}" decoding="async" width="${foil ? 500 : 33}" height="${foil ? 500 : 39}">` : ''}</span>`;
 }
 
 function defaultRound(rounds = state.rounds, now = clock()) {
@@ -484,13 +490,13 @@ function siteHeader() {
   </dialog>` : ''}`;
 }
 
-function foilFace(card) {
+function foilFace(card, enlarged = false) {
   if (card.image) return `<img src="${card.image}" alt="" width="900" height="1260" decoding="async">`;
   const { player, club, teams, event, kickoff, points } = card;
   return `<span class="foil-face"><span class="foil-face-top">
       <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
       ${event ? `<b>GW${event}</b>` : ''}</span>
-      ${portrait(player, false, true)}
+      ${portrait(player, enlarged, enlarged ? 'foil' : 'hd')}
       <span class="foil-face-bottom"><span class="foil-face-title"><bdi>${safe(player.name)}</bdi>${points ? `<strong>${formatScore.format(points)}</strong>` : ''}</span>
       <span class="foil-face-meta">${(teams ?? [club]).map(team => safe(team?.short)).join(' vs ')}
       ${kickoff ? `<time>${safe(foilDate.format(new Date(kickoff)))}</time>` : ''}</span></span></span>`;
@@ -637,7 +643,7 @@ function openFoil(id) {
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
   dialog.setAttribute('aria-label', `${card.name} · ${card.points ?? 20} 分${card.image ? '演示' : ''}闪卡`);
-  dialog.querySelector('.foil-preview').innerHTML = foilFace(card);
+  dialog.querySelector('.foil-preview').innerHTML = foilFace(card, true);
   dialog.showModal();
 }
 
@@ -1209,7 +1215,7 @@ function renderPlayerCards(result, self) {
     <button type="button" class="personal-pick ${status}" data-action="result-score" data-result-fixture="${fixture}" data-slot="${slot}"
       aria-haspopup="dialog" title="${safe(player?.fullName ?? player?.name)}">
       <span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>
-      ${portrait(player, index < 5, true)}
+      ${portrait(player, index < 5, 'hd')}
       <bdi class="personal-player-name">${safe(player?.name ?? '—')}</bdi>
       <span class="match-total"><strong><span class="sr-only">Total </span>${points === null ? '—' : score(points)}</strong></span>
     </button>`).join('')}</div>`;

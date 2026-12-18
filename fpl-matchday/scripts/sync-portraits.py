@@ -16,6 +16,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 FPL = 'https://fantasy.premierleague.com/api/bootstrap-static/'
 HEADSHOTS = 'https://resources.premierleague.com/premierleague25/photos/players/110x140'
+FOIL_HEADSHOTS = 'https://resources.premierleague.com/premierleague25/photos/players/500x500'
 BADGES = 'https://resources.premierleague.com/premierleague25/badges'
 
 
@@ -35,8 +36,8 @@ def download(url):
     raise RuntimeError(f'Could not fetch {url}')
 
 
-def create_asset(code, directory, size):
-    source = download(f'{HEADSHOTS}/{code}.png')
+def create_asset(code, directory, size, *, foil=False):
+    source = download(f'{FOIL_HEADSHOTS if foil else HEADSHOTS}/{code}.png')
     if source is None:
         return None
     with Image.open(BytesIO(source)) as official:
@@ -46,9 +47,14 @@ def create_asset(code, directory, size):
         return None
     if size == (220, 280) and (image.width < size[0] or image.height < size[1]):
         return None
+    if foil and image.size != size:
+        return None
     image.thumbnail(size, Image.Resampling.LANCZOS)
     output = BytesIO()
-    image.save(output, format='WEBP', quality=82, alpha_quality=100, method=4)
+    if foil:
+        image.save(output, format='WEBP', lossless=True, method=6)
+    else:
+        image.save(output, format='WEBP', quality=82, alpha_quality=100, method=4)
     content = output.getvalue()
     filename = f'{code}-{sha256(content).hexdigest()[:10]}.webp'
     (directory / filename).write_bytes(content)
@@ -72,11 +78,29 @@ def sync_badges(bootstrap):
         print(f'{sum(pool.map(save, bootstrap["teams"]))} official club crests')
 
 
+def sync_foil_portraits(codes):
+    directory = ROOT / 'public' / 'portraits-foil'
+    directory.mkdir(parents=True, exist_ok=True)
+    index = ROOT / 'src' / 'portrait-foil-index.json'
+    assets = json.loads(index.read_text(encoding='utf-8'))['assets'] if index.exists() else {}
+    for code in dict.fromkeys(codes):
+        filename = create_asset(code, directory, (500, 500), foil=True)
+        if filename:
+            assets[str(code)] = filename
+        else:
+            print(f'{code}: no transparent 500×500 original')
+    index.write_text(json.dumps({'assets': assets}, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--resume', action='store_true', help='Reuse files already downloaded during an interrupted refresh')
     parser.add_argument('--hd', action='store_true', help='Build the optional 220×280 Personal portrait pack')
+    parser.add_argument('--foil', type=int, nargs='+', metavar='CODE', help='Add official 500×500 originals for these earned-card players')
     args = parser.parse_args()
+    if args.foil:
+        sync_foil_portraits(args.foil)
+        return
     bootstrap = json.loads(download(FPL))
     if not args.hd:
         sync_badges(bootstrap)

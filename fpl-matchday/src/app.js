@@ -1460,8 +1460,19 @@ function render() {
   <div class="gameweek-layout">
     <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
     ${!pendingRound && canPick && !cutoffPassed && state.tab === 'picks' && round.snapshot.fixtures.length ? `
-      <div class="random-picks"><button type="button" class="random-pick-button" data-action="random-all" ${state.busy ? 'disabled' : ''}>随机全选</button>
-        <span id="random-picks-status" role="status"></span></div>` : ''}</div>
+      <div class="random-picks">
+        <button type="button" class="random-pick-button" data-action="random-all" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机全选</button>
+        <button type="button" class="random-pick-button" data-action="random-fill" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机补全</button>
+        <span id="random-picks-status" role="status"></span>
+      </div>
+      <dialog class="panel admin-dialog" id="random-picks-dialog" aria-labelledby="random-picks-title" aria-describedby="random-picks-description">
+        <h2 id="random-picks-title"></h2>
+        <p id="random-picks-description"></p>
+        <form method="dialog" class="admin-dialog-actions">
+          <button type="submit" class="plain" autofocus>取消</button>
+          <button type="button" class="primary" data-action="random-confirm">确认并保存</button>
+        </form>
+      </dialog>` : ''}</div>
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
     ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>${renderPickCount(round)}</div>` : ''}
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
@@ -1593,7 +1604,7 @@ async function submitWithReceipt(path, submission) {
   }
 }
 
-async function save(next, fixtureId = null) {
+async function save(next, { fixtureId = null, fixtures = null } = {}) {
   if (state.busy || pendingRound || !canPick || state.round.cutoffPassed) return;
   const round = state.round;
   const token = state.token;
@@ -1603,7 +1614,7 @@ async function save(next, fixtureId = null) {
     if (status) status.textContent = '本轮选人已截止。';
     return;
   }
-  const affected = bulk ? round.snapshot.fixtures : round.snapshot.fixtures.filter(fixture => fixture.id === fixtureId);
+  const affected = fixtures ?? (bulk ? round.snapshot.fixtures : round.snapshot.fixtures.filter(fixture => fixture.id === fixtureId));
   state.busy = true;
   clearTimeout(prepareTimer);
   state.message = '';
@@ -2214,19 +2225,40 @@ root.addEventListener('click', async event => {
     root.querySelector('#player-list').innerHTML = playerButtons(fixture);
     editSelection(player);
     root.querySelector('.player.selected')?.scrollIntoView({ block: 'nearest' });
-  } else if (action === 'random-all') {
-    const replace = state.round.receipt ? '\n本轮已保存的选人将被替换。' : '';
-    if (!confirm(`确认每场比赛随机选择一名球员并保存吗${replace}`)) return;
-    const choices = state.round.snapshot.fixtures.map(fixture => [fixture.id, randomPlayer(fixture)]);
-    if (!choices.length || choices.some(([, player]) => player === undefined)) {
-      root.querySelector('#random-picks-status').textContent = '有比赛暂无可选球员，无法随机全选。';
+  } else if (action === 'random-all' || action === 'random-fill') {
+    const fill = action === 'random-fill';
+    const status = root.querySelector('#random-picks-status');
+    status.textContent = '';
+    if (fill && state.round.receipt && !state.draftKnown) {
+      status.textContent = '当前阵容无法读取，暂时无法随机补全。';
       return;
     }
-    await save(Object.fromEntries(choices));
+    if (fill && state.round.snapshot.fixtures.every(fixture => state.picks[fixture.id] != null)) {
+      status.textContent = '本轮每场比赛都已保存选人。';
+      return;
+    }
+    const dialog = root.querySelector('#random-picks-dialog');
+    dialog.dataset.mode = action;
+    dialog.querySelector('#random-picks-title').textContent = button.textContent;
+    dialog.querySelector('#random-picks-description').textContent = fill
+      ? '已保存和已选中的球员会保留。剩余未选的比赛各随机选一名球员，确认后保存整轮阵容。'
+      : '每场比赛都会随机选一名球员，替换本轮原有选人。确认后自动保存整轮阵容。';
+    dialog.showModal();
+  } else if (action === 'random-confirm') {
+    const dialog = button.closest('dialog');
+    const fill = dialog.dataset.mode === 'random-fill';
+    const fixtures = state.round.snapshot.fixtures.filter(fixture => !fill || state.picks[fixture.id] == null);
+    const choices = fixtures.map(fixture => [fixture.id, (fill ? selectionFor(fixture.id) : null) ?? randomPlayer(fixture)]);
+    dialog.close();
+    if (!choices.length || choices.some(([, player]) => player === undefined)) {
+      root.querySelector('#random-picks-status').textContent = '有比赛暂无可选球员，无法保存随机选人。';
+      return;
+    }
+    await save({ ...(fill ? state.picks : {}), ...Object.fromEntries(choices) }, { fixtures });
   } else if (action === 'remove') {
     editSelection(null);
   } else if (action === 'save') {
-    await save(editedPicks(), state.editor);
+    await save(editedPicks(), { fixtureId: state.editor });
   } else if (action === 'replace') {
     if (confirm('重新选整套阵容？下次保存时将替换这轮原有的全部选人。')) {
       state.draftKnown = true;

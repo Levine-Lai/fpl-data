@@ -112,15 +112,17 @@ test('GW16 collision barrier uses boosted points for qualification and division'
   assert.deepEqual(prior.matches[0].entries.map(entry => entry.points), [0, 0, 46]);
 });
 
-test('GW16 each unique pick gets each full contribution once, with negatives and the fixture cap', () => {
+test('GW16 caps each unique pick’s combined bonus after negative contributions', () => {
   const players = [...members, ...['d', 'e', 'f'].map(id => ({ id, name: id }))];
   const picks = { a: { 102: 2 }, b: { 102: 2 }, c: { 102: 4 }, d: { 102: 4 }, e: { 102: 5 }, f: { 102: 5 } };
   const expanded = { ...snapshot, players: [...snapshot.players, { id: 6, team: 3 }, { id: 7, team: 3 }] };
   picks.e[102] = 6;
   picks.f[102] = 7;
   const { matches } = scoreRound(expanded, players, picks, { 102: { points: { 2: { base: 12 }, 4: { base: -2 }, 6: { base: 3 }, 7: { base: 15 } } } }, '2026-16');
-  assert.deepEqual(matches[1].shares.map(entry => entry.awarded), [40, -8]);
-  assert.deepEqual(matches[1].entries.map(entry => entry.points), [24, 24, 0, 0, 44, 80]);
+  assert.deepEqual(matches[1].shares.map(entry => entry.awarded), [48, -8]);
+  assert.deepEqual(matches[1].entries.map(entry => entry.points), [24, 24, 0, 0, 52, 80]);
+  assert.equal(matches[1].entries[4].bonus, 40);
+  assert.equal(matches[1].entries[4].bonusCapped, undefined);
 });
 
 test('GW16 collision fractions stay exact even with no unique pick', () => {

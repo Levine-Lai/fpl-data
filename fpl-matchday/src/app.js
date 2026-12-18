@@ -936,7 +936,7 @@ async function openRound(id, reuse = false, fresh = null) {
   }
   let data;
   try {
-    data = id === 'demo' ? { round: (await import('./result-demo.json')).default, receivedAt: Date.now() }
+    data = id === 'demo' ? { round: (await import('./result-demo.js')).default, receivedAt: Date.now() }
       : cached || await fetchRound(id);
   } catch (error) {
     if (request !== roundRequest || token !== state.token) return;
@@ -971,6 +971,7 @@ async function openRound(id, reuse = false, fresh = null) {
     state.rounds = [{ id: 'demo', event: round.event, demo: true, deadline: 0 }];
     state.demo = true;
   }
+  if (id === 'demo' && state.round?.id !== 'demo') resultMode = 'league';
   state.round = round;
   state.timeOffset = round.now - receivedAt;
   const pickEdits = !state.demo && canPick ? restorePickEdits(round, picks) : {};
@@ -1293,16 +1294,22 @@ function updateScoreDetail() {
   const barrierBroken = collided && entry.choice?.barrierBroken;
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
-  const playerPoints = match.scored ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
+  const playerPoints = match.scored && !match.void ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
   const ownBoost = match.scored && entry.choice?.boosted;
   const shares = valid && match.scored ? match.shares ?? [] : [];
+  const fullShares = shares.some(share => share.awarded !== undefined);
+  const shareTotal = fullShares && (shares.length > 1 || entry.bonusCapped)
+    ? `<li class="score-share-total"><bdi>撞选分合计${entry.bonusCapped ? '（封顶）' : ''}</bdi><span>${entry.bonusCapped
+      ? `${score(shares.reduce((sum, share) => sum + share.awarded, 0))} → ` : ''}<b class="score-detail-value">${score(entry.bonus)}</b></span></li>`
+    : '';
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
         `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.awarded === undefined
           ? `${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = `
-          : share.awarded < share.points ? `${score(share.points)} → ` : ''
+          : share.awarded < share.points ? `${score(share.points)} → `
+            : share.boosted ? `${formatScore.format(share.base)} × 1.5 = ` : ''
         }<b class="score-detail-value">${score(share.awarded ?? share.points / share.divisor)}</b></span></li>`
-      ).join('')}</ul></dd></div>`
+      ).join('')}${shareTotal}</ul></dd></div>`
     : `<div><dt>撞选得分</dt><dd class="score-detail-value">${points === null ? '—' : score(entry.bonus ?? 0)}</dd></div>`;
   const collisionDetail = barrierBroken
     ? `<div><dt>打破撞选分结界</dt><dd><span class="score-detail-formula">${score(entry.earned * entry.choice.count)} ÷ ${entry.choice.count} = </span><b class="score-detail-value">${score(entry.earned)}</b></dd></div>`
@@ -1313,7 +1320,7 @@ function updateScoreDetail() {
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
     <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value">${playerPoints}</b></dd></div>
-    ${collided ? `${collisionDetail}<p class="score-detail-notice muted">${barrierBroken ? '撞选球员' : match.scored ? '撞选球员，无得分' : '撞选球员，待结算'}${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '' : sharedPoints}
+    ${collided ? `${collisionDetail}<p class="score-detail-notice muted">${barrierBroken ? '撞选球员' : match.scored ? '撞选球员，无得分' : '撞选球员，待结算'}${otherSelectors ? `<br>同选玩家 ${otherSelectors}` : ''}</p>` : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value">${points === null ? '—' : score(points)}</dd></div>`;
 }
 
@@ -1351,12 +1358,15 @@ function renderLeagueResult(result) {
     if (!fixture) return '';
     const [home, away] = fixture.teams.map(teamFor);
     const open = expandedResults.has(resultFixtureKey(match.fixture));
+    const example = state.round.demoCases?.[match.fixture];
     return `<details class="panel result-fixture" data-result-fixture="${match.fixture}" ${open ? 'open' : ''}>
       <summary class="result-summary">
         <span class="result-team">${crest(home)}<span>${safe(home.name)}</span></span>
         <span class="muted">vs</span>
         <span class="result-team">${crest(away)}<span>${safe(away.name)}</span></span>
+        ${example ? `<span class="demo-case-title">${safe(example.title)}</span>` : ''}
       </summary>
+      ${example ? `<p class="demo-case-note muted">${safe(example.note)}</p>` : ''}
       <div class="result-rankings">${open ? renderLeagueRanking(match, result) : ''}</div>
     </details>`;
   }).join('')}</div>`;
@@ -1393,7 +1403,7 @@ function renderMatchday() {
   </div>` : '';
   const body = !result?.totals.length ? resultWaiting(state.round, true)
     : personal ? renderPlayerCards(result, self) : renderLeagueResult(result);
-  return `<div class="result-toolbar">${toggle}${scoreStatus(state.round)}</div>${body}`;
+  return `<div class="result-toolbar">${toggle}${state.round.demoCases ? '<p class="muted">GW16 计分测试</p>' : scoreStatus(state.round)}</div>${body}`;
 }
 
 function roundPicker() {

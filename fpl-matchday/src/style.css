@@ -248,6 +248,8 @@ input::placeholder { color: var(--color-muted); }
 .result-fixture { min-width: 0; }
 .result-summary { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-2xl); cursor: pointer; list-style: none; }
 .result-summary::-webkit-details-marker { display: none; }
+.demo-case-title { grid-column: 1 / -1; justify-self: center; color: var(--color-muted); font-size: var(--text-small); text-align: center; }
+.demo-case-note { padding: 0 var(--space-md) var(--space-sm); }
 .result-summary::after { content: ''; position: absolute; inset-inline-end: var(--space-md); inset-block-start: calc(50% - .35em); width: .55em; height: .55em; border-inline-end: 2px solid; border-block-end: 2px solid; transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .result-fixture[open] .result-summary::after { transform: translateY(.25em) rotate(225deg); }
 .result-team { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
@@ -288,6 +290,7 @@ input::placeholder { color: var(--color-muted); }
 .score-detail-shares li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .score-detail-shares bdi { overflow-wrap: anywhere; }
 .score-detail-shares li > span { text-align: end; }
+.score-detail-shares .score-share-total { margin-top: var(--space-xs); padding-top: var(--space-sm); border-top: 1px solid var(--color-line); }
 .score-detail-sub { display: block; }
 .score-detail-formula { white-space: nowrap; }
 .score-detail-value { display: inline-block; min-inline-size: 3ch; padding-inline: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-gk); text-align: center; }

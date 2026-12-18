@@ -1,5 +1,7 @@
 export function ruleSections(text, escape) {
-  const inline = line => escape(line).replace(/==(.+?)==/g, '<mark>$1</mark>');
+  const inline = line => escape(line)
+    .replace(/==(.+?)==/g, '<mark>$1</mark>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   const sections = [];
   let blocks = [];
   let items = [];

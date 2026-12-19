@@ -476,22 +476,26 @@ function accountMenu() {
 
 function siteHeader() {
   const brand = `${mark()}<span>Chosen 1</span>`;
-  const round = pendingRound ?? state.round;
-  const availableLeagues = leagues.filter(league => !league.retiredFrom
-    || (round && !round.demo && roundOrder(round.id) < roundOrder(league.retiredFrom)));
-  const leagueMenu = state.user && !state.demo && !adminView && !rulesView() && !profileView() ? `
-    <div class="league-actions">
-      ${availableLeagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
-        ${availableLeagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
-      </select></span>` : '<span class="league-label">还未加入联赛</span>'}
-      <button class="league-join" type="button" data-action="league-join-open" ${state.busy ? 'disabled' : ''}>加入联赛</button>
-    </div>` : '';
   return `<header class="site-head"><div class="site-bar">
     <a class="brand" href="./" aria-label="Chosen 1 首页">${brand}</a>
     <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules" aria-label="游戏规则" title="游戏规则"${rulesView() ? ' aria-current="page"' : ''}><span aria-hidden="true">?</span></a>
       ${state.user ? accountMenu() : ''}
     </nav>
-  </div></header>${leagueMenu}${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
+  </div></header>`;
+}
+
+function leagueControls(round) {
+  if (state.demo) return '';
+  const availableLeagues = leagues.filter(league => !league.retiredFrom
+    || (round && !round.demo && roundOrder(round.id) < roundOrder(league.retiredFrom)));
+  return `
+    <div class="league-actions">
+      ${availableLeagues.length ? `<span class="round-picker"><select id="league-select" aria-label="当前联赛" ${state.busy ? 'disabled' : ''}>
+        ${availableLeagues.map(league => `<option value="${league.id}" ${leagueId === league.id ? 'selected' : ''}>${safe(league.name)}</option>`).join('')}
+      </select></span>` : '<span class="league-label">还未加入联赛</span>'}
+      <button class="league-join" type="button" data-action="league-join-open" ${state.busy ? 'disabled' : ''}>加入联赛</button>
+    </div>
+    <dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
     <h2 id="league-dialog-title">加入联赛</h2>
     <form id="league-join-form">
       <label class="sr-only" for="league-code">联赛码</label>
@@ -500,7 +504,7 @@ function siteHeader() {
       <p class="form-message" id="league-error" role="alert"></p>
       <div class="admin-dialog-actions"><button class="plain" type="button" data-action="league-join-cancel">取消</button><button class="primary" type="submit">继续</button></div>
     </form>
-  </dialog>` : ''}`;
+  </dialog>`;
 }
 
 function foilFace(card, enlarged = false) {
@@ -1465,6 +1469,7 @@ function render() {
   root.innerHTML = `${siteHeader()}
   <main class="site-main game-main">${round ? `<h1 class="sr-only">GW${round.event}</h1>
   <div class="gameweek-layout">
+    ${leagueControls(round)}
     <nav class="game-tabs" aria-label="Game views">${gameTab('picks', 'Pick', !canPick || cutoffPassed)}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
     ${roundPicker(round)}
     ${!pendingRound && state.tab === 'picks' ? renderPickProgress(round) : ''}
@@ -1484,7 +1489,7 @@ function render() {
         </form>
       </dialog>` : ''}
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
-  </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
+  </div>` : `${leagueControls(round)}${leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}`}</main>`;
 }
 
 const pickEditKey = (round, fixture) => `${draftKey(state.user.id, round)}:pending:${fixture}`;

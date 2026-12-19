@@ -465,8 +465,13 @@ function refreshAdmin() {
 function accountMenu() {
   if (state.demo) return '<a href="./">Back</a>';
   const name = safe(state.user.name);
-  return `<a class="account-name" href="${adminView ? './#profile' : '#profile'}" title="${name}"${adminView ? ' data-admin-route' : profileView() && !profileMember() ? ' aria-current="page"' : ''}><bdi>${name}</bdi></a>
-    <button class="plain account-logout" type="button" data-action="logout" title="退出登录"><span aria-hidden="true">↪</span>退出</button>`;
+  return `<details class="account-menu">
+    <summary class="account-name" title="${name}"><bdi>${name}</bdi></summary>
+    <div class="account-options">
+      <a href="${adminView ? './#profile' : '#profile'}"${adminView ? ' data-admin-route' : profileView() && !profileMember() ? ' aria-current="page"' : ''}>个人资料</a>
+      <button type="button" data-action="logout">退出登录</button>
+    </div>
+  </details>`;
 }
 
 function siteHeader() {
@@ -483,9 +488,10 @@ function siteHeader() {
     </div>` : '';
   return `<header class="site-head"><div class="site-bar">
     <a class="brand" href="./" aria-label="Chosen 1 首页">${brand}</a>
-    <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules"${rulesView() ? ' aria-current="page"' : ''}>规则</a>${leagueMenu}</nav>
-    ${state.user ? `<div class="account">${accountMenu()}</div>` : ''}
-  </div></header>${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
+    <nav class="site-navigation" aria-label="站点导航"><a class="rules-link" href="#rules" aria-label="游戏规则" title="游戏规则"${rulesView() ? ' aria-current="page"' : ''}><span aria-hidden="true">?</span></a>
+      ${state.user ? accountMenu() : ''}
+    </nav>
+  </div></header>${leagueMenu}${leagueMenu ? `<dialog class="panel admin-dialog league-dialog" id="league-dialog" aria-labelledby="league-dialog-title">
     <h2 id="league-dialog-title">加入联赛</h2>
     <form id="league-join-form">
       <label class="sr-only" for="league-code">联赛码</label>
@@ -1414,32 +1420,33 @@ function renderMatchday() {
   return `<div class="result-toolbar">${toggle}${state.round.demoCases ? '<p class="muted">GW16 计分测试</p>' : scoreStatus(state.round)}</div>${body}`;
 }
 
-function roundPicker() {
+function roundPicker(round) {
   const weekly = state.rounds.filter(round => !round.demo).toSorted((a, b) => a.deadline - b.deadline);
-  const selected = pendingRound?.id ?? state.round?.id;
-  const index = weekly.findIndex(round => round.id === selected);
   const rounds = [...weekly, ...state.rounds.filter(round => round.demo)];
-  if (!rounds.length) return '';
-  const options = rounds.map(item => `<option value="${safe(item.id)}" ${item.id === selected ? 'selected' : ''}>GW${item.event}${item.demo ? ' Demo' : ''}</option>`).join('');
+  const index = rounds.findIndex(item => item.id === round.id);
   const arrow = (id, direction, label) => `<button class="round-arrow round-arrow-${direction}" type="button" data-action="round-step" data-id="${safe(id || '')}" aria-label="${label}" ${!id || state.busy ? 'disabled' : ''}></button>`;
-  return `<div class="round-navigation">${arrow(index > 0 && weekly[index - 1].id, 'previous', 'Previous gameweek')}
-    <span class="round-picker"><select id="round-select" aria-label="Gameweek" ${state.busy ? 'disabled' : ''}>${options}</select></span>
-    ${arrow(index >= 0 && weekly[index + 1]?.id, 'next', 'Next gameweek')}</div>`;
+  return `<div class="round-navigation" role="group" aria-label="Gameweek">
+    ${arrow(rounds[index - 1]?.id, 'previous', 'Previous gameweek')}
+    <strong class="round-label" tabindex="-1">Gameweek ${round.event}${round.id === 'demo' ? ' Demo' : ''}</strong>
+    ${arrow(index >= 0 && rounds[index + 1]?.id, 'next', 'Next gameweek')}</div>`;
 }
 
-function gameTab(tab, label) {
+function gameTab(tab, label, unavailable = false) {
   const active = state.tab === tab;
-  return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}" ${pendingRound ? 'disabled' : ''}>${label}</button>`;
+  return `<button class="nav-button${active ? ' active' : ''}" type="button" data-action="${tab}" aria-pressed="${active}" ${pendingRound || unavailable ? 'disabled' : ''}>${label}</button>`;
 }
 
-function renderPickCount(round) {
+function renderPickProgress(round) {
   const fixtures = round.snapshot.fixtures;
   const savedCount = round.receipt?.pick_count;
   const selected = !state.draftKnown && Number.isInteger(savedCount)
     ? savedCount
     : fixtures.filter(fixture => state.picks[fixture.id] != null).length;
-  const complete = fixtures.length > 0 && selected === fixtures.length;
-  return `<span class="select-count${complete ? ' complete' : ''}"><b>${selected}</b> / ${fixtures.length}</span>`;
+  return `<div class="pick-progress">
+    <span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>
+    <strong class="select-count">${selected}/${fixtures.length}</strong>
+    <progress aria-label="已保存的选人进度" value="${selected}" max="${fixtures.length || 1}"></progress>
+  </div>`;
 }
 
 function render() {
@@ -1456,9 +1463,11 @@ function render() {
   const round = pendingRound ?? state.round;
   const cutoffPassed = pendingRound ? round.deadline <= clock() : round?.cutoffPassed;
   root.innerHTML = `${siteHeader()}
-  <main class="site-main">${round ? `<h1 class="sr-only">GW${round.event}</h1>
+  <main class="site-main game-main">${round ? `<h1 class="sr-only">GW${round.event}</h1>
   <div class="gameweek-layout">
-    <div class="toolbar">${roundPicker()}<nav aria-label="Gameweek">${canPick && !cutoffPassed ? gameTab('picks', 'Pick') : ''}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
+    <nav class="game-tabs" aria-label="Game views">${gameTab('picks', 'Pick', !canPick || cutoffPassed)}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
+    ${roundPicker(round)}
+    ${!pendingRound && state.tab === 'picks' ? renderPickProgress(round) : ''}
     ${!pendingRound && canPick && !cutoffPassed && state.tab === 'picks' && round.snapshot.fixtures.length ? `
       <div class="random-picks">
         <button type="button" class="random-pick-button" data-action="random-all" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机全选</button>
@@ -1473,9 +1482,8 @@ function render() {
           <button type="button" class="plain" data-action="random-confirm">确认</button>
           <button type="button" class="primary" data-action="random-confirm" data-save="true">确认并保存</button>
         </form>
-      </dialog>` : ''}</div>
+      </dialog>` : ''}
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
-    ${!pendingRound && state.tab === 'picks' ? `<div class="pick-progress"><span class="deadline">Deadline ${safe(formatDate(round.deadline))}</span>${renderPickCount(round)}</div>` : ''}
   </div>` : leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}</main>`;
 }
 
@@ -1680,8 +1688,8 @@ async function save(next, { fixtureId = null, fixtures = null } = {}) {
     for (const control of roundControls) control.disabled = false;
     if (state.token === token && state.round?.id === round.id) {
       updateFooter();
-      const count = root.querySelector('.select-count');
-      if (count) count.outerHTML = renderPickCount(round);
+      const progress = root.querySelector('.pick-progress');
+      if (progress) progress.outerHTML = renderPickProgress(round);
       for (const fixture of affected) {
         const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
         if (button) {
@@ -2036,12 +2044,19 @@ root.addEventListener('change', async event => {
   if (select.id === 'league-select' && !state.busy) {
     await switchLeague(Number(select.value));
     root.querySelector('#league-select')?.focus({ preventScroll: true });
-    return;
   }
-  if (select.id !== 'round-select' || state.busy) return;
-  const restoreFocus = document.activeElement === select;
-  await chooseRound(select.value);
-  if (restoreFocus) root.querySelector('#round-select')?.focus({ preventScroll: true });
+});
+
+document.addEventListener('click', event => {
+  const menu = root.querySelector('.account-menu[open]');
+  if (menu && !menu.contains(event.target)) menu.open = false;
+});
+
+root.addEventListener('keydown', event => {
+  const menu = event.target.closest('.account-menu[open]');
+  if (event.key !== 'Escape' || !menu) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
 });
 
 root.addEventListener('pointerover', event => {
@@ -2123,7 +2138,7 @@ root.addEventListener('click', async event => {
   } else if (action === 'round-step') {
     const focusLabel = document.activeElement === button && button.getAttribute('aria-label');
     await chooseRound(id);
-    if (focusLabel) (root.querySelector(`.round-arrow[aria-label="${focusLabel}"]:enabled`) ?? root.querySelector('#round-select'))?.focus({ preventScroll: true });
+    if (focusLabel) (root.querySelector(`.round-arrow[aria-label="${focusLabel}"]:enabled`) ?? root.querySelector('.round-label'))?.focus({ preventScroll: true });
   } else if (action === 'admin-reload') {
     await loadAdminUsers();
   } else if (action === 'admin-leagues-retry') {

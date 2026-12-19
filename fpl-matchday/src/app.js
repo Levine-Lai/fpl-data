@@ -546,7 +546,7 @@ function renderAlbum(cards) {
   const selected = clubs.find(club => club.code === Number(location.hash.split('/')[2])) ?? clubs[0];
   const collectedClubs = clubs.filter(club => club.count > 0).length;
   return `<div class="album-overview">
-      <div>球队图鉴<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
+      <div>已收集球队<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
       <div>已收集球星卡<span><b>${cards.length}</b></span></div>
       <progress class="album-progress" aria-label="球队收集进度" value="${collectedClubs}" max="${clubs.length}"></progress>
     </div>

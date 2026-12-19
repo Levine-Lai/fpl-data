@@ -153,11 +153,8 @@ function refreshCollection() {
       if (collectionRequest !== request) return;
       collectionRequest = null;
       if (token === state.token && profileView() && !profileMember() && location.hash !== '#profile/settings' && !root.querySelector('.foil-dialog[open]')) {
-        const clubs = root.querySelector('.album-clubs');
-        const scroll = clubs?.scrollLeft;
         const focus = document.activeElement?.getAttribute('href');
         render();
-        if (scroll) root.querySelector('.album-clubs')?.scrollTo(scroll, 0);
         if (focus) [...root.querySelectorAll('main a')].find(link => link.getAttribute('href') === focus)?.focus({ preventScroll: true });
       }
     });
@@ -547,13 +544,19 @@ function renderAlbum(cards) {
   }).sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.name.localeCompare(b.name));
   if (!clubs.length) return '<section class="panel empty"><p>暂无球队名单</p></section>';
   const selected = clubs.find(club => club.code === Number(location.hash.split('/')[2])) ?? clubs[0];
-  return `<nav class="album-clubs" aria-label="球队">${clubs.map(club => `
-      <a class="panel album-club${club.count ? '' : ' album-locked'}" href="#profile/album/${club.code}"${selected === club ? ' aria-current="page"' : ''}>
-        ${crest(club)}<span>${safe(club.name)}</span>
+  const collectedClubs = clubs.filter(club => club.count > 0).length;
+  return `<div class="album-overview">
+      <div>球队图鉴<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
+      <div>已收集球星卡<span><b>${cards.length}</b></span></div>
+      <progress class="album-progress" aria-label="球队收集进度" value="${collectedClubs}" max="${clubs.length}"></progress>
+    </div>
+    <nav class="album-clubs" aria-label="球队">${clubs.map(club => `
+      <a class="panel album-club${club.count ? '' : ' album-locked'}" href="#profile/album/${club.code}" aria-label="${safe(club.name)} ${club.count}/${club.total}" title="${safe(club.name)}"${selected === club ? ' aria-current="page"' : ''}>
+        ${crest(club)}<span class="album-club-name">${safe(club.name)}</span>
         <small>${club.count}/${club.total}</small>
       </a>`).join('')}</nav>
     <section class="album-team" aria-label="${safe(selected.name)}">
-      <h2>${safe(selected.name)}</h2>
+      <div class="album-team-heading"><h2>${safe(selected.name)}</h2><span>${selected.count}/${selected.total}</span></div>
       <ul class="album-cards">
         ${selected.prizes.map(foilTile).join('')}
         ${selected.remaining.map(player => `<li class="album-blank album-art" aria-label="${safe(player.name)}，未收集">
@@ -2364,7 +2367,6 @@ window.addEventListener('hashchange', async event => {
   const oldHash = new URL(event.oldURL).hash;
   const exitingProfile = oldHash.startsWith('#profile') && !profileView();
   const switchingClubs = oldHash.startsWith('#profile/album') && location.hash.startsWith('#profile/album/');
-  const clubScroll = root.querySelector('.album-clubs')?.scrollLeft;
   if (exitingProfile && !rulesView() && state.user && !adminView && !state.round && !state.demo) {
     await enter().catch(showError);
   } else {
@@ -2372,7 +2374,6 @@ window.addEventListener('hashchange', async event => {
   }
   if (rulesView()) loadPublishedRules().catch(() => {});
   if (profileMember() || oldHash.startsWith('#profile/player/') || !oldHash.startsWith('#profile') || !collectionData) refreshCollection();
-  if (switchingClubs && clubScroll) root.querySelector('.album-clubs')?.scrollTo(clubScroll, 0);
   if (!switchingClubs) window.scrollTo(0, 0);
   const focus = switchingClubs ? '.album-club[aria-current]' : profileView() ? '#profile-heading'
     : rulesView() ? '#rules-heading' : exitingProfile ? '.account-name' : '.rules-link';

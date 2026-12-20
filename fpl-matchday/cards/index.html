@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#37003c">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="/src/media/chosen-1-logo.png">
+    <title>球星卡图鉴 · Chosen 1</title>
+  </head>
+  <body class="gallery-page">
+    <header class="site-head">
+      <div class="site-bar">
+        <a class="brand" href="../" aria-label="Chosen 1 首页">
+          <img class="brand-mark" src="/src/media/chosen-1-header-logo.png" alt="" width="40" height="40">
+          <span>Chosen 1</span>
+        </a>
+        <nav class="site-navigation" aria-label="站点导航">
+          <a class="gallery-link" href="../">返回首页</a>
+        </nav>
+      </div>
+    </header>
+    <main class="site-main card-gallery">
+      <h1>球星卡图鉴</h1>
+      <div class="gallery-toolbar">
+        <nav class="gallery-teams crests-ready" aria-label="球队"></nav>
+        <details class="gallery-settings">
+          <summary>显示设置</summary>
+          <form class="gallery-form panel">
+            <label class="gallery-size">
+              <span>卡位大小 <output for="card-size"></output></span>
+              <input id="card-size" name="size" type="range" min="70" max="320" step="5" value="200">
+            </label>
+            <label>卡位比例
+              <select name="ratio">
+                <option value="5 / 7">5∶7</option>
+                <option value="2 / 3">2∶3</option>
+                <option value="3 / 4">3∶4</option>
+              </select>
+            </label>
+            <label>列宽
+              <select name="columns">
+                <option value="equal">三列等宽</option>
+                <option value="special">特殊闪卡加宽</option>
+              </select>
+            </label>
+            <button type="reset" class="plain">重置</button>
+          </form>
+        </details>
+      </div>
+      <div class="gallery-catalog crests-ready"></div>
+      <noscript><p>开启 JavaScript 后即可查看图鉴。</p></noscript>
+    </main>
+    <dialog class="gallery-preview" aria-labelledby="gallery-preview-title">
+      <div class="gallery-preview-head">
+        <h2 id="gallery-preview-title"></h2>
+        <form method="dialog"><button class="plain" aria-label="关闭">×</button></form>
+      </div>
+      <div class="gallery-preview-art"></div>
+    </dialog>
+    <script type="module" src="/src/card-gallery.js"></script>
+  </body>
+</html>

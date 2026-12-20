@@ -1,0 +1,48 @@
+{
+  "3": {
+    "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "position": "WINGER" },
+    "466075": { "name": "Riccardo Calafiori", "asset": "riccardo-calafiori", "position": "DEFENDER" },
+    "198869": { "name": "Ben White", "asset": "ben-white", "position": "DEFENDER" },
+    "204480": {
+      "name": "Declan Rice",
+      "asset": "declan-rice",
+      "position": "MIDFIELDER",
+      "standard": "declan-rice-standard.webp",
+      "gold": "declan-rice-gold.webp",
+      "specialPlacement": { "y": -3, "scale": 94 },
+      "goldPlacement": { "scale": 120 }
+    }
+  },
+  "7": {
+    "517052": { "name": "Nicolas Jackson", "asset": "nicolas-jackson", "position": "FORWARD" },
+    "122806": { "name": "John McGinn", "asset": "john-mcginn", "position": "MIDFIELDER" },
+    "433969": { "name": "Zion Suzuki", "asset": "zion-suzuki", "position": "GOALKEEPER" },
+    "72147": { "name": "Marco Bizot", "asset": "marco-bizot", "position": "GOALKEEPER" },
+    "481283": { "name": "James Wright", "asset": "james-wright", "position": "GOALKEEPER" },
+    "199796": { "name": "Matty Cash", "asset": "matty-cash", "position": "DEFENDER" },
+    "184667": { "name": "Victor Lindelöf", "asset": "victor-lindelof", "position": "DEFENDER" },
+    "245719": { "name": "Taylor Harwood-Bellis", "asset": "taylor-harwood-bellis", "position": "DEFENDER" },
+    "149484": { "name": "Tyrone Mings", "asset": "tyrone-mings", "position": "DEFENDER", "brand": "compact" },
+    "487992": { "name": "Matteo Ruggeri", "asset": "matteo-ruggeri", "position": "DEFENDER" },
+    "244954": { "name": "Pau Torres", "asset": "pau-torres", "position": "DEFENDER" },
+    "441302": { "name": "Ian Maatsen", "asset": "ian-maatsen", "position": "DEFENDER" },
+    "214590": { "name": "Aaron Wan-Bissaka", "asset": "aaron-wan-bissaka", "position": "DEFENDER" },
+    "88894": { "name": "Ross Barkley", "asset": "ross-barkley", "position": "MIDFIELDER" },
+    "226944": { "name": "Boubacar Kamara", "asset": "boubacar-kamara", "position": "MIDFIELDER" },
+    "195546": { "name": "Emiliano Buendía", "asset": "emiliano-buendia", "position": "MIDFIELDER" },
+    "493105": { "name": "Alejandro Garnacho", "asset": "alejandro-garnacho", "position": "WINGER" },
+    "638987": { "name": "Ibrahim Mbaye", "asset": "ibrahim-mbaye", "position": "WINGER" },
+    "449871": { "name": "Amadou Onana", "asset": "amadou-onana", "position": "MIDFIELDER" },
+    "515597": { "name": "Lamare Bogarde", "asset": "lamare-bogarde", "position": "MIDFIELDER" },
+    "119090": { "name": "Leon Goretzka", "asset": "leon-goretzka", "position": "MIDFIELDER" },
+    "448089": { "name": "João Gomes", "asset": "joao-gomes", "position": "MIDFIELDER" },
+    "614071": { "name": "Johan Manzambi", "asset": "johan-manzambi", "position": "MIDFIELDER" },
+    "653481": { "name": "Alysson", "asset": "alysson", "position": "WINGER" },
+    "577285": { "name": "George Hemmings", "asset": "george-hemmings", "position": "MIDFIELDER" },
+    "173879": { "name": "Tammy Abraham", "asset": "tammy-abraham", "position": "FORWARD" },
+    "690838": { "name": "Brian Madjo", "asset": "brian-madjo", "position": "FORWARD" }
+  },
+  "43": {
+    "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
+  }
+}

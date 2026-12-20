@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#37003c">
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="/src/media/chosen-1-logo.png">
-    <title>球星卡图鉴 · Chosen 1</title>
+    <title>球星卡工作台 · Chosen 1</title>
   </head>
   <body class="gallery-page">
     <header class="site-head">
@@ -21,33 +21,8 @@
       </div>
     </header>
     <main class="site-main card-gallery">
-      <h1>球星卡图鉴</h1>
-      <div class="gallery-toolbar">
-        <nav class="gallery-teams crests-ready" aria-label="球队"></nav>
-        <details class="gallery-settings">
-          <summary>显示设置</summary>
-          <form class="gallery-form panel">
-            <label class="gallery-size">
-              <span>卡位大小 <output for="card-size"></output></span>
-              <input id="card-size" name="size" type="range" min="70" max="320" step="5" value="200">
-            </label>
-            <label>卡位比例
-              <select name="ratio">
-                <option value="5 / 7">5∶7</option>
-                <option value="2 / 3">2∶3</option>
-                <option value="3 / 4">3∶4</option>
-              </select>
-            </label>
-            <label>列宽
-              <select name="columns">
-                <option value="equal">三列等宽</option>
-                <option value="special">特殊闪卡加宽</option>
-              </select>
-            </label>
-            <button type="reset" class="plain">重置</button>
-          </form>
-        </details>
-      </div>
+      <h1>球星卡工作台</h1>
+      <nav class="album-clubs gallery-teams crests-ready" aria-label="球队"></nav>
       <div class="gallery-catalog crests-ready"></div>
       <noscript><p>开启 JavaScript 后即可查看图鉴。</p></noscript>
     </main>
@@ -56,7 +31,27 @@
         <h2 id="gallery-preview-title"></h2>
         <form method="dialog"><button class="plain" aria-label="关闭">×</button></form>
       </div>
-      <div class="gallery-preview-art"></div>
+      <div class="gallery-preview-body">
+        <div class="gallery-preview-art"></div>
+        <form class="gallery-editor" hidden>
+          <fieldset>
+            <legend>内嵌画稿</legend>
+            <label><span>左右位置 <output></output></span><input name="x" type="range" min="-30" max="30"></label>
+            <label><span>上下位置 <output></output></span><input name="y" type="range" min="-30" max="30"></label>
+            <label><span>缩放 <output></output></span><input name="scale" type="range" min="75" max="180"></label>
+            <label><span>画面高度 <output></output></span><input name="height" type="range" min="60" max="140"></label>
+          </fieldset>
+          <label class="gallery-review">审阅状态
+            <select name="status">
+              <option value="review">待审</option>
+              <option value="revise">需调整</option>
+              <option value="approved">已确认</option>
+            </select>
+          </label>
+          <button type="reset" class="plain">恢复默认位置</button>
+          <p class="gallery-save" role="status">调整保存在此浏览器</p>
+        </form>
+      </div>
     </dialog>
     <script type="module" src="/src/card-gallery.js"></script>
   </body>

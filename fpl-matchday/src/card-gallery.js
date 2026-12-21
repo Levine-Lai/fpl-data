@@ -53,7 +53,7 @@ function cardFor(team, player, tier) {
     const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
     return { player, team, tier, full, thumb: full };
   }
-  const filename = tier === 'gold' ? art?.gold : art?.asset && `${art.asset}.webp`;
+  const filename = tier === 'gold' ? art?.gold : art?.special ?? (art?.asset && `${art.asset}.webp`);
   if (!filename) return null;
   return {
     player, team, tier, full: `./layers/${filename}`,
@@ -82,18 +82,33 @@ function setLayer(cardFace, values) {
   cardFace.style.setProperty('--art-y', `${values.y}%`);
   cardFace.style.setProperty('--art-scale', `${values.scale}%`);
   cardFace.style.setProperty('--art-height', `${values.height}%`);
+  if (!cardFace.classList.contains('workbench-special')) return;
+
+  // Translation is relative to the layer before scaling around its center.
+  const width = values.scale;
+  const height = values.height * width / 100;
+  const left = (100 - width) / 2 + values.x;
+  const top = (values.height - height) / 2 + values.y * values.height / 100;
+  const gaps = { top, right: 100 - left - width, bottom: 100 - top - height, left };
+  cardFace.classList.toggle('workbench-blend-edges', Object.values(gaps).some(gap => gap > .1));
+  for (const [edge, gap] of Object.entries(gaps)) {
+    const fade = gap > .1 ? Math.min(20, 6 + gap * .45) : 0;
+    cardFace.style.setProperty(`--art-fade-${edge}`, `${fade}%`);
+  }
 }
 
 function face(card, full = false) {
-  const img = `<img src="${escape(full ? card.full : card.thumb)}" alt="" decoding="async"${full ? '' : ' loading="lazy"'}>`;
+  const source = escape(new URL(full ? card.full : card.thumb, document.baseURI).href);
+  const img = `<img src="${source}" alt="" decoding="async"${full ? '' : ' loading="lazy"'}>`;
   if (card.tier === 'standard') return `<div class="workbench-face workbench-standard">${img}</div>`;
   const { name, art } = card.player;
   const firstSpace = name.indexOf(' ');
   const given = firstSpace < 0 ? '' : name.slice(0, firstSpace);
   const surname = firstSpace < 0 ? name : name.slice(firstSpace + 1);
   const fit = Math.min(15, 131 / Math.max(surname.length, 1));
+  const bleed = card.tier === 'special' ? ` style="--art-bleed:url('${source}')"` : '';
   return `<div class="workbench-face workbench-${card.tier}${art.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
-    <div class="workbench-picture">${img}</div>
+    <div class="workbench-picture"${bleed}>${img}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">

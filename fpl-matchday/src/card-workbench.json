@@ -1,6 +1,6 @@
 {
   "3": {
-    "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "position": "WINGER" },
+    "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "special": "bukayo-saka-v2.webp", "position": "WINGER" },
     "466075": { "name": "Riccardo Calafiori", "asset": "riccardo-calafiori", "position": "DEFENDER" },
     "198869": { "name": "Ben White", "asset": "ben-white", "position": "DEFENDER" },
     "204480": {
@@ -14,7 +14,7 @@
     }
   },
   "7": {
-    "517052": { "name": "Nicolas Jackson", "asset": "nicolas-jackson", "position": "FORWARD" },
+    "517052": { "name": "Nicolas Jackson", "asset": "nicolas-jackson", "special": "nicolas-jackson-v2.webp", "position": "FORWARD" },
     "122806": { "name": "John McGinn", "asset": "john-mcginn", "position": "MIDFIELDER" },
     "433969": { "name": "Zion Suzuki", "asset": "zion-suzuki", "position": "GOALKEEPER" },
     "72147": { "name": "Marco Bizot", "asset": "marco-bizot", "position": "GOALKEEPER" },

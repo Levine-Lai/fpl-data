@@ -65,6 +65,25 @@
   "43": {
     "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
   },
+  "91": {
+    "457569": { "name": "Đorđe Petrović", "asset": "bournemouth-djordje-petrovic", "position": "GOALKEEPER" },
+    "483067": { "name": "António Silva", "asset": "bournemouth-antonio-silva", "position": "DEFENDER" },
+    "463981": { "name": "James Hill", "asset": "bournemouth-james-hill", "position": "DEFENDER" },
+    "494521": { "name": "Adrien Truffert", "asset": "bournemouth-adrien-truffert", "position": "DEFENDER" },
+    "444102": { "name": "Evanilson", "asset": "bournemouth-evanilson", "position": "FORWARD", "specialPlacement": { "y": -7, "scale": 88 } },
+    "54469": { "name": "Adam Smith", "asset": "bournemouth-adam-smith", "position": "DEFENDER" },
+    "499604": { "name": "Rayan", "asset": "bournemouth-rayan", "position": "FORWARD", "specialPlacement": { "y": -7, "scale": 88 } },
+    "201658": { "name": "Marcus Tavernier", "asset": "bournemouth-marcus-tavernier", "position": "WINGER" },
+    "200785": { "name": "Tyler Adams", "asset": "bournemouth-tyler-adams", "position": "MIDFIELDER" },
+    "222683": { "name": "Justin Kluivert", "asset": "bournemouth-justin-kluivert", "position": "WINGER" },
+    "503139": { "name": "Alex Scott", "asset": "bournemouth-alex-scott", "position": "MIDFIELDER", "specialPlacement": { "y": -7, "scale": 88 } },
+    "158499": { "name": "Ryan Christie", "asset": "bournemouth-ryan-christie", "position": "MIDFIELDER" },
+    "155408": { "name": "Lewis Cook", "asset": "bournemouth-lewis-cook", "position": "MIDFIELDER" },
+    "560262": { "name": "Junior Kroupi", "asset": "bournemouth-eli-junior-kroupi", "position": "FORWARD" },
+    "489888": { "name": "Amine Adli", "asset": "bournemouth-amine-adli", "position": "WINGER", "specialPlacement": { "y": -8, "scale": 84 } },
+    "111317": { "name": "David Brooks", "asset": "bournemouth-david-brooks", "position": "MIDFIELDER" },
+    "496208": { "name": "Ben Gannon-Doak", "asset": "bournemouth-ben-gannon-doak", "position": "WINGER", "specialPlacement": { "y": -7, "scale": 88 } }
+  },
   "94": {
     "191866": { "name": "Kristoffer Ajer", "asset": "brentford-kristoffer-ajer", "position": "DEFENDER" },
     "444180": { "name": "Jaidon Anthony", "asset": "brentford-jaidon-anthony", "position": "WINGER" },

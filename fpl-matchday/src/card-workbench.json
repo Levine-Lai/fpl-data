@@ -44,5 +44,36 @@
   },
   "43": {
     "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
+  },
+  "94": {
+    "191866": { "name": "Kristoffer Ajer", "asset": "brentford-kristoffer-ajer", "position": "DEFENDER" },
+    "444180": { "name": "Jaidon Anthony", "asset": "brentford-jaidon-anthony", "position": "WINGER" },
+    "235448": { "name": "Ellery Balcombe", "asset": "brentford-ellery-balcombe", "position": "GOALKEEPER" },
+    "244858": { "name": "Fábio Carvalho", "asset": "brentford-fabio-carvalho", "position": "MIDFIELDER" },
+    "432830": { "name": "Nathan Collins", "asset": "brentford-nathan-collins", "position": "DEFENDER" },
+    "440089": { "name": "Mikkel Damsgaard", "asset": "brentford-mikkel-damsgaard", "position": "MIDFIELDER" },
+    "183656": { "name": "Josh Dasilva", "asset": "brentford-josh-dasilva", "position": "MIDFIELDER" },
+    "613804": { "name": "Malick Diouf", "asset": "brentford-malick-diouf", "position": "DEFENDER" },
+    "612534": { "name": "Benjamin Fredrick", "asset": "brentford-benjamin-fredrick", "position": "DEFENDER" },
+    "593174": { "name": "Kaye Furo", "asset": "brentford-kaye-furo", "position": "FORWARD" },
+    "194010": { "name": "Rico Henry", "asset": "brentford-rico-henry", "position": "DEFENDER" },
+    "472713": { "name": "Aaron Hickey", "asset": "brentford-aaron-hickey", "position": "DEFENDER" },
+    "204580": { "name": "Vitaly Janelt", "asset": "brentford-vitaly-janelt", "position": "MIDFIELDER" },
+    "207283": { "name": "Mathias Jensen", "asset": "brentford-mathias-jensen", "position": "MIDFIELDER" },
+    "570241": { "name": "Ji-soo Kim", "asset": "brentford-ji-soo-kim", "position": "DEFENDER" },
+    "607464": { "name": "Michael Kayode", "asset": "brentford-michael-kayode", "position": "DEFENDER" },
+    "200720": { "name": "Caoimhín Kelleher", "asset": "brentford-caoimhin-kelleher", "position": "GOALKEEPER" },
+    "249231": { "name": "Keane Lewis-Potter", "asset": "brentford-keane-lewis-potter", "position": "WINGER" },
+    "513545": { "name": "Mamadou Sangaré", "asset": "brentford-mamadou-sangare", "position": "MIDFIELDER" },
+    "543295": { "name": "Antoni Milambo", "asset": "brentford-antoni-milambo", "position": "MIDFIELDER" },
+    "626464": { "name": "Gustavo Nunes", "asset": "brentford-gustavo-nunes", "position": "WINGER" },
+    "533463": { "name": "Dango Ouattara", "asset": "brentford-dango-ouattara", "position": "WINGER" },
+    "513418": { "name": "Kevin Schade", "asset": "brentford-kevin-schade", "position": "WINGER" },
+    "513086": { "name": "Jannik Schuster", "asset": "brentford-jannik-schuster", "position": "DEFENDER" },
+    "502500": { "name": "Igor Thiago", "asset": "brentford-igor-thiago", "position": "FORWARD" },
+    "507433": { "name": "Hákon Valdimarsson", "asset": "brentford-hakon-valdimarsson", "position": "GOALKEEPER" },
+    "444765": { "name": "Sepp van den Berg", "asset": "brentford-sepp-van-den-berg", "position": "DEFENDER" },
+    "75115": { "name": "Callum Wilson", "asset": "brentford-callum-wilson", "position": "FORWARD" },
+    "508395": { "name": "Yehor Yarmoliuk", "asset": "brentford-yehor-yarmoliuk", "position": "MIDFIELDER" }
   }
 }

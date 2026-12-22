@@ -505,15 +505,31 @@ function leagueControls(round) {
 }
 
 function foilFace(card, enlarged = false) {
-  if (card.image) return `<img src="${card.image}" alt="" width="900" height="1260" decoding="async">`;
+  if (card.image) return `<img class="foil-original" src="${card.image}" alt="${enlarged ? safe(card.name) : ''}" width="900" height="1260" decoding="async">`;
   const { player, club, teams, event, kickoff, points } = card;
-  return `<span class="foil-face"><span class="foil-face-top">
+  const name = player.name || player.fullName || '';
+  const fullName = player.fullName?.trim();
+  const firstName = fullName?.endsWith(` ${name}`) ? fullName.slice(0, -name.length).trimEnd() : '';
+  const match = teams?.every(Boolean) && teams.length ? teams : [club];
+
+  return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}">
+    <span class="foil-face-art" aria-hidden="true"></span>
+    ${portrait(player, enlarged, points != null ? 'foil' : 'hd')}
+    <span class="foil-face-top">
       <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
-      ${event ? `<b>GW${event}</b>` : ''}</span>
-      ${portrait(player, enlarged, enlarged || points ? 'foil' : 'hd')}
-      <span class="foil-face-bottom"><span class="foil-face-title"><bdi>${safe(player.name)}</bdi>${points ? `<strong>${formatScore.format(points)}</strong>` : ''}</span>
-      <span class="foil-face-meta">${(teams ?? [club]).map(team => safe(team?.short)).join(' vs ')}
-      ${kickoff ? `<time>${safe(foilDate.format(new Date(kickoff)))}</time>` : ''}</span></span></span>`;
+      ${event ? `<b>GW${safe(event)}</b>` : ''}
+    </span>
+    <span class="foil-face-bottom">
+      <span class="foil-face-title">
+        <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi></span>
+        ${points != null ? `<strong>${formatScore.format(points)}</strong>` : ''}
+      </span>
+      <span class="foil-face-meta">
+        <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
+        ${kickoff ? `<time datetime="${safe(kickoff)}">${safe(foilDate.format(new Date(kickoff)))}</time>` : ''}
+      </span>
+    </span>
+  </span>`;
 }
 
 function foilTile(card) {

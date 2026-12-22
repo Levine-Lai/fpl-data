@@ -8,8 +8,6 @@ import foilPortraitIndex from './portrait-foil-index.json';
 import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import authLion from './media/chosen-1-auth-lion.svg?raw';
-import sakaFoil from './media/foil-saka.webp';
-import riceFoil from './media/foil-rice.webp';
 import albumRoster from './album-roster.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -93,21 +91,26 @@ const rulesEditor = { open: false, draft: null, loading: false, saving: false, c
 let publishedRules = { text: defaultRules, version: 0 };
 let rulesRequest = null;
 const rulesView = () => location.hash === '#rules';
-const profileMember = () => location.hash.match(/^#profile\/player\/([a-f0-9-]{36})$/)?.[1];
+const profileMember = (hash = location.hash) => hash.match(/^#profile\/player\/([a-f0-9-]{36})(?:\/album(?:\/\d+)?)?$/)?.[1];
+const profileAlbum = (hash = location.hash) => hash.match(/^#profile(?:\/player\/[a-f0-9-]{36})?\/album(?:\/(\d+))?$/);
 const profileView = () => Boolean(profileMember()) || /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
+const demoTeams = [3, 91].map(code => albumRoster.find(club => club.code === code));
 const demoFoils = [
-  { id: 'saka', player: 223340, name: 'Bukayo Saka', image: sakaFoil },
-  { id: 'rice', player: 204480, name: 'Declan Rice', image: riceFoil },
-];
+  { id: 'saka', player: { code: 223340, name: 'Saka', fullName: 'Bukayo Saka' } },
+  { id: 'rice', player: { code: 204480, name: 'Rice', fullName: 'Declan Rice' } },
+].map(card => ({ ...card, club: demoTeams[0], teams: demoTeams, event: 15, kickoff: '2026-12-13', dateLabel: '13 Dec 2026' }));
 let collectionData = null;
 let collectionRequest = null;
 let collectionError = false;
 let memberCollection = null;
 const viewedCollection = () => memberCollection?.id === profileMember() && memberCollection?.token === state.token ? memberCollection : null;
-const ownFoils = () => [
-  ...(collectionData?.cards ?? []).map(card => ({ ...card, name: card.player.fullName || card.player.name })),
-  ...demoFoils.filter(card => state.user?.foilCards?.includes(card.id)).map(card => ({ ...card, club: albumRoster.find(club => club.code === 3) })),
-];
+function profileFoils() {
+  const member = profileMember();
+  const data = member ? viewedCollection()?.data : collectionData;
+  const demoIds = member ? data?.foilCards : state.user?.foilCards;
+  return [...(data?.cards ?? []), ...demoFoils.filter(card => demoIds?.includes(card.id))]
+    .map(card => ({ ...card, name: card.player.fullName || card.player.name }));
+}
 
 async function readMemberCollection(load) {
   const path = `players/${load.id}/collection`;
@@ -267,6 +270,7 @@ function defaultRound(rounds = state.rounds, now = clock()) {
 function clearSession() {
   collectionData = collectionRequest = null;
   collectionError = false;
+  memberCollection = null;
   forgetSession(state.token);
   clearTimeout(prepareTimer);
   preparedSubmission = null;
@@ -505,28 +509,25 @@ function leagueControls(round) {
 }
 
 function foilFace(card, enlarged = false) {
-  if (card.image) return `<img class="foil-original" src="${card.image}" alt="${enlarged ? safe(card.name) : ''}" width="900" height="1260" decoding="async">`;
-  const { player, club, teams, event, kickoff, points } = card;
+  const { player, club, teams, event, kickoff, dateLabel } = card;
   const name = player.name || player.fullName || '';
   const fullName = player.fullName?.trim();
   const firstName = fullName?.endsWith(` ${name}`) ? fullName.slice(0, -name.length).trimEnd() : '';
   const match = teams?.every(Boolean) && teams.length ? teams : [club];
+  const framing = event ? foilPortraitIndex.framing[player.code] : null;
 
-  return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}">
+  return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
     <span class="foil-face-art" aria-hidden="true"></span>
-    ${portrait(player, enlarged, points != null ? 'foil' : 'hd')}
+    ${portrait(player, enlarged, event ? 'foil' : 'hd')}
     <span class="foil-face-top">
       <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
       ${event ? `<b>GW${safe(event)}</b>` : ''}
     </span>
     <span class="foil-face-bottom">
-      <span class="foil-face-title">
-        <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi></span>
-        ${points != null ? `<strong>${formatScore.format(points)}</strong>` : ''}
-      </span>
+      <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi></span>
       <span class="foil-face-meta">
         <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
-        ${kickoff ? `<time datetime="${safe(kickoff)}">${safe(foilDate.format(new Date(kickoff)))}</time>` : ''}
+        ${kickoff ? `<time datetime="${safe(kickoff)}">${safe(dateLabel ?? foilDate.format(new Date(kickoff)))}</time>` : ''}
       </span>
     </span>
   </span>`;
@@ -538,9 +539,8 @@ function foilTile(card) {
       </button></li>`;
 }
 
-function renderAlbum(cards) {
-  const roster = collectionData?.roster;
-  if (!roster) return collectionData ? '<section class="panel empty"><p>暂无球队名单</p></section>' : collectionStatus();
+function renderAlbum(cards, roster, albumPath, clubCode) {
+  if (!roster) return '<section class="panel empty"><p>暂无球队名单</p></section>';
   const playersByTeam = new Map();
   for (const player of roster.players) {
     const players = playersByTeam.get(player.team) ?? [];
@@ -552,14 +552,14 @@ function renderAlbum(cards) {
   for (const card of cards) if (!teams.has(card.club.code)) teams.set(card.club.code, card.club);
   const clubs = [...teams.values()].map(club => {
     const prizes = cards.filter(card => card.club.code === club.code);
-    const owned = new Set(prizes.map(card => card.player.code ?? card.player));
+    const owned = new Set(prizes.map(card => card.player.code));
     const players = (activeTeams.has(club.code) ? playersByTeam.get(club.id) ?? [] : []).toSorted((a, b) => a.name.localeCompare(b.name));
     const art = new Set(roster.season === 2026 ? albumRoster.find(team => team.code === club.code)?.players.filter(player => player.art).map(player => player.code) : []);
     return { ...club, prizes, count: owned.size, total: new Set([...owned, ...players.map(player => player.code)]).size,
       remaining: players.filter(player => !owned.has(player.code)).map(player => ({ ...player, art: art.has(player.code) })) };
   }).sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.name.localeCompare(b.name));
   if (!clubs.length) return '<section class="panel empty"><p>暂无球队名单</p></section>';
-  const selected = clubs.find(club => club.code === Number(location.hash.split('/')[2])) ?? clubs[0];
+  const selected = clubs.find(club => club.code === Number(clubCode)) ?? clubs[0];
   const collectedClubs = clubs.filter(club => club.count > 0).length;
   return `<div class="album-overview">
       <div>已收集球队<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
@@ -567,7 +567,7 @@ function renderAlbum(cards) {
       <progress class="album-progress" aria-label="球队收集进度" value="${collectedClubs}" max="${clubs.length}"></progress>
     </div>
     <nav class="album-clubs" aria-label="球队">${clubs.map(club => `
-      <a class="panel album-club${club.count ? '' : ' album-locked'}" href="#profile/album/${club.code}" aria-label="${safe(club.name)} ${club.count}/${club.total}" title="${safe(club.name)}"${selected === club ? ' aria-current="page"' : ''}>
+      <a class="panel album-club${club.count ? '' : ' album-locked'}" href="${albumPath}/${club.code}" aria-label="${safe(club.name)} ${club.count}/${club.total}" title="${safe(club.name)}"${selected === club ? ' aria-current="page"' : ''}>
         ${crest(club)}<span class="album-club-name">${safe(club.name)}</span>
         <small>${club.count}/${club.total}</small>
       </a>`).join('')}</nav>
@@ -637,37 +637,30 @@ function foilDialog() {
   </dialog>`;
 }
 
-function memberFoils() {
-  return (viewedCollection()?.data?.cards ?? []).map(card => ({ ...card, name: card.player.fullName || card.player.name }));
-}
-
-function renderMemberProfile() {
-  const view = viewedCollection();
-  const cards = memberFoils();
-  root.innerHTML = `${siteHeader()}<main class="site-main profile-main" lang="zh-CN">
-    <header class="member-profile-head">
-      <a class="plain" href="${state.tab === 'standing' && !adminView ? '#' : '?view=standing'}">返回积分榜</a>
-      <h1 id="profile-heading" tabindex="-1"><bdi>${safe(view?.data?.name ?? '闪卡收藏')}</bdi></h1>
-    </header>
-    ${cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>${foilDialog()}`
-      : view?.data || view?.missing ? `<section class="panel empty"><p>${view.missing ? '找不到该玩家' : '暂无收藏'}</p></section>` : collectionStatus(view?.error ?? false)}
-  </main>`;
-}
-
 function renderProfile() {
-  if (profileMember()) return renderMemberProfile();
+  const member = profileMember();
+  const view = member ? viewedCollection() : null;
+  const data = member ? view?.data : collectionData;
+  const profilePath = member ? `#profile/player/${member}` : '#profile';
   const settings = location.hash === '#profile/settings';
-  const album = location.hash.startsWith('#profile/album');
-  const cards = ownFoils();
-  const collection = album ? renderAlbum(cards) : cards.length ? `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>`
-    : collectionData ? '<section class="panel empty"><p>暂无收藏</p></section>' : collectionStatus();
+  const album = profileAlbum();
+  const cards = profileFoils();
+  let collection;
+  if (view?.missing) collection = '<section class="panel empty"><p>找不到该玩家</p></section>';
+  else if (album && data) collection = renderAlbum(cards, data.roster, `${profilePath}/album`, album[1]);
+  else if (!album && cards.length) collection = `<ul class="foil-collection">${cards.map(foilTile).join('')}</ul>`;
+  else if (data) collection = '<section class="panel empty"><p>暂无收藏</p></section>';
+  else collection = collectionStatus(member ? view?.error ?? false : collectionError);
+
   root.innerHTML = `${siteHeader()}<main class="site-main profile-main" lang="zh-CN">
-    <h1 class="sr-only" id="profile-heading" tabindex="-1">个人主页</h1>
-    ${profileTabs(settings ? 'settings' : 'collection')}
+    ${member ? `<header class="member-profile-head">
+      <a class="plain" href="${state.tab === 'standing' && !adminView ? '#' : '?view=standing'}">返回积分榜</a>
+      <h1 id="profile-heading" tabindex="-1"><bdi>${safe(data?.name ?? '闪卡收藏')}</bdi></h1>
+    </header>` : `<h1 class="sr-only" id="profile-heading" tabindex="-1">个人主页</h1>${profileTabs(settings ? 'settings' : 'collection')}`}
     ${settings ? renderProfileSettings() : `
       <nav class="profile-subtabs" aria-label="收集">
-        <a href="#profile"${!album ? ' aria-current="page"' : ''}>我的收藏</a>
-        <a href="#profile/album"${album ? ' aria-current="page"' : ''}>球星卡册</a>
+        <a href="${profilePath}"${!album ? ' aria-current="page"' : ''}>${member ? 'Ta的收藏' : '我的收藏'}</a>
+        <a href="${profilePath}/album"${album ? ' aria-current="page"' : ''}>球星卡册</a>
       </nav>
       ${collection}
       ${cards.length ? foilDialog() : ''}`}
@@ -675,10 +668,10 @@ function renderProfile() {
 }
 
 function openFoil(id) {
-  const card = (profileMember() ? memberFoils() : ownFoils()).find(card => card.id === id);
+  const card = profileFoils().find(card => card.id === id);
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
-  dialog.setAttribute('aria-label', `${card.name} · ${card.points ?? 20} 分${card.image ? '演示' : ''}闪卡`);
+  dialog.setAttribute('aria-label', `${card.name} 闪卡`);
   dialog.querySelector('.foil-preview').innerHTML = foilFace(card, true);
   dialog.showModal();
 }
@@ -2382,14 +2375,16 @@ window.addEventListener('hashchange', async event => {
   if (rulesView() || profileView()) discardPickChange();
   const oldHash = new URL(event.oldURL).hash;
   const exitingProfile = oldHash.startsWith('#profile') && !profileView();
-  const switchingClubs = oldHash.startsWith('#profile/album') && location.hash.startsWith('#profile/album/');
+  const member = profileMember();
+  const previousMember = profileMember(oldHash);
+  const switchingClubs = member === previousMember && profileAlbum(oldHash) && profileAlbum()?.[1];
   if (exitingProfile && !rulesView() && state.user && !adminView && !state.round && !state.demo) {
     await enter().catch(showError);
   } else {
     render();
   }
   if (rulesView()) loadPublishedRules().catch(() => {});
-  if (profileMember() || oldHash.startsWith('#profile/player/') || !oldHash.startsWith('#profile') || !collectionData) refreshCollection();
+  if (member !== previousMember || !oldHash.startsWith('#profile') || (!member && !collectionData)) refreshCollection();
   if (!switchingClubs) window.scrollTo(0, 0);
   const focus = switchingClubs ? '.album-club[aria-current]' : profileView() ? '#profile-heading'
     : rulesView() ? '#rules-heading' : exitingProfile ? '.account-name' : '.rules-link';

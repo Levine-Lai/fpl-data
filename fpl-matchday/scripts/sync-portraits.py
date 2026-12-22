@@ -82,14 +82,15 @@ def sync_foil_portraits(codes):
     directory = ROOT / 'public' / 'portraits-foil'
     directory.mkdir(parents=True, exist_ok=True)
     index = ROOT / 'src' / 'portrait-foil-index.json'
-    assets = json.loads(index.read_text(encoding='utf-8'))['assets'] if index.exists() else {}
+    catalog = json.loads(index.read_text(encoding='utf-8')) if index.exists() else {}
+    assets = catalog.setdefault('assets', {})
     for code in dict.fromkeys(codes):
         filename = create_asset(code, directory, (500, 500), foil=True)
         if filename:
             assets[str(code)] = filename
         else:
             print(f'{code}: no transparent 500×500 original')
-    index.write_text(json.dumps({'assets': assets}, separators=(',', ':')) + '\n', encoding='utf-8')
+    index.write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
 
 
 def main():

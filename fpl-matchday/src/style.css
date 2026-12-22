@@ -112,7 +112,6 @@ a.brand { color: inherit; text-decoration: none; }
 .album-art > img { display: block; width: 100%; height: auto; filter: grayscale(1); opacity: .6; }
 .foil-card { display: block; width: 100%; padding: 0; background: transparent; border-radius: 5% / 3.57%; transition: transform var(--dur-fast) var(--ease-out); }
 .foil-card:hover { transform: translateY(-3px); }
-.foil-original { display: block; width: 100%; height: auto; }
 .foil-face {
   --foil-pink: #ffbad7;
   --foil-rose: #fc487d;
@@ -162,14 +161,17 @@ a.brand { color: inherit; text-decoration: none; }
 .foil-face .player-photo {
   position: absolute;
   z-index: 1;
-  inset: 4% -5% 17%;
+  inset: 9% 2% 18%;
   width: auto;
   height: auto;
   overflow: visible;
   background: transparent;
-  mask-image: linear-gradient(#000 80%, transparent);
 }
-.foil-face .player-photo img { filter: drop-shadow(0 1.25cqw 1.6cqw #0d0618a8); }
+.foil-face .player-photo img {
+  translate: var(--foil-photo-x, 0) var(--foil-photo-y, 0);
+  mask-image: linear-gradient(#000 80%, transparent);
+  filter: drop-shadow(0 1.25cqw 1.6cqw #0d0618a8);
+}
 .foil-face-top, .foil-face-bottom { position: absolute; inset-inline: 6.1%; z-index: 3; }
 .foil-face-top { inset-block-start: 3.8%; display: flex; align-items: center; gap: 1.45cqw; font-size: 4.15cqw; font-weight: 850; }
 .foil-face-top img { display: block; width: 7.6cqw; height: auto; }
@@ -185,10 +187,8 @@ a.brand { color: inherit; text-decoration: none; }
   text-align: center;
 }
 .foil-face-bottom { inset-block-end: 5.4%; }
-.foil-face-title { display: flex; align-items: end; justify-content: space-between; gap: 2cqw; line-height: .96; }
-.foil-face-name { min-width: 0; font-size: clamp(4.8cqw, calc(94cqw / var(--foil-name-length)), 12cqw); font-weight: 900; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.foil-face-name { display: block; font-size: clamp(4.8cqw, calc(128cqw / var(--foil-name-length)), 12cqw); font-weight: 900; line-height: .96; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .foil-face-first { display: block; margin-bottom: .65cqw; color: var(--foil-pink); font-size: 4.6cqw; font-weight: 750; line-height: 1.15; letter-spacing: 0; }
-.foil-face-title strong { flex: none; font-size: 12.5cqw; font-weight: 900; letter-spacing: -.04em; color: #fff5ff; text-shadow: 0 0 2.5cqw #fc487d66; }
 .foil-face-meta {
   display: flex;
   align-items: center;

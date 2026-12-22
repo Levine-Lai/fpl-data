@@ -4,7 +4,7 @@ import { account, changeAccountPassword, passwordChangeContext, renameAccount, r
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
-import { accountCollection, collectEarnedCards, readCollectionRoster, saveCollectionRoster } from './collection.js';
+import { accountCollection, readCollectionRoster, saveCollectionRoster } from './collection.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -239,6 +239,8 @@ async function settleRound(db, schedule, event, round, now) {
 
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const failure = (error, status) => json({ error }, status);
+// The original preview cards belong to one account identified by its immutable ID.
+const demoFoilsFor = async userId => await sha(userId) === 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830' ? ['saka', 'rice'] : [];
 
 async function payload(request, byteLimit = 4200) {
   const reader = request.body?.getReader();
@@ -300,7 +302,8 @@ async function route(request, env, context) {
   if (profile) {
     const owner = await db.prepare('SELECT id, username AS name FROM users WHERE id = ? AND deleted_at IS NULL').bind(profile[1]).first();
     if (!owner) return failure('Player not found', 404);
-    return json({ name: owner.name, cards: await collectEarnedCards(db, owner.id) });
+    const [collection, foilCards] = await Promise.all([accountCollection(db, owner.id), demoFoilsFor(owner.id)]);
+    return json({ name: owner.name, ...collection, foilCards });
   }
   if (method === 'POST' && pathname === '/api/logout') {
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.hash).run();
@@ -334,8 +337,7 @@ async function route(request, env, context) {
         ORDER BY r.deadline DESC LIMIT 18`).bind(league.id, league.createdAt, league.retiredFrom ?? null, league.retiredFrom ?? null)
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
     const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
-    // Preview cards are granted to one account by its immutable ID fingerprint.
-    const foilCards = await sha(user.id) === 'a63664ac73c8ed568c2fe91e0e6a6abe90ada09e6f4e38a27691b8951b63b830' ? ['saka', 'rice'] : [];
+    const foilCards = await demoFoilsFor(user.id);
     return json({ user: { id: user.id, name: user.name, admin, foilCards }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
       canPick: !enabled || Boolean(league?.joined && !league.retiredFrom), leaguesEnabled: enabled, now: Date.now() });
   }

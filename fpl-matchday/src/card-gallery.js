@@ -118,7 +118,7 @@ function face(card, full = false) {
   const firstSpace = name.indexOf(' ');
   const given = firstSpace < 0 ? '' : name.slice(0, firstSpace);
   const surname = firstSpace < 0 ? name : name.slice(firstSpace + 1);
-  const fit = Math.min(15, 131 / Math.max(surname.length, 1));
+  const fit = Math.min(15, 112 / Math.max(surname.length, 1));
   const bleed = card.tier === 'special' ? ` style="--art-bleed:url('${source}')"` : '';
   return `<div class="workbench-face workbench-${card.tier}${art.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
     <div class="workbench-picture"${bleed}>${img}</div>

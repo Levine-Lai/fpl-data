@@ -62,6 +62,25 @@
     "173879": { "name": "Tammy Abraham", "asset": "tammy-abraham", "position": "FORWARD" },
     "690838": { "name": "Brian Madjo", "asset": "brian-madjo", "position": "FORWARD" }
   },
+  "11": {
+    "111234": { "name": "Jordan Pickford", "asset": "everton-jordan-pickford", "position": "GOALKEEPER", "specialPlacement": {"y": -6, "scale": 92} },
+    "215413": { "name": "Kiernan Dewsbury-Hall", "asset": "everton-kiernan-dewsbury-hall", "position": "MIDFIELDER" },
+    "480455": { "name": "Jarrad Branthwaite", "asset": "everton-jarrad-branthwaite", "position": "DEFENDER" },
+    "586309": { "name": "Thierno Barry", "asset": "everton-thierno-barry", "position": "FORWARD" },
+    "224967": { "name": "Vitalii Mykolenko", "asset": "everton-vitalii-mykolenko", "position": "DEFENDER", "specialPlacement": {"y": -7, "scale": 90} },
+    "232928": { "name": "James Garner", "asset": "everton-james-garner", "position": "MIDFIELDER" },
+    "17761": { "name": "James Tarkowski", "asset": "everton-james-tarkowski", "position": "DEFENDER" },
+    "609873": { "name": "Harrison Armstrong", "asset": "everton-harrison-armstrong", "position": "MIDFIELDER" },
+    "513466": { "name": "Merlin Röhl", "asset": "everton-merlin-rohl", "position": "MIDFIELDER" },
+    "550615": { "name": "Tyrique George", "asset": "everton-tyrique-george", "position": "WINGER" },
+    "114283": { "name": "Jack Grealish", "asset": "everton-jack-grealish", "position": "WINGER", "specialPlacement": {"y": -9, "scale": 84} },
+    "244860": { "name": "Hayden Hackney", "asset": "everton-hayden-hackney", "position": "MIDFIELDER" },
+    "512462": { "name": "Jake O'Brien", "asset": "everton-jake-obrien", "position": "DEFENDER" },
+    "242898": { "name": "Brennan Johnson", "asset": "everton-brennan-johnson", "position": "WINGER" },
+    "496661": { "name": "Tyler Dibling", "asset": "everton-tyler-dibling", "position": "WINGER", "specialPlacement": {"y": -7, "scale": 88} },
+    "154043": { "name": "Ainsley Maitland-Niles", "asset": "everton-ainsley-maitland-niles", "position": "DEFENDER" },
+    "106611": { "name": "Michael Keane", "asset": "everton-michael-keane", "position": "DEFENDER" }
+  },
   "43": {
     "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
   },

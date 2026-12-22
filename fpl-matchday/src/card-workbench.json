@@ -1,7 +1,7 @@
 {
   "3": {
     "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "special": "bukayo-saka-v2.webp", "position": "WINGER" },
-    "466075": { "name": "Riccardo Calafiori", "asset": "riccardo-calafiori", "position": "DEFENDER" },
+    "466075": { "name": "Riccardo Calafiori", "asset": "riccardo-calafiori", "special": "riccardo-calafiori-v2.webp", "position": "DEFENDER" },
     "198869": { "name": "Ben White", "asset": "ben-white", "position": "DEFENDER" },
     "204480": {
       "name": "Declan Rice",
@@ -18,19 +18,19 @@
     "232413": { "name": "Eberechi Eze", "asset": "eberechi-eze", "position": "MIDFIELDER" },
     "226597": { "name": "Gabriel Magalhães", "asset": "gabriel-magalhaes", "position": "DEFENDER" },
     "224117": { "name": "Viktor Gyökeres", "asset": "viktor-gyokeres", "position": "FORWARD" },
-    "445122": { "name": "Jurriën Timber", "asset": "jurrien-timber", "position": "DEFENDER", "specialPlacement": { "y": -4, "scale": 88 } },
+    "445122": { "name": "Jurriën Timber", "asset": "jurrien-timber", "special": "jurrien-timber-v2.webp", "position": "DEFENDER", "specialPlacement": { "y": -7, "scale": 82 } },
     "499169": { "name": "Myles Lewis-Skelly", "asset": "myles-lewis-skelly", "position": "MIDFIELDER" },
     "248857": { "name": "Noni Madueke", "asset": "noni-madueke", "position": "WINGER" },
     "184029": { "name": "Martin Ødegaard", "asset": "martin-odegaard", "position": "MIDFIELDER" },
-    "199798": { "name": "Ezri Konsa", "asset": "ezri-konsa", "position": "DEFENDER", "specialPlacement": { "y": -3, "scale": 90 } },
-    "439509": { "name": "Christos Tzolis", "asset": "christos-tzolis", "position": "WINGER", "specialPlacement": { "y": -3, "scale": 90 } },
+    "199798": { "name": "Ezri Konsa", "asset": "ezri-konsa", "special": "ezri-konsa-v2.webp", "position": "DEFENDER" },
+    "439509": { "name": "Christos Tzolis", "asset": "christos-tzolis", "special": "christos-tzolis-v2.webp", "position": "WINGER", "specialPlacement": { "y": -6, "scale": 89 } },
     "219847": { "name": "Kai Havertz", "asset": "kai-havertz", "position": "FORWARD", "specialPlacement": { "y": -8, "scale": 80 } },
-    "448104": { "name": "Piero Hincapié", "asset": "piero-hincapie", "position": "DEFENDER", "specialPlacement": { "y": -4, "scale": 90 } },
+    "448104": { "name": "Piero Hincapié", "asset": "piero-hincapie", "special": "piero-hincapie-v2.webp", "position": "DEFENDER" },
     "195384": { "name": "Mikel Merino", "asset": "mikel-merino", "position": "MIDFIELDER" },
     "437495": { "name": "Illan Meslier", "asset": "illan-meslier", "position": "GOALKEEPER", "specialPlacement": { "y": -3, "scale": 90 } },
     "500040": { "name": "Cristhian Mosquera", "asset": "cristhian-mosquera", "position": "DEFENDER", "specialPlacement": { "y": -4, "scale": 90 } },
     "154561": { "name": "David Raya", "asset": "david-raya", "position": "GOALKEEPER", "specialPlacement": { "y": 0, "scale": 94 } },
-    "462424": { "name": "William Saliba", "asset": "william-saliba", "position": "DEFENDER", "specialPlacement": { "y": -2, "scale": 92 } },
+    "462424": { "name": "William Saliba", "asset": "william-saliba", "special": "william-saliba-v2.webp", "position": "DEFENDER", "specialPlacement": { "y": -7, "scale": 85 } },
     "481655": { "name": "Martín Zubimendi", "asset": "martin-zubimendi", "position": "MIDFIELDER", "specialPlacement": { "y": -3, "scale": 90 } }
   },
   "7": {

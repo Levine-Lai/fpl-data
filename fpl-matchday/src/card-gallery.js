@@ -13,20 +13,32 @@ const localNames = new Map([
   [1, '曼联'], [4, '纽卡斯尔联'], [17, '诺丁汉森林'], [6, '热刺'], [56, '桑德兰'],
 ]);
 const anchors = new Map([[3, 'arsenal'], [7, 'aston-villa'], [43, 'man-city']]);
-const teams = albumRoster.map(team => ({
-  ...team,
-  anchor: anchors.get(team.code) ?? `team-${team.code}`,
-  label: localNames.get(team.code) ?? team.name,
-  players: team.players.filter(player => player.art).map(player => {
-    const art = artwork[team.code]?.[player.code];
-    return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`, name: art?.name ?? player.name, art };
-  }),
-}));
+const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
+let teams = [];
 const labels = { standard: '普通', gold: '黄金', special: '特殊闪卡' };
 const states = { missing: '未制作', review: '待审', revise: '需调整', approved: '已确认' };
 const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+function workbenchTeams({ season, teams, players }) {
+  return teams.toSorted((a, b) => a.name.localeCompare(b.name)).map(team => {
+    const cardArt = season === 2026 ? artwork[team.code] : undefined;
+    const albumArt = season === 2026 ? albumRoster.find(club => club.code === team.code)?.players : [];
+    const standardCodes = new Set(albumArt?.filter(player => player.art).map(player => player.code));
+    return {
+      ...team,
+      anchor: anchors.get(team.code) ?? `team-${team.code}`,
+      label: localNames.get(team.code) ?? team.name,
+      players: players.filter(player => player.team === team.id)
+        .sort((a, b) => a.name.localeCompare(b.name)).map(player => {
+          const art = cardArt?.[player.code];
+          return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`,
+            name: art?.name ?? player.name, standard: standardCodes.has(player.code), art };
+        }),
+    };
+  });
+}
 
 function readReviews() {
   try {
@@ -50,6 +62,7 @@ function crest({ code, short }) {
 function cardFor(team, player, tier) {
   const { art } = player;
   if (tier === 'standard') {
+    if (!art?.standard && !player.standard) return null;
     const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
     return { player, team, tier, full, thumb: full };
   }
@@ -122,7 +135,7 @@ function face(card, full = false) {
 function slot(team, player, tier) {
   const card = cardFor(team, player, tier);
   const status = statusFor(card);
-  const suffix = tier === 'standard' ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
+  const suffix = tier === 'standard' && card ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
   return `<div class="gallery-slot">
     <div class="gallery-slot-label"><span>${labels[tier]}</span>${suffix}</div>
     ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" aria-label="${tier === 'standard' ? '查看' : '编辑'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
@@ -144,7 +157,7 @@ let filter = 'all';
 
 function renderNavigation() {
   navigation.innerHTML = teams.map(team => {
-    const count = team.players.filter(player => player.art?.asset).length;
+    const count = team.players.filter(player => cardFor(team, player, 'special')).length;
     return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)}" aria-label="${escape(team.label)}，特殊闪卡 ${count}/${team.players.length}">
       ${crest(team)}<span class="album-club-name">${escape(team.label)}</span><small>${count}/${team.players.length}</small>
     </a>`;
@@ -153,7 +166,7 @@ function renderNavigation() {
 
 function renderTeam() {
   const team = currentTeam;
-  const completed = team.players.filter(player => player.art?.asset).length;
+  const completed = team.players.filter(player => cardFor(team, player, 'special')).length;
   const players = team.players.filter(player => filter === 'all' || statusFor(cardFor(team, player, 'special')) === filter);
   catalog.innerHTML = `<section class="gallery-team" id="${team.anchor}" aria-labelledby="team-heading">
     <div class="gallery-team-heading">
@@ -181,9 +194,10 @@ function renderTeam() {
 }
 
 function selectTeamFromHash(scroll) {
+  if (!teams.length) return;
   const anchor = location.hash.slice(1);
   const team = teams.find(item => item.anchor === anchor || item.players.some(player => player.id === anchor))
-    ?? teams.find(item => item.code === 3);
+    ?? teams.find(item => item.code === 3) ?? teams[0];
   if (currentTeam !== team) {
     currentTeam = team;
     filter = 'all';
@@ -196,8 +210,25 @@ function selectTeamFromHash(scroll) {
   if (scroll && anchor) document.getElementById(anchor)?.scrollIntoView();
 }
 
-renderNavigation();
-selectTeamFromHash(true);
+async function loadRoster() {
+  catalog.innerHTML = '<p class="gallery-no-results" role="status">正在载入球员名单…</p>';
+  try {
+    const response = await fetch(`${apiBase}/api/cards/roster`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error('Roster unavailable');
+    teams = workbenchTeams(await response.json());
+  } catch {
+    catalog.innerHTML = '<p class="gallery-no-results" role="status">暂时无法加载球员名单。 <button class="plain" type="button" data-action="retry-roster">重试</button></p>';
+    return;
+  }
+  if (!teams.length) {
+    catalog.innerHTML = '<p class="gallery-no-results">暂无球队名单</p>';
+    return;
+  }
+  renderNavigation();
+  selectTeamFromHash(true);
+}
+
+loadRoster();
 window.addEventListener('hashchange', () => selectTeamFromHash(true));
 navigation.addEventListener('click', event => {
   const link = event.target.closest('a');
@@ -237,6 +268,10 @@ function saveReview(values, status) {
 }
 
 catalog.addEventListener('click', event => {
+  if (event.target.closest('[data-action="retry-roster"]')) {
+    loadRoster();
+    return;
+  }
   const button = event.target.closest('[data-tier]');
   if (!button) return;
   const player = currentTeam.players.find(item => String(item.code) === button.dataset.player);

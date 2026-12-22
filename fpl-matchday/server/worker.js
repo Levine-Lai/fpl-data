@@ -4,7 +4,7 @@ import { account, changeAccountPassword, passwordChangeContext, renameAccount, r
 import { normalizeUsername } from '../auth-input.js';
 import { confirmedRound, loadSchedule, pointsForRound, roundSnapshot } from './fpl.js';
 import { scoreRound, validPicks } from './game.js';
-import { accountCollection, collectEarnedCards, saveCollectionRoster } from './collection.js';
+import { accountCollection, collectEarnedCards, readCollectionRoster, saveCollectionRoster } from './collection.js';
 import { addScore, compareScore, deserializeScore, serializeScore } from './score-math.js';
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -275,6 +275,13 @@ async function route(request, env, context) {
   if (method === 'GET' && pathname === '/api/rules') {
     const stored = await db.prepare('SELECT text, version FROM game_rules WHERE id = 1').first();
     return json(stored ?? { text: defaultRules, version: 0 });
+  }
+  if (method === 'GET' && pathname === '/api/cards/roster') {
+    const roster = await readCollectionRoster(db);
+    if (!roster) return failure('Roster unavailable', 503);
+    return json({ season: roster.season, teams: roster.teams,
+      players: roster.players.map(({ code, team, name }) => ({ code, team, name })),
+    });
   }
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {
     const input = await payload(request);

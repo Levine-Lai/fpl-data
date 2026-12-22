@@ -46,13 +46,14 @@ export async function collectEarnedCards(db, userId) {
   return earnedCards(results);
 }
 
+export async function readCollectionRoster(db) {
+  const current = await db.prepare('SELECT roster FROM collection_roster WHERE id = 1').first();
+  if (current) return JSON.parse(current.roster);
+  const fallback = await db.prepare('SELECT id, snapshot FROM rounds ORDER BY snapshot_at DESC LIMIT 1').first();
+  return fallback ? { ...JSON.parse(fallback.snapshot), season: Number(fallback.id.split('-')[0]) } : null;
+}
+
 export async function accountCollection(db, userId) {
-  const [current, cards] = await Promise.all([
-    db.prepare('SELECT roster FROM collection_roster WHERE id = 1').first(),
-    collectEarnedCards(db, userId),
-  ]);
-  const fallback = current ? null : await db.prepare('SELECT id, snapshot FROM rounds ORDER BY snapshot_at DESC LIMIT 1').first();
-  const roster = current ? JSON.parse(current.roster) : fallback
-    ? { ...JSON.parse(fallback.snapshot), season: Number(fallback.id.split('-')[0]) } : null;
+  const [roster, cards] = await Promise.all([readCollectionRoster(db), collectEarnedCards(db, userId)]);
   return { roster, cards };
 }

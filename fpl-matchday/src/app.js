@@ -9,7 +9,7 @@ import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import authLion from './media/chosen-1-auth-lion.svg?raw';
 import albumRoster from './album-roster.json';
-import { ruleFraction, ruleSections } from './rules.js';
+import { ruleQuotient, ruleSections } from './rules.js';
 import { exampleMatch, examplePlayers, exampleTeams } from './rules-example.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import { roundOrder } from '../round-id.js';
@@ -1299,13 +1299,13 @@ function personalPickCard({ player, teams: [home, away], fixture, slot, status, 
   const name = `<bdi class="personal-player-name">${safe(player?.name ?? '—')}</bdi>`;
   const total = `<span class="match-total"><strong><span class="sr-only">总分 </span>${points === null ? '—' : score(points)}</strong></span>`;
   const art = foil ? foilFace({ player, teams: [home, away], scoreLabel: score(points) }) : `
-    <span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>
+    ${example ? '' : `<span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>`}
     ${portrait(player, eager, 'hd')}`;
   return `<button type="button" class="personal-pick ${status}${foil ? ' rules-foil-pick' : ''}" data-action="result-score"
     data-result-fixture="${fixture}" data-slot="${slot}" ${example ? 'data-rule-example' : ''} aria-haspopup="dialog"
     ${example ? `aria-label="查看玩家 ${slot + 1} 的 ${safe(player.name)} 得分${foil ? '，闪卡' : ''}"` : ''}
     title="${safe(player?.fullName ?? player?.name)}">
-    ${art}${foil ? '' : example ? `<span class="rules-card-score">${name}${total}</span>` : name + total}
+    ${art}${foil ? '' : example ? total : name + total}
   </button>`;
 }
 
@@ -1317,13 +1317,11 @@ function renderRulesExample() {
   }, false));
   const haaland = exampleMatch.shares.find(share => share.player === examplePlayers[0].id);
   return `<section class="panel rules-practice">
-    <h2>计分示例</h2>
-    <p>阿森纳 vs 曼城 · 10 人模拟。点开卡片查看得分明细。</p>
+    <h2>阿森纳曼城</h2>
     <div class="personal-results">${cards.join('')}</div>
     <div class="rules-example">
-      <p><strong>哈兰德给每位独选玩家的撞选分</strong></p>
-      <div class="rule-equation">${ruleFraction('选择哈兰德的人数：'+haaland.count, '本场独选玩家人数：'+haaland.divisor)}
-        <span>× ${haaland.points / 4} = <strong>${score(haaland.awarded)}</strong></span>
+      <div class="rule-equation">${ruleQuotient('选择哈兰德的人数：'+haaland.count, '本场独选玩家人数：'+haaland.divisor)}
+        <span>× ${haaland.points / 4} = ${score(haaland.awarded)}</span>
       </div>
     </div>
   </section>`;

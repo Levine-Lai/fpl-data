@@ -14,10 +14,11 @@ test('the public rules example uses ten picks, live scoring formulas and one foi
   assert.deepEqual(entries.filter(entry => entry.foilQualified).map(entry => examplePlayers.find(player => player.id === entry.player).name), ['Rice']);
 });
 
-test('rules render highlighted emphasis, plain bold item titles and a fraction', () => {
+test('rules preserve the copy and render a slash formula without a highlight', () => {
   const html = ruleSections(defaultRules, text => text.replaceAll('<', '&lt;'));
-  assert.match(html, /<h2>细则<\/h2><ol><li><strong>选人。<\/strong>/);
+  assert.match(html, /<h2>细则：<\/h2><ol><li><strong>选人。<\/strong> 截止时间与 FPL 同步，每轮第一场比赛前90分钟/);
   assert.match(html, /<mark>一名球员<\/mark>/);
-  assert.match(html, /class="rule-fraction"><span>撞选该球员的人数<\/span>.*本场独选玩家人数/);
+  assert.match(html, /class="rule-equation"><span class="rule-quotient">\(撞选该球员的人数 \/ 本场独选玩家人数\)<\/span>/);
+  assert.doesNotMatch(html, /<mark>[^<]*撞选该球员的人数/);
   assert.doesNotMatch(html, /\{\{撞选公式\}\}/);
 });

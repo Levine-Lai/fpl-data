@@ -1,20 +1,20 @@
 import base from './result-demo.json' with { type: 'json' };
-import { collisionBarrierStart, scoreRound } from '../server/game.js';
+import { proportionalScoringStart, scoreRound } from '../server/game.js';
 
 const members = ['Taylor', 'Sam', 'Jamie', 'Alex', 'Morgan'].map(name => ({ id: name, name }));
 const cases = [
   { title: '替补 9 分 · 未破结界', note: 'Rogers 替补 6 × 1.5 = 9。两位撞选者各得 0，两位独选者各加 9。',
     picks: ['Palmer', 'Rogers', 'Rogers', 'João Pedro'], lines: { Rogers: [6, true], Palmer: [3], 'João Pedro': [4] } },
-  { title: '两笔撞选 · 合计封顶 10', note: '撞选分是 19 + 11 = 30，合计封顶后计 10。独选者自身得 8，单场记 18。两组撞选者仍分别按 19 和 11 平分。',
+  { title: '两笔撞选 · 比例可以大于 1', note: '本场只有 1 位独选。19 × 2 ÷ 1 + 11 × 2 ÷ 1 = 60，撞选加分全额计入后，独选总分由 68 封顶到 20。两组撞选者分别拿 9.5 和 5.5。',
     picks: ['Muharemović', 'Longstaff', 'Longstaff', 'Gudmundsson', 'Gudmundsson'], lines: { Muharemović: [8], Longstaff: [19], Gudmundsson: [11] } },
   { title: '全员撞选 · 未破结界', note: '全员选中得 9 分的同一球员，所有人记 0。',
     picks: members.map(() => 'B.Fernandes'), lines: { 'B.Fernandes': [9] } },
-  { title: '刚好 10 分 · 破结界', note: '两位撞选者各得 5。两位独选者分别以 10 + 10 和 14 + 10 达到单场 20 分。',
+  { title: '刚好 10 分 · 分数保留精度', note: '两位撞选者各得 5。三位独选者各加 2 ÷ 3 × 10，最终显示 16.7、6.7、20.0，首尾两位达闪卡门槛。',
     picks: ['McGinn', 'N.Jackson', 'N.Jackson', 'Diop', 'Davis'], lines: { McGinn: [10], 'N.Jackson': [10], Diop: [0], Davis: [14] } },
-  { title: '替补 10.5 分 · 破结界', note: 'Wirtz 的原始 7 分经替补倍率变成 10.5，三位撞选者各得 3.5，独选者拿到封顶后的 10。',
-    picks: ['Isak', 'Wirtz', 'Wirtz', 'Wirtz'], lines: { Wirtz: [7, true], Isak: [2] } },
-  { title: '负分撞选 · 先合计', note: '两笔撞选先合计为 12 − 2 = 10。独选者自身得 4，单场记 14。',
-    picks: ['Hall', 'Groß', 'Groß', 'Verbruggen', 'Verbruggen'], lines: { Hall: [4], Groß: [12], Verbruggen: [-2] } },
+  { title: '替补破结界 · 自身 0 分仍可拿卡', note: 'Wirtz 的 7 分经替补倍率变成 10.5，三位撞选者各得 3.5。Isak 自身 0 分也能靠 3 ÷ 1 × 10.5 拿到 20 分并达到闪卡门槛。',
+    picks: ['Isak', 'Wirtz', 'Wirtz', 'Wirtz'], lines: { Wirtz: [7, true], Isak: [0] } },
+  { title: '负分撞选 · 刚好 15 分', note: '本场只有 1 位独选。撞选分是 2 × 12 + 2 × (−2) = 20。独选者自身得 −5，单场正好 15，达到闪卡门槛。',
+    picks: ['Hall', 'Groß', 'Groß', 'Verbruggen', 'Verbruggen'], lines: { Hall: [-5], Groß: [12], Verbruggen: [-2] } },
   { title: '无独选 · 仍可破结界', note: '三人共同选择得 11 分的球员，各得 11 ÷ 3，显示为 3.7。未选的两人计 0。',
     picks: ['Ajayi', 'Ajayi', 'Ajayi'], lines: { Ajayi: [11] } },
   { title: '独选替补 · 撞选分为负', note: '替补独选者拿 3 × 1.5 = 4.5，再扣 2 分，单场记 2.5。自身得 −1 的独选者再扣 2 分，单场记 −3。',
@@ -41,7 +41,7 @@ base.snapshot.fixtures.forEach((fixture, index) => {
   demoCases[fixture.id] = { title: example.title, note: example.note };
 });
 
-const results = scoreRound(base.snapshot, members, sealed, matchResults, collisionBarrierStart);
+const results = scoreRound(base.snapshot, members, sealed, matchResults, proportionalScoringStart);
 results.totals = results.totals.map(row => ({
   ...row, slot: members.findIndex(member => member.id === row.id), isSelf: row.id === 'Taylor',
 }));

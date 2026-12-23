@@ -21,7 +21,7 @@ export function earnedCards(rows) {
     const id = `${row.round}-${row.fixture}-${player.code}`;
     if (!cards.has(id)) cards.set(id, {
       id, player, club, teams, event: row.event, season: Number(row.round.split('-')[0]),
-      kickoff: row.kickoff ?? match.kickoff, points: fixturePointLimit,
+      kickoff: row.kickoff ?? match.kickoff, points: (row.points ?? fixturePointLimit * 4) / 4,
     });
   }
   return [...cards.values()];
@@ -36,11 +36,14 @@ export async function collectEarnedCards(db, userId) {
     )
     SELECT round, event, snapshot, json_extract(match.value, '$.fixture') AS fixture,
       json_extract(match.value, '$.kickoff') AS kickoff,
-      json_extract(match.value, '$.entries[' || member.key || '].player') AS player
+      json_extract(match.value, '$.entries[' || member.key || '].player') AS player,
+      json_extract(match.value, '$.entries[' || member.key || '].points') AS points
     FROM finalized, json_each(members) AS member, json_each(finalized.results, '$.scoreboard.matches') AS match
     WHERE json_extract(member.value, '$.id') = ?
       AND json_extract(match.value, '$.scored') = 1 AND COALESCE(json_extract(match.value, '$.void'), 0) = 0
-      AND json_extract(match.value, '$.entries[' || member.key || '].points') = ?
+      AND (json_extract(match.value, '$.entries[' || member.key || '].foilQualified') = 1
+        OR json_extract(match.value, '$.entries[' || member.key || '].points') = ?)
+      AND json_extract(match.value, '$.entries[' || member.key || '].player') IS NOT NULL
       AND COALESCE(json_extract(match.value, '$.entries[' || member.key || '].choice.count'), 1) = 1
     ORDER BY substr(round, 1, 4) DESC, event DESC, kickoff DESC, fixture DESC`).bind(userId, fixturePointLimit * 4).all();
   return earnedCards(results);

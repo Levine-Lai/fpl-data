@@ -9,11 +9,13 @@ import { addScore, compareScore, deserializeScore, serializeScore } from './scor
 import { openSubmissions, validCiphertext } from './timelock.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import { roundOrder } from '../round-id.js';
+import scoringDemo from '../src/result-demo.js';
 import { inviteLeague, joinLeague, leagueById, leagueDirectory, leagueFor, leagueRetirementRound, leagueRoster, leagueSubmissions, newLeagueCode, retiredLeagueId } from './leagues.js';
 
 const dbNow = "CAST(unixepoch('subsec') * 1000 AS INTEGER)";
 const minute = 60_000;
 const day = minute * 1440;
+const scoringDemoOwner = '8ea007a9-f815-4d20-bb87-b636b864d781';
 const hasSubmissions = id => `(EXISTS (SELECT 1 FROM submissions WHERE round_id = ${id})
   OR EXISTS (SELECT 1 FROM league_submissions WHERE round_id = ${id} AND excluded = 0))`;
 const leaguePickCount = `CASE WHEN ls.user_id IS NULL OR ls.excluded = 1 OR ls.submitted_at >= r.deadline THEN 0
@@ -295,6 +297,10 @@ async function route(request, env, context) {
   const user = await session(request, db, pathname !== '/api/logout');
   if (!user) return failure('Sign in first', 401);
   const admin = user.id === env.ADMIN_USER_ID;
+  const canViewScoringDemo = user.id === scoringDemoOwner;
+  if (method === 'GET' && pathname === '/api/scoring-demo') {
+    return canViewScoringDemo ? json({ ...scoringDemo, now: Date.now() }) : failure('Not found', 404);
+  }
   if (method === 'GET' && pathname === '/api/account/collection') {
     return json(await accountCollection(db, user.id));
   }
@@ -338,7 +344,7 @@ async function route(request, env, context) {
       : enabled ? null : db.prepare('SELECT id, event, deadline, final FROM rounds ORDER BY deadline DESC LIMIT 18');
     const [listed, members] = await Promise.all([listing?.all(), league ? leagueRoster(db, league.id) : []]);
     const foilCards = await demoFoilsFor(user.id);
-    return json({ user: { id: user.id, name: user.name, admin, foilCards }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
+    return json({ user: { id: user.id, name: user.name, admin, foilCards, canViewScoringDemo }, rounds: listed?.results ?? [], leagues, members, leagueId: league?.id ?? 0,
       canPick: !enabled || Boolean(league?.joined && !league.retiredFrom), leaguesEnabled: enabled, now: Date.now() });
   }
   if (method === 'POST' && ['/api/leagues/preview', '/api/leagues/join'].includes(pathname)) {

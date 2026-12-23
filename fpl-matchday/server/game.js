@@ -1,7 +1,10 @@
 import { addScore, compareScore, serializeScore } from './score-math.js';
+import { roundOrder } from '../round-id.js';
 
 export const fixturePointLimit = 20;
 export const collisionBarrierStart = '2026-16';
+export const proportionalScoringStart = '2026-17';
+export const foilThreshold = 15;
 const collisionBarrierPoints = 10;
 export const collisionBonusLimit = 10;
 const quarterPointLimit = fixturePointLimit * 4;
@@ -21,7 +24,8 @@ export function validPicks(input, snapshot) {
 }
 
 export function scoreRound(snapshot, members, sealed, matchResults, roundId = '') {
-  const collisionBarrier = roundId >= collisionBarrierStart;
+  const collisionBarrier = roundOrder(roundId) >= roundOrder(collisionBarrierStart);
+  const proportional = roundOrder(roundId) >= roundOrder(proportionalScoringStart);
   const submissions = members.map(member => validPicks(sealed[member.id], snapshot));
   const totals = members.map(member => ({ id: member.id, name: member.name, sum: [0n, 1n] }));
   const matches = snapshot.fixtures.map(fixture => {
@@ -60,16 +64,18 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
           if (barrierBroken) entry.earned = points / selectors.length;
         }
         if (selectors.length > 1 && points !== 0 && divisor > 0) {
-          shares.push(collisionBarrier
+          shares.push(proportional
+            ? { ...source, divisor, awarded: points * selectors.length / divisor }
+            : collisionBarrier
             ? { ...source, awarded: points }
             : { ...source, divisor });
         }
       }
-      const shared = shares.reduce((sum, item) => sum + (item.awarded ?? item.points), 0);
-      const bonusPool = collisionBarrier ? Math.min(shared, collisionBonusLimit * 4) : shared;
+      const shared = shares.reduce((sum, item) => sum + (proportional ? item.points * item.count : item.points), 0);
+      const bonusPool = collisionBarrier && !proportional ? Math.min(shared, collisionBonusLimit * 4) : shared;
       entries.forEach((entry, index) => {
         const eligible = entry.choice?.count === 1;
-        const parts = eligible ? (collisionBarrier ? 1 : divisor) : entry.choice?.barrierBroken ? entry.choice.count : 1;
+        const parts = eligible ? (collisionBarrier && !proportional ? 1 : divisor) : entry.choice?.barrierBroken ? entry.choice.count : 1;
         if (eligible) {
           entry.bonus = bonusPool / parts;
           if (bonusPool < shared) entry.bonusCapped = true;
@@ -78,6 +84,7 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
         const limit = quarterPointLimit * parts;
         const numerator = Math.min(raw, limit);
         entry.points = numerator / parts;
+        if (proportional && eligible && numerator >= foilThreshold * 4 * parts) entry.foilQualified = true;
         if (raw > limit) entry.capped = true;
         totals[index].sum = addScore(totals[index].sum, [BigInt(numerator), BigInt(parts)]);
       });

@@ -342,7 +342,7 @@ async function loadRoundList(scope = leagueId, reuse = false) {
     else localStorage.removeItem(leaguePreference);
   } catch { /* Site preferences are optional. */ }
   state.rounds = [...listing.rounds];
-  if (!leaguesEnabled || state.rounds.length) state.rounds.push({ id: 'demo', event: 12, deadline: 0, demo: true });
+  if (state.user.canViewScoringDemo) state.rounds.push({ id: 'demo', event: 12, deadline: 0, demo: true });
   state.timeOffset = listing.now - receivedAt;
   return true;
 }
@@ -350,6 +350,10 @@ async function loadRoundList(scope = leagueId, reuse = false) {
 async function enter() {
   const requestedPicks = state.tab === 'picks';
   if (!await loadRoundList()) return;
+  if (state.user.canViewScoringDemo && params.get('demo') === 'result' && !rulesView() && !profileView() && !adminView) {
+    await openRound('demo');
+    return;
+  }
   if (profileView()) {
     render();
     refreshCollection();
@@ -1008,7 +1012,7 @@ async function openRound(id, reuse = false, fresh = null) {
   }
   let data;
   try {
-    data = id === 'demo' ? { round: (await import('./result-demo.js')).default, receivedAt: Date.now() }
+    data = id === 'demo' ? { round: await api('scoring-demo'), receivedAt: Date.now() }
       : cached || await fetchRound(id);
   } catch (error) {
     if (request !== roundRequest || token !== state.token) return;
@@ -1038,11 +1042,6 @@ async function openRound(id, reuse = false, fresh = null) {
   }
   if (request !== roundRequest || token !== state.token) return;
   pendingRound = null;
-  if (id === 'demo' && !state.user) {
-    state.user = { id: 'demo' };
-    state.rounds = [{ id: 'demo', event: round.event, demo: true, deadline: 0 }];
-    state.demo = true;
-  }
   if (id === 'demo' && state.round?.id !== 'demo') resultMode = 'league';
   state.round = round;
   state.timeOffset = round.now - receivedAt;
@@ -1372,6 +1371,7 @@ function updateScoreDetail() {
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored && !match.void ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
+  const demoFoilStatus = state.round.demoCases && entry.foilQualified ? ' <small>达到闪卡门槛</small>' : '';
   const ownBoost = match.scored && entry.choice?.boosted;
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const fullShares = shares.some(share => share.awarded !== undefined);
@@ -1383,7 +1383,7 @@ function updateScoreDetail() {
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
         `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.awarded === undefined
           ? `${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = `
-          : share.awarded < share.points ? `${score(share.points)} → `
+          : share.divisor ? `${share.count} ÷ ${share.divisor} × ${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} = `
             : share.boosted ? `${formatScore.format(share.base)} × 1.5 = ` : ''
         }<b class="score-detail-value${shareTotal ? '' : ' score-credited'}">${score(share.awarded ?? share.points / share.divisor)}</b></span></li>`
       ).join('')}${shareTotal}</ul></dd></div>`
@@ -1400,7 +1400,7 @@ function updateScoreDetail() {
   dialog.querySelector('dl').innerHTML = `
     <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value${valid && credited ? ' score-credited' : ''}">${playerPoints}</b></dd></div>
     ${collided ? collisionDetail : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
-    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}</dt><dd class="score-detail-value${points === fixturePointLimit * 4 ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
+    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}${demoFoilStatus}</dt><dd class="score-detail-value${points === fixturePointLimit * 4 ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
 }
 
 function showScoreDetail(button) {
@@ -1482,7 +1482,7 @@ function renderMatchday() {
   </div>` : '';
   const body = !result?.totals.length ? resultWaiting(state.round, true)
     : personal ? renderPlayerCards(result, self) : renderLeagueResult(result);
-  return `<div class="result-toolbar">${toggle}${state.round.demoCases ? '<p class="muted">GW16 计分测试</p>' : scoreStatus(state.round)}</div>${body}`;
+  return `<div class="result-toolbar">${toggle}${state.round.demoCases ? '<p class="muted">GW17 计分测试</p>' : scoreStatus(state.round)}</div>${body}`;
 }
 
 function roundPicker(round) {
@@ -2472,5 +2472,4 @@ if (rulesView()) loadPublishedRules().catch(() => {});
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}image-cache.js`).catch(() => {});
 }
-if (params.get('demo') === 'result') openRound('demo').catch(showError);
-else if (state.token) enter().catch(showError);
+if (state.token) enter().catch(showError);

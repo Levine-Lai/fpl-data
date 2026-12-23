@@ -132,6 +132,24 @@ test('GW16 collision fractions stay exact even with no unique pick', () => {
   assert.deepEqual(totals.map(entry => entry.exact), [['44', '3'], ['44', '3'], ['44', '3']]);
 });
 
+test('GW17 checks the unrounded card threshold and keeps GW16 eligibility separate', () => {
+  const entrants = Array.from({ length: 23 }, (_, id) => ({ id, name: String(id) }));
+  const expanded = {
+    ...snapshot,
+    players: Array.from({ length: 22 }, (_, id) => ({ id: id + 2, team: 1 })),
+  };
+  const picks = Object.fromEntries(entrants.map(({ id }) => [id, { 101: id < 2 ? 2 : id + 1 }]));
+  const results = { 101: { points: { 2: { base: 10 }, 3: { base: 14 }, 4: { base: 15 } } } };
+  const entry = scoreRound(expanded, entrants, picks, results, '2026-17').matches[0].entries;
+  assert.equal(entry[2].points, 1256 / 21);
+  assert.equal((entry[2].points / 4).toFixed(1), '15.0');
+  assert.equal(entry[2].foilQualified, undefined);
+  assert.equal(entry[3].foilQualified, true);
+  const old = scoreRound(expanded, entrants, picks, results, '2026-16').matches[0].entries;
+  assert.equal(old[3].points, 80);
+  assert.equal(old[3].foilQualified, undefined);
+});
+
 test('envelope size hides picks and envelope must target the pinned chain and post-deadline round', async () => {
   const deadline = Date.now() + 60_000;
   const round = { id: '2026-14', deadline, releaseRound: releaseAfter(deadline) };

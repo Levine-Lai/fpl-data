@@ -9,7 +9,8 @@ import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import authLion from './media/chosen-1-auth-lion.svg?raw';
 import albumRoster from './album-roster.json';
-import { ruleSections } from './rules.js';
+import { ruleFraction, ruleSections } from './rules.js';
+import { exampleMatch, examplePlayers, exampleTeams } from './rules-example.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import { roundOrder } from '../round-id.js';
 import { collisionBonusLimit, fixturePointLimit, proportionalScoringStart } from '../server/game.js';
@@ -524,7 +525,7 @@ function foilDetails(card) {
 }
 
 function foilFace(card, enlarged = false) {
-  const { player, kickoff } = card;
+  const { player, kickoff, scoreLabel } = card;
   const { name, firstName, match, event, date, framing } = foilDetails(card);
   return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
     <span class="foil-face-art" aria-hidden="true"></span>
@@ -534,7 +535,7 @@ function foilFace(card, enlarged = false) {
       ${event ? `<b>GW${safe(event)}</b>` : ''}
     </span>
     <span class="foil-face-bottom">
-      <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi></span>
+      <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>
       <span class="foil-face-meta">
         <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
         ${date ? `<time datetime="${safe(kickoff)}">${safe(date)}</time>` : ''}
@@ -1291,14 +1292,41 @@ function renderPlayerCards(result, self) {
     return [{ player, teams, fixture: match.fixture, slot, ...leagueFixtureScore(match, entry, count) }];
   });
   if (!picks.length) return '<section class="panel empty"><p>No picks this gameweek</p></section>';
-  return `<div class="personal-results">${picks.map(({ player, teams: [home, away], fixture, slot, status, points }, index) => `
-    <button type="button" class="personal-pick ${status}" data-action="result-score" data-result-fixture="${fixture}" data-slot="${slot}"
-      aria-haspopup="dialog" title="${safe(player?.fullName ?? player?.name)}">
-      <span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>
-      ${portrait(player, index < 5, 'hd')}
-      <bdi class="personal-player-name">${safe(player?.name ?? '—')}</bdi>
-      <span class="match-total"><strong><span class="sr-only">Total </span>${points === null ? '—' : score(points)}</strong></span>
-    </button>`).join('')}</div>`;
+  return `<div class="personal-results">${picks.map((pick, index) => personalPickCard(pick, index < 5)).join('')}</div>`;
+}
+
+function personalPickCard({ player, teams: [home, away], fixture, slot, status, points, example, foil }, eager) {
+  const name = `<bdi class="personal-player-name">${safe(player?.name ?? '—')}</bdi>`;
+  const total = `<span class="match-total"><strong><span class="sr-only">总分 </span>${points === null ? '—' : score(points)}</strong></span>`;
+  const art = foil ? foilFace({ player, teams: [home, away], scoreLabel: score(points) }) : `
+    <span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>
+    ${portrait(player, eager, 'hd')}`;
+  return `<button type="button" class="personal-pick ${status}${foil ? ' rules-foil-pick' : ''}" data-action="result-score"
+    data-result-fixture="${fixture}" data-slot="${slot}" ${example ? 'data-rule-example' : ''} aria-haspopup="dialog"
+    ${example ? `aria-label="查看玩家 ${slot + 1} 的 ${safe(player.name)} 得分${foil ? '，闪卡' : ''}"` : ''}
+    title="${safe(player?.fullName ?? player?.name)}">
+    ${art}${foil ? '' : example ? `<span class="rules-card-score">${name}${total}</span>` : name + total}
+  </button>`;
+}
+
+function renderRulesExample() {
+  const cards = exampleMatch.entries.map((entry, slot) => personalPickCard({
+    player: examplePlayers.find(player => player.id === entry.player), teams: exampleTeams,
+    fixture: exampleMatch.fixture, slot, example: true, foil: entry.foilQualified,
+    ...leagueFixtureScore(exampleMatch, entry, entry.choice.count),
+  }, false));
+  const haaland = exampleMatch.shares.find(share => share.player === examplePlayers[0].id);
+  return `<section class="panel rules-practice">
+    <h2>计分示例</h2>
+    <p>阿森纳 vs 曼城 · 10 人模拟。点开卡片查看得分明细。</p>
+    <div class="personal-results">${cards.join('')}</div>
+    <div class="rules-example">
+      <p><strong>哈兰德给每位独选玩家的撞选分</strong></p>
+      <div class="rule-equation">${ruleFraction('选择哈兰德的人数：'+haaland.count, '本场独选玩家人数：'+haaland.divisor)}
+        <span>× ${haaland.points / 4} = <strong>${score(haaland.awarded)}</strong></span>
+      </div>
+    </div>
+  </section>`;
 }
 
 function renderLeagueRanking(match, result) {
@@ -1352,15 +1380,17 @@ function resultScoreTrigger(fixture, slot) {
 
 function updateScoreDetail() {
   if (!openScoreDetail) return;
-  const { dialog, scope, fixture, slot, tab, mode } = openScoreDetail;
+  const { dialog, scope, fixture, slot, tab, mode, example } = openScoreDetail;
   const sameRound = state.round && roundCacheKey(state.round.id) === scope;
-  const match = sameRound && state.round.results?.matches.find(item => item.fixture === fixture);
+  const match = example ? (rulesView() ? exampleMatch : null)
+    : sameRound && state.round.results?.matches.find(item => item.fixture === fixture);
   const entry = match?.entries[slot];
-  if (state.tab !== tab || (tab === 'results' && resultMode !== mode) || !entry || entry.player == null) {
+  if ((!example && (state.tab !== tab || (tab === 'results' && resultMode !== mode))) || !entry || entry.player == null) {
     dialog.close();
     return;
   }
-  const player = playerFor(entry.player);
+  const findPlayer = example ? id => examplePlayers.find(player => player.id === id) : playerFor;
+  const player = findPlayer(entry.player);
   const samePick = match.entries.filter(item => item.player === entry.player);
   const count = samePick.length;
   const { status, points } = leagueFixtureScore(match, entry, count);
@@ -1371,8 +1401,8 @@ function updateScoreDetail() {
   const otherSelectors = collided ? samePick.filter(item => item !== entry)
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored && !match.void ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
-  const demoFoilStatus = state.round.demoCases && entry.foilQualified ? ' <small>达到闪卡门槛</small>' : '';
-  const legacyMaximum = roundOrder(state.round.id) < roundOrder(proportionalScoringStart) && points === fixturePointLimit * 4;
+  const demoFoilStatus = (example || state.round.demoCases) && entry.foilQualified ? ' <small>达到闪卡门槛</small>' : '';
+  const legacyMaximum = !example && roundOrder(state.round.id) < roundOrder(proportionalScoringStart) && points === fixturePointLimit * 4;
   const ownBoost = match.scored && entry.choice?.boosted;
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const fullShares = shares.some(share => share.awarded !== undefined);
@@ -1382,7 +1412,7 @@ function updateScoreDetail() {
     : '';
   const sharedPoints = shares.length
     ? `<div class="score-detail-shares"><dt>撞选得分</dt><dd><ul>${shares.map(share =>
-        `<li><bdi>${safe(playerFor(share.player)?.name ?? '—')}</bdi><span>${share.awarded === undefined
+        `<li><bdi>${safe(findPlayer(share.player)?.name ?? '—')}</bdi><span>${share.awarded === undefined
           ? `${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} ÷ ${share.divisor} = `
           : share.divisor ? `${share.count} ÷ ${share.divisor} × ${share.boosted ? `(${formatScore.format(share.base)} × 1.5)` : score(share.points)} = `
             : share.boosted ? `${formatScore.format(share.base)} × 1.5 = ` : ''
@@ -1408,13 +1438,14 @@ function showScoreDetail(button) {
   if (openScoreDetail) return;
   const fixture = Number(button.closest('[data-result-fixture]')?.dataset.resultFixture);
   const slot = Number(button.dataset.slot);
+  const example = button.hasAttribute('data-rule-example');
   const dialog = document.createElement('dialog');
   dialog.className = 'panel admin-dialog score-detail';
   dialog.setAttribute('aria-labelledby', 'score-detail-name');
   dialog.innerHTML = `<header class="score-detail-head"><div><h2 id="score-detail-name"></h2><p class="score-detail-owner muted"></p></div>
     <form method="dialog"><button type="submit" class="plain" aria-label="关闭" autofocus>×</button></form></header><dl></dl>`;
-  const scope = roundCacheKey(state.round.id);
-  openScoreDetail = { dialog, scope, fixture, slot, tab: state.tab, mode: resultMode };
+  const scope = example ? null : roundCacheKey(state.round.id);
+  openScoreDetail = { dialog, scope, fixture, slot, tab: state.tab, mode: resultMode, example };
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
@@ -1423,7 +1454,9 @@ function showScoreDetail(button) {
   dialog.addEventListener('close', () => {
     openScoreDetail = null;
     dialog.remove();
-    if (state.round && roundCacheKey(state.round.id) === scope) {
+    if (example && rulesView()) {
+      root.querySelector(`[data-rule-example][data-slot="${slot}"]`)?.focus({ preventScroll: true });
+    } else if (state.round && roundCacheKey(state.round.id) === scope) {
       resultScoreTrigger(fixture, slot)?.focus({ preventScroll: true });
     }
   }, { once: true });
@@ -1521,6 +1554,7 @@ function render() {
     root.innerHTML = `${siteHeader()}<main class="site-main rules-main" lang="zh-CN">
       <h1 id="rules-heading" tabindex="-1">游戏规则</h1>
       <div class="panel rules-panel">${ruleSections(publishedRules.text, safe)}</div>
+      ${renderRulesExample()}
     </main>`;
     return;
   }
@@ -2348,6 +2382,7 @@ mobile.addEventListener('change', () => {
 });
 
 window.addEventListener('hashchange', async event => {
+  if (openScoreDetail?.example && !rulesView()) openScoreDetail.dialog.close();
   if (rulesView() || profileView()) discardPickChange();
   const oldHash = new URL(event.oldURL).hash;
   const exitingProfile = oldHash.startsWith('#profile') && !profileView();

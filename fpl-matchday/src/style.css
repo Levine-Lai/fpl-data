@@ -470,11 +470,32 @@ input::placeholder { color: var(--color-muted); }
 .rules-main h1:focus { outline: none; }
 .rules-panel { display: grid; gap: var(--space-xl); padding: clamp(1rem, 3vw, 2rem); }
 .rules-panel h2 { margin-bottom: var(--space-sm); }
-.rules-panel ul { margin: 0; padding-inline-start: 1.35em; }
+.rules-panel :is(ol, ul) { margin: 0; padding-inline-start: 1.35em; }
 .rules-panel li + li { margin-top: var(--space-xs); }
 .rules-panel p + :is(p, ul), .rules-panel ul + p:not(.rules-example) { margin-top: var(--space-sm); }
-.rules-panel mark { color: inherit; background: var(--color-gk); padding-inline: .1em; border-radius: .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rules-panel mark { color: inherit; background: var(--color-gk); padding-inline: .1em; border-radius: .15em; font-weight: 850; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rules-example { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--radius-sm); background: var(--color-paper); }
+.rule-equation, .rules-panel .rule-equation mark { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; }
+.rule-equation { margin-block: var(--space-sm); }
+.rules-panel .rule-equation mark { justify-content: center; padding: .4em .55em; max-width: 100%; }
+.rule-fraction { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; line-height: 1.35; }
+.rule-fraction > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .35em .15em; }
+.rule-fraction > span:last-child { padding: .15em .35em 0; }
+.rules-practice { margin-top: var(--space-lg); padding: clamp(1rem, 3vw, 2rem); }
+.rules-practice > p { margin-block: var(--space-xs) var(--space-md); }
+.rules-practice .personal-results { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-sm); }
+.rules-practice .personal-pick { grid-template-rows: auto 1fr auto; text-align: center; }
+.rules-practice .personal-pick > .player-photo { width: min(95%, 110px); }
+.rules-practice .rules-foil-pick { display: block; align-self: stretch; border: 0; background: transparent; }
+.rules-foil-pick .foil-face { height: 100%; }
+.rules-foil-total { float: inline-end; font-size: 10cqw; letter-spacing: normal; }
+.rules-card-score { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; border-top: 3px solid var(--pick-accent); }
+.rules-card-score .personal-player-name { border: 0; }
+.rules-card-score .match-total { display: grid; align-items: center; font-size: inherit; }
+@media (max-width: 760px) {
+  .rules-practice .personal-results { grid-template-columns: repeat(auto-fit, minmax(min(7.2rem, 100%), 1fr)); }
+  .rules-card-score { font-size: .8rem; }
+}
 .empty { text-align: center; padding: var(--space-3xl) var(--space-lg); }
 .empty-small { padding: var(--space-md); }
 .error-notice, .form-message { color: var(--color-error); font-size: var(--text-small); }

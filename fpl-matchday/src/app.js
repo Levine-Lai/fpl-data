@@ -1315,8 +1315,9 @@ function renderRulesExample() {
     <h2>示例</h2>
     <div class="personal-results">${cards.join('')}</div>
     <div class="rules-example">
+      <p class="rule-equation-title">哈兰德撞选分计算：</p>
       <div class="rule-equation">${ruleFraction('选择哈兰德的人数：'+haaland.count, '本场独选玩家人数：'+haaland.divisor)}
-        <span>× ${haaland.points / 4} = ${score(haaland.awarded)}</span>
+        <span>× 哈兰德实际分数：${haaland.points / 4} = ${score(haaland.awarded)}</span>
       </div>
     </div>
   </section>`;

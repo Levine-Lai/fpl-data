@@ -474,6 +474,7 @@ input::placeholder { color: var(--color-muted); }
 .rules-panel mark { color: inherit; background: var(--color-gk); padding-inline: .1em; border-radius: .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rules-example { margin-top: var(--space-md); padding: var(--space-md); border-radius: var(--radius-sm); background: var(--color-paper); }
 .rule-equation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15em .45em; margin-block: var(--space-sm); text-align: center; }
+.rule-equation-title { text-align: center; }
 .rule-fraction { display: inline-grid; text-align: center; }
 .rule-fraction > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .35em .12em; }
 .rule-fraction > span:last-child { padding: .12em .35em 0; }

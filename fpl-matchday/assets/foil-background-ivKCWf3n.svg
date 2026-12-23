@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700" viewBox="0 0 500 700">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="9.57" y1="-6.45" x2="490.43" y2="706.45">
+      <stop offset="0" stop-color="#fff9ff"/>
+      <stop offset=".14" stop-color="#ffbad7"/>
+      <stop offset=".32" stop-color="#9d76c1"/>
+      <stop offset=".47" stop-color="#302347"/>
+      <stop offset=".63" stop-color="#fc487d"/>
+      <stop offset=".79" stop-color="#ffecc2"/>
+      <stop offset=".88" stop-color="#ff99c3"/>
+      <stop offset="1" stop-color="#49346f"/>
+    </linearGradient>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="58.73" y1="-25.39" x2="441.27" y2="725.39">
+      <stop offset="0" stop-color="#1b1237"/>
+      <stop offset=".47" stop-color="#4f1c50"/>
+      <stop offset=".89" stop-color="#0d0b22"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+        gradientTransform="translate(279.64 280.6) scale(238.65 359.21)">
+      <stop offset="0" stop-color="#ac50ce" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#ac50ce" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="diagonal" gradientUnits="userSpaceOnUse" x1="-82.23" y1="134.25" x2="582.23" y2="565.75">
+      <stop offset=".14" stop-color="#ffbad7" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#ffbad7" stop-opacity=".8"/>
+      <stop offset=".49" stop-color="#fff0cd" stop-opacity=".8784"/>
+      <stop offset=".67" stop-color="#fc487d" stop-opacity=".7686"/>
+      <stop offset=".93" stop-color="#fc487d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lines" gradientUnits="userSpaceOnUse" spreadMethod="repeat"
+        x1="72.98" y1="-29.63" x2="75.76" y2="-23.65">
+      <stop offset=".8485" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".9091" stop-color="#fff" stop-opacity=".1098"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".1098"/>
+    </linearGradient>
+    <clipPath id="inside">
+      <rect x="3" y="3" width="494" height="694" rx="22"/>
+    </clipPath>
+  </defs>
+  <rect width="500" height="700" rx="25" fill="url(#edge)"/>
+  <g clip-path="url(#inside)">
+    <rect width="500" height="700" fill="url(#base)"/>
+    <rect width="500" height="700" fill="url(#glow)"/>
+    <path d="M3 305.93 497 61.30 497 234.80 3 516.56Z" fill="url(#diagonal)"/>
+    <path d="M3 266.72 497 44.64 497 454.10 3 544.32Z" fill="url(#lines)"/>
+  </g>
+  <rect x="11.5" y="11.5" width="477" height="677" rx="19.5" fill="none"
+      stroke="#fff" stroke-opacity=".25" stroke-width=".75"/>
+</svg>

@@ -1,11 +1,11 @@
-export function ruleQuotient(numerator, denominator) {
-  return `<span class="rule-quotient">(${numerator} / ${denominator})</span>`;
+export function ruleFraction(numerator, denominator) {
+  return `<span class="rule-fraction"><span>${numerator}</span><span class="sr-only">除以</span><span>${denominator}</span></span>`;
 }
 
 export function ruleSections(text, escape) {
   const inline = line => escape(line)
     .replace(/(?:\*\*撞选该球员的人数 ÷ 本场独选玩家人数 × 该撞选球员有效得分\*\*|\{\{撞选公式\}\})(。?)/g,
-      (_, punctuation) => `<span class="rule-equation">${ruleQuotient('撞选该球员的人数', '本场独选玩家人数')} <span>× 该撞选球员有效得分${punctuation}</span></span>`)
+      (_, punctuation) => `<span class="rule-equation">${ruleFraction('撞选该球员的人数', '本场独选玩家人数')} <span>× 该撞选球员有效得分${punctuation}</span></span>`)
     .replace(/==(.+?)==/g, '<mark>$1</mark>')
     .replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
   const sections = [];

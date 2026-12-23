@@ -1300,7 +1300,7 @@ function personalPickCard({ player, teams: [home, away], fixture, slot, status, 
     data-result-fixture="${fixture}" data-slot="${slot}" ${owner ? 'data-rule-example' : ''} aria-haspopup="dialog"
     ${owner ? `aria-label="查看${safe(owner)} 的 ${safe(player.name)} 得分${foil ? '，闪卡' : ''}"` : ''}
     title="${safe(player?.fullName ?? player?.name)}">
-    ${header}${art}${foil ? '' : name + total}
+    ${foil ? art : header + art + name + total}
   </button>`;
 }
 
@@ -1312,7 +1312,7 @@ function renderRulesExample() {
   }, false));
   const haaland = exampleMatch.shares.find(share => share.player === examplePlayers[0].id);
   return `<section class="panel rules-practice">
-    <h2>阿森纳曼城</h2>
+    <h2>示例</h2>
     <div class="personal-results">${cards.join('')}</div>
     <div class="rules-example">
       <div class="rule-equation">${ruleFraction('选择哈兰德的人数：'+haaland.count, '本场独选玩家人数：'+haaland.divisor)}

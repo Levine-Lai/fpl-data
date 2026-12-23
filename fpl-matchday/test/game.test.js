@@ -150,6 +150,18 @@ test('GW17 checks the unrounded card threshold and keeps GW16 eligibility separa
   assert.equal(old[3].foilQualified, undefined);
 });
 
+test('GW17 records full fixture scores above 20 for both unique and collided picks', () => {
+  const picks = { a: { 101: 2 }, b: { 101: 2 }, c: { 101: 3 } };
+  const results = { 101: { points: { 2: { base: 50 }, 3: { base: 1 } } } };
+  const current = scoreRound(snapshot, members, picks, results, '2026-17');
+  assert.deepEqual(current.matches[0].entries.map(entry => entry.points / 4), [25, 25, 101]);
+  assert.deepEqual(current.matches[0].entries.map(entry => Boolean(entry.foilQualified)), [false, false, true]);
+  assert.equal(current.matches[0].entries.some(entry => entry.capped), false);
+  assert.equal(current.totals[0].points / 4, 101);
+  const prior = scoreRound(snapshot, members, picks, results, '2026-16');
+  assert.deepEqual(prior.matches[0].entries.map(entry => entry.points / 4), [20, 20, 11]);
+});
+
 test('envelope size hides picks and envelope must target the pinned chain and post-deadline round', async () => {
   const deadline = Date.now() + 60_000;
   const round = { id: '2026-14', deadline, releaseRound: releaseAfter(deadline) };

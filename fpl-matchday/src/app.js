@@ -12,7 +12,7 @@ import albumRoster from './album-roster.json';
 import { ruleSections } from './rules.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
 import { roundOrder } from '../round-id.js';
-import { collisionBonusLimit, fixturePointLimit } from '../server/game.js';
+import { collisionBonusLimit, fixturePointLimit, proportionalScoringStart } from '../server/game.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -1372,6 +1372,7 @@ function updateScoreDetail() {
     .map(item => `<bdi>${safe(item.name)}</bdi>`).join('、') : '';
   const playerPoints = match.scored && !match.void ? score(entry.choice?.points ?? entry.earned ?? 0) : '—';
   const demoFoilStatus = state.round.demoCases && entry.foilQualified ? ' <small>达到闪卡门槛</small>' : '';
+  const legacyMaximum = roundOrder(state.round.id) < roundOrder(proportionalScoringStart) && points === fixturePointLimit * 4;
   const ownBoost = match.scored && entry.choice?.boosted;
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const fullShares = shares.some(share => share.awarded !== undefined);
@@ -1400,7 +1401,7 @@ function updateScoreDetail() {
   dialog.querySelector('dl').innerHTML = `
     <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value${valid && credited ? ' score-credited' : ''}">${playerPoints}</b></dd></div>
     ${collided ? collisionDetail : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
-    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}${demoFoilStatus}</dt><dd class="score-detail-value${points === fixturePointLimit * 4 ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
+    <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}${demoFoilStatus}</dt><dd class="score-detail-value${entry.foilQualified || legacyMaximum ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
 }
 
 function showScoreDetail(button) {

@@ -82,10 +82,10 @@ export function scoreRound(snapshot, members, sealed, matchResults, roundId = ''
         }
         const raw = entry.choice?.barrierBroken ? entry.choice.points : entry.earned * parts + (eligible ? bonusPool : 0);
         const limit = quarterPointLimit * parts;
-        const numerator = Math.min(raw, limit);
+        const numerator = proportional ? raw : Math.min(raw, limit);
         entry.points = numerator / parts;
         if (proportional && eligible && numerator >= foilThreshold * 4 * parts) entry.foilQualified = true;
-        if (raw > limit) entry.capped = true;
+        if (numerator < raw) entry.capped = true;
         totals[index].sum = addScore(totals[index].sum, [BigInt(numerator), BigInt(parts)]);
       });
     }

@@ -683,7 +683,7 @@ function renderProfile() {
   </main>`;
 }
 
-let foilImage = null;
+let foilExport = null;
 function foilImageSource(blob) {
   // A plain image URL lets the browser offer its native image actions.
   return new Promise((resolve, reject) => {
@@ -694,36 +694,53 @@ function foilImageSource(blob) {
   });
 }
 
-async function openFoil(id) {
-  const card = profileFoils().find(card => card.id === id);
+async function renderFoilExport(card, visibleSource) {
+  const sources = portraitSources(card.player, card.event ? 'foil' : 'hd');
+  const { makeFoilImage } = await import('./foil-image.js');
+  const blob = await makeFoilImage(foilDetails(card),
+    [visibleSource || sources.image, sources.fallback, anonymousPhoto], brandLogo, crestSheet);
+  const image = new Image(1080, 1512);
+  image.className = 'foil-save-image';
+  image.alt = '';
+  image.src = await foilImageSource(blob);
+  await image.decode();
+  return image;
+}
+
+async function openFoil(button) {
+  const card = profileFoils().find(card => card.id === button.dataset.id);
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
-  const image = Symbol();
-  foilImage = image;
   const preview = dialog.querySelector('.foil-preview');
-  const status = document.createElement('span');
-  status.className = 'foil-save-state';
-  status.setAttribute('role', 'status');
+  const face = button.querySelector('.foil-face').cloneNode(true);
+  const photo = face.querySelector('.player-photo img');
+  photo.loading = 'eager';
+  photo.fetchPriority = 'high';
+  const glint = document.createElement('span');
+  glint.className = 'foil-glint';
+  glint.setAttribute('aria-hidden', 'true');
+  preview.replaceChildren(face, glint);
   dialog.setAttribute('aria-label', `${card.name} 闪卡`);
-  preview.replaceChildren(status);
-  status.textContent = '正在生成图片…';
   dialog.showModal();
-  dialog.addEventListener('close', () => {
-    if (foilImage === image) foilImage = null;
-  }, { once: true });
-  const sources = portraitSources(card.player, card.event ? 'foil' : 'hd');
+
+  const active = () => dialog.isConnected && dialog.open && preview.contains(face);
+  const cached = foilExport?.id === card.id ? foilExport : null;
+  if (cached?.image) preview.prepend(cached.image);
+  if (!photo.complete || !photo.naturalWidth) await photo.decode().catch(() => {});
+  if (!active()) return;
+  glint.classList.add('foil-glint-active');
+  // Let the browser paint the card and finish the sweep before composing the PNG.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await Promise.allSettled(glint.getAnimations().map(animation => animation.finished));
+  if (!active() || cached?.image?.parentNode === preview) return;
+
+  const entry = cached ?? { id: card.id, promise: renderFoilExport(card, photo.currentSrc) };
+  foilExport = entry;
   try {
-    const { makeFoilImage } = await import('./foil-image.js');
-    const blob = await makeFoilImage(foilDetails(card), [sources.image, sources.fallback, anonymousPhoto], brandLogo, crestSheet);
-    if (foilImage !== image || !dialog.open) return;
-    const rendered = new Image(1080, 1512);
-    rendered.alt = `${card.name} 闪卡`;
-    rendered.src = await foilImageSource(blob);
-    await rendered.decode();
-    if (foilImage !== image || !dialog.open) return;
-    preview.replaceChildren(rendered);
+    entry.image = await entry.promise;
+    if (active()) preview.prepend(entry.image);
   } catch {
-    if (foilImage === image && dialog.open) status.textContent = '图片生成失败，请重新打开闪卡';
+    if (foilExport === entry) foilExport = null;
   }
 }
 
@@ -1546,7 +1563,7 @@ function renderPickProgress(round) {
 }
 
 function render() {
-  foilImage = null;
+  foilExport = null;
   if (rulesView()) {
     root.innerHTML = `${siteHeader()}<main class="site-main rules-main" lang="zh-CN">
       <h1 id="rules-heading" tabindex="-1">游戏规则</h1>
@@ -2242,7 +2259,7 @@ root.addEventListener('click', async event => {
   } else if (action === 'password-cancel') {
     button.closest('dialog').close();
   } else if (action === 'foil-open') {
-    openFoil(id);
+    openFoil(button);
   } else if (action === 'collection-retry') {
     refreshCollection();
     if (profileMember()) render();

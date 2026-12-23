@@ -508,14 +508,20 @@ function leagueControls(round) {
   </dialog>`;
 }
 
-function foilFace(card, enlarged = false) {
+function foilDetails(card) {
   const { player, club, teams, event, kickoff, dateLabel } = card;
   const name = player.name || player.fullName || '';
   const fullName = player.fullName?.trim();
   const firstName = fullName?.endsWith(` ${name}`) ? fullName.slice(0, -name.length).trimEnd() : '';
   const match = teams?.every(Boolean) && teams.length ? teams : [club];
   const framing = event ? foilPortraitIndex.framing[player.code] : null;
+  const date = kickoff ? dateLabel ?? foilDate.format(new Date(kickoff)) : '';
+  return { name, firstName, match, event, date, framing };
+}
 
+function foilFace(card, enlarged = false) {
+  const { player, kickoff } = card;
+  const { name, firstName, match, event, date, framing } = foilDetails(card);
   return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
     <span class="foil-face-art" aria-hidden="true"></span>
     ${portrait(player, enlarged, event ? 'foil' : 'hd')}
@@ -527,7 +533,7 @@ function foilFace(card, enlarged = false) {
       <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi></span>
       <span class="foil-face-meta">
         <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
-        ${kickoff ? `<time datetime="${safe(kickoff)}">${safe(dateLabel ?? foilDate.format(new Date(kickoff)))}</time>` : ''}
+        ${date ? `<time datetime="${safe(kickoff)}">${safe(date)}</time>` : ''}
       </span>
     </span>
   </span>`;
@@ -553,7 +559,8 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
   const clubs = [...teams.values()].map(club => {
     const prizes = cards.filter(card => card.club.code === club.code);
     const owned = new Set(prizes.map(card => card.player.code));
-    const players = (activeTeams.has(club.code) ? playersByTeam.get(club.id) ?? [] : []).toSorted((a, b) => a.name.localeCompare(b.name));
+    const players = (activeTeams.has(club.code) ? playersByTeam.get(club.id) ?? [] : [])
+      .toSorted((a, b) => (b.ownership ?? 0) - (a.ownership ?? 0) || a.name.localeCompare(b.name));
     const art = new Set(roster.season === 2026 ? albumRoster.find(team => team.code === club.code)?.players.filter(player => player.art).map(player => player.code) : []);
     return { ...club, prizes, count: owned.size, total: new Set([...owned, ...players.map(player => player.code)]).size,
       remaining: players.filter(player => !owned.has(player.code)).map(player => ({ ...player, art: art.has(player.code) })) };
@@ -562,9 +569,9 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
   const selected = clubs.find(club => club.code === Number(clubCode)) ?? clubs[0];
   const collectedClubs = clubs.filter(club => club.count > 0).length;
   return `<div class="album-overview">
-      <div>已收集球队<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
+      <div>已点亮球队<span><b>${collectedClubs}</b> / ${clubs.length} 支球队</span></div>
       <div>已收集球星卡<span><b>${cards.length}</b></span></div>
-      <progress class="album-progress" aria-label="球队收集进度" value="${collectedClubs}" max="${clubs.length}"></progress>
+      <progress class="album-progress" aria-label="球队点亮进度" value="${collectedClubs}" max="${clubs.length}"></progress>
     </div>
     <nav class="album-clubs" aria-label="球队">${clubs.map(club => `
       <a class="panel album-club${club.count ? '' : ' album-locked'}" href="${albumPath}/${club.code}" aria-label="${safe(club.name)} ${club.count}/${club.total}" title="${safe(club.name)}"${selected === club ? ' aria-current="page"' : ''}>
@@ -634,6 +641,10 @@ function foilDialog() {
   return `<dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
     <div class="foil-preview"></div>
     <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
+    <div class="foil-actions">
+      <span class="foil-save-state" role="status"></span>
+      <a class="primary foil-save" hidden>保存图片</a>
+    </div>
   </dialog>`;
 }
 
@@ -667,13 +678,51 @@ function renderProfile() {
   </main>`;
 }
 
-function openFoil(id) {
+let foilImage = null;
+function clearFoilImage() {
+  if (foilImage?.url) URL.revokeObjectURL(foilImage.url);
+  foilImage = null;
+}
+
+async function openFoil(id) {
   const card = profileFoils().find(card => card.id === id);
   const dialog = root.querySelector('#foil-dialog');
   if (!card || !dialog || dialog.open) return;
+  clearFoilImage();
+  const image = {};
+  foilImage = image;
+  const preview = dialog.querySelector('.foil-preview');
+  const saveLink = dialog.querySelector('.foil-save');
+  const status = dialog.querySelector('.foil-save-state');
   dialog.setAttribute('aria-label', `${card.name} 闪卡`);
-  dialog.querySelector('.foil-preview').innerHTML = foilFace(card, true);
+  preview.innerHTML = foilFace(card, true);
+  saveLink.hidden = true;
+  saveLink.removeAttribute('href');
+  status.textContent = '正在生成图片…';
   dialog.showModal();
+  dialog.addEventListener('close', () => {
+    if (foilImage === image) clearFoilImage();
+  }, { once: true });
+  const photo = preview.querySelector('.player-photo img');
+  const sources = [photo.src, photo.dataset.standardSrc, anonymousPhoto];
+  try {
+    const { makeFoilImage } = await import('./foil-image.js');
+    const blob = await makeFoilImage(foilDetails(card), sources, preview.querySelector('.foil-face-top img'), crestSheet);
+    if (foilImage !== image || !dialog.open) return;
+    image.url = URL.createObjectURL(blob);
+    const rendered = new Image(1080, 1512);
+    rendered.alt = `${card.name} 闪卡`;
+    rendered.src = image.url;
+    await rendered.decode();
+    if (foilImage !== image || !dialog.open) return;
+    preview.replaceChildren(rendered);
+    saveLink.href = image.url;
+    saveLink.download = `Chosen-1-${card.name}-${card.id}`.replace(/[\\/:*?"<>|]/g, '-') + '.png';
+    saveLink.hidden = false;
+    status.textContent = '';
+  } catch {
+    if (foilImage === image && dialog.open) status.textContent = '图片生成失败，请重新打开闪卡';
+  }
 }
 
 async function submitPasswordChange(form) {
@@ -1466,6 +1515,7 @@ function renderPickProgress(round) {
 }
 
 function render() {
+  clearFoilImage();
   if (rulesView()) {
     root.innerHTML = `${siteHeader()}<main class="site-main rules-main" lang="zh-CN">
       <h1 id="rules-heading" tabindex="-1">游戏规则</h1>
@@ -1485,21 +1535,6 @@ function render() {
     <nav class="game-tabs" aria-label="Game views">${gameTab('picks', 'Pick', !canPick || cutoffPassed)}${gameTab('results', 'Result')}${gameTab('standing', 'Standing')}</nav>
     ${roundPicker(round)}
     ${!pendingRound && state.tab === 'picks' ? renderPickProgress(round) : ''}
-    ${!pendingRound && canPick && !cutoffPassed && state.tab === 'picks' && round.snapshot.fixtures.length ? `
-      <div class="random-picks">
-        <button type="button" class="random-pick-button" data-action="random-all" aria-haspopup="dialog" ${state.busy ? 'disabled' : ''}>随机全选</button>
-        <button type="button" class="random-pick-button" data-action="random-fill" aria-haspopup="dialog" ${state.busy || !unpickedFixtures(round).length ? 'disabled' : ''}>随机补全</button>
-        <span id="random-picks-status" role="status"></span>
-      </div>
-      <dialog class="panel admin-dialog" id="random-picks-dialog" aria-labelledby="random-picks-title" aria-describedby="random-picks-description">
-        <h2 id="random-picks-title"></h2>
-        <p id="random-picks-description"></p>
-        <form method="dialog" class="admin-dialog-actions">
-          <button type="submit" class="plain" autofocus>取消</button>
-          <button type="button" class="plain" data-action="random-confirm">确认</button>
-          <button type="button" class="primary" data-action="random-confirm" data-save="true">确认并保存</button>
-        </form>
-      </dialog>` : ''}
     <div class="gameweek-content">${pendingRound ? `<section class="panel empty" role="status">${loadingIndicator(`Loading GW${round.event}…`)}</section>` : state.tab === 'picks' ? renderPicks() : state.tab === 'standing' ? `<div id="standing-content">${renderTable()}</div>` : `<div id="result-content">${renderMatchday()}</div>`}</div>
   </div>` : `${leagueControls(round)}${leaguesEnabled && !leagueId ? '' : '<section class="panel empty"><p>Fixtures pending</p><button class="plain" type="button" data-action="refresh">Refresh</button></section>'}`}</main>`;
 }
@@ -1551,7 +1586,6 @@ const selectionFor = fixture => {
   return pendingPick(fixture) ? edit?.player ?? edit : state.picks[fixture] ?? null;
 };
 const previewedPick = fixture => pendingNewPick(fixture) || state.pickEdits[fixture]?.player !== undefined;
-const unpickedFixtures = round => round.snapshot.fixtures.filter(fixture => selectionFor(fixture.id) == null);
 
 function discardPickChange() {
   if (!pendingPick(state.editor) || previewedPick(state.editor)) return false;
@@ -1580,8 +1614,6 @@ function syncPickHighlights() {
   for (const button of root.querySelectorAll('.fixture')) {
     button.classList.toggle('pending-pick', previewedPick(Number(button.dataset.id)));
   }
-  const fill = root.querySelector('[data-action="random-fill"]');
-  if (fill) fill.disabled = state.busy || !unpickedFixtures(state.round).length;
 }
 
 function updateSelection() {
@@ -1641,17 +1673,17 @@ async function submitWithReceipt(path, submission) {
   }
 }
 
-async function save(next, { fixtureId = null, fixtures = null } = {}) {
+async function save(next, fixtureId) {
   if (state.busy || pendingRound || !canPick || state.round.cutoffPassed) return;
   const round = state.round;
   const token = state.token;
-  const bulk = fixtureId === null;
   if (round.deadline <= clock()) {
-    const status = root.querySelector(bulk ? '#random-picks-status' : '#save-message');
+    const status = root.querySelector('#save-message');
     if (status) status.textContent = '本轮选人已截止。';
     return;
   }
-  const affected = fixtures ?? (bulk ? round.snapshot.fixtures : round.snapshot.fixtures.filter(fixture => fixture.id === fixtureId));
+  const fixture = round.snapshot.fixtures.find(item => item.id === fixtureId);
+  if (!fixture) return;
   state.busy = true;
   clearTimeout(prepareTimer);
   state.message = '';
@@ -1661,18 +1693,13 @@ async function save(next, { fixtureId = null, fixtures = null } = {}) {
   const draftKey = keyFor();
   const cacheKey = roundCacheKey(round.id);
   warmRounds.delete(cacheKey);
-  const roundControls = root.querySelectorAll(':is(.round-navigation, .league-actions, .random-picks) :is(select, button):enabled, [data-action="random-pick"]:enabled');
+  const roundControls = root.querySelectorAll(':is(.round-navigation, .league-actions) :is(select, button):enabled, [data-action="random-pick"]:enabled');
   for (const control of roundControls) control.disabled = true;
   const updateFooter = () => {
     const fixture = round.snapshot.fixtures.find(item => item.id === state.editor);
     const footer = root.querySelector('#save')?.closest('.editor-footer');
     if (fixture && footer) footer.outerHTML = editorFooter(fixture);
   };
-  const announce = message => {
-    const status = root.querySelector('#random-picks-status');
-    if (status) status.textContent = message;
-  };
-  announce(bulk ? '正在保存…' : '');
   updateFooter();
   try {
     const sealed = await prepareSubmission(next);
@@ -1680,10 +1707,8 @@ async function save(next, { fixtureId = null, fixtures = null } = {}) {
     try { localStorage.removeItem(draftKey); } catch { /* The encrypted copy is already saved. */ }
     if (state.token !== token || state.round?.id !== round.id) return;
     state.picks = next;
-    for (const fixture of affected) {
-      delete state.pickEdits[fixture.id];
-      storePickEdit(round, fixture.id);
-    }
+    delete state.pickEdits[fixtureId];
+    storePickEdit(round, fixtureId);
     state.round.receipt = { ...receipt, private_draft: sealed.privateDraft };
     const receivedAt = Date.now();
     state.round.now = receivedAt + state.timeOffset;
@@ -1691,14 +1716,9 @@ async function save(next, { fixtureId = null, fixtures = null } = {}) {
     rememberPickSnapshot({ round: state.round, receivedAt });
     state.draftKnown = true;
     state.message = '';
-    if (bulk) {
-      root.querySelector('.editor-alert')?.remove();
-      announce(`已保存 ${pickCount} 场选人`);
-    }
   } catch (error) {
     if (state.token === token && state.round?.id === round.id) {
-      if (bulk) announce(error.message);
-      else state.message = error.message;
+      state.message = error.message;
     }
   } finally {
     state.busy = false;
@@ -1707,12 +1727,10 @@ async function save(next, { fixtureId = null, fixtures = null } = {}) {
       updateFooter();
       const progress = root.querySelector('.pick-progress');
       if (progress) progress.outerHTML = renderPickProgress(round);
-      for (const fixture of affected) {
-        const button = root.querySelector(`.fixture[data-id="${fixture.id}"]`);
-        if (button) {
-          button.classList.toggle('picked', Boolean(state.picks[fixture.id]));
-          button.setAttribute('aria-label', fixtureLabel(fixture));
-        }
+      const button = root.querySelector(`.fixture[data-id="${fixtureId}"]`);
+      if (button) {
+        button.classList.toggle('picked', Boolean(state.picks[fixtureId]));
+        button.setAttribute('aria-label', fixtureLabel(fixture));
       }
       syncPickHighlights();
       prefetchRoundNeighbors(round.id);
@@ -2269,53 +2287,10 @@ root.addEventListener('click', async event => {
     root.querySelector('#player-list').innerHTML = playerButtons(fixture);
     editSelection(player);
     root.querySelector('.player.selected')?.scrollIntoView({ block: 'nearest' });
-  } else if (action === 'random-all' || action === 'random-fill') {
-    const fill = action === 'random-fill';
-    const status = root.querySelector('#random-picks-status');
-    status.textContent = '';
-    if (fill && state.round.receipt && !state.draftKnown) {
-      status.textContent = '当前阵容无法读取，暂时无法随机补全。';
-      return;
-    }
-    const remaining = unpickedFixtures(state.round).length;
-    if (fill && !remaining) return;
-    const dialog = root.querySelector('#random-picks-dialog');
-    dialog.dataset.mode = action;
-    dialog.querySelector('#random-picks-title').textContent = button.textContent;
-    dialog.querySelector('#random-picks-description').textContent = fill
-      ? `还剩 ${remaining} 场没选。只为这些比赛随机选人。「确认」只暂选，「确认并保存」才会提交。`
-      : '每场重新随机选一名球员。「确认」只暂选，「确认并保存」才会替换已保存的阵容。';
-    dialog.showModal();
-  } else if (action === 'random-confirm') {
-    const dialog = button.closest('dialog');
-    const fill = dialog.dataset.mode === 'random-fill';
-    const shouldSave = button.dataset.save === 'true';
-    const fixtures = !fill ? state.round.snapshot.fixtures : shouldSave
-      ? state.round.snapshot.fixtures.filter(fixture => state.picks[fixture.id] == null || selectionFor(fixture.id) == null)
-      : unpickedFixtures(state.round);
-    const choices = fixtures.map(fixture => [fixture.id, (fill ? selectionFor(fixture.id) : null) ?? randomPlayer(fixture)]);
-    dialog.close();
-    if (!choices.length || choices.some(([, player]) => player === undefined)) {
-      root.querySelector('#random-picks-status').textContent = '有比赛暂无可选球员，无法保存随机选人。';
-      return;
-    }
-    if (shouldSave) {
-      await save({ ...(fill ? state.picks : {}), ...Object.fromEntries(choices) }, { fixtures });
-      return;
-    }
-    for (const [fixture, player] of choices) {
-      const previous = state.picks[fixture];
-      if (player === previous) delete state.pickEdits[fixture];
-      else state.pickEdits[fixture] = previous == null ? player : { player, previous };
-      storePickEdit(state.round, fixture, state.pickEdits[fixture]);
-    }
-    if (root.querySelector('#save')) updateSelection();
-    else syncPickHighlights();
-    root.querySelector('#random-picks-status').textContent = '已暂选，尚未保存';
   } else if (action === 'remove') {
     editSelection(null);
   } else if (action === 'save') {
-    await save(editedPicks(), { fixtureId: state.editor });
+    await save(editedPicks(), state.editor);
   } else if (action === 'replace') {
     if (confirm('重新选整套阵容？下次保存时将替换这轮原有的全部选人。')) {
       state.draftKnown = true;

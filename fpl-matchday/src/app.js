@@ -246,7 +246,7 @@ function crest(team) {
   return `<span class="crest ${position ? 'crest-packed' : ''}" aria-hidden="true"><span class="crest-short">${safe(team.short)}</span>${art}</span>`;
 }
 
-function portrait(player, eager = false, size = 'standard') {
+function portraitSources(player, size) {
   const code = Number(player?.code);
   const local = portraitIndex.assets[code];
   const src = local ? `${photoDirectory}${local}` : code > 0 && !unavailablePhotos.has(code)
@@ -259,6 +259,11 @@ function portrait(player, eager = false, size = 'standard') {
   const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}`
     : foil ? `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png` : hdSrc;
   const fallback = foil ? hdSrc : src;
+  return { image, fallback, foil };
+}
+
+function portrait(player, eager = false, size = 'standard') {
+  const { image, fallback, foil } = portraitSources(player, size);
   return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? (foil ? 'high' : 'auto') : 'low'}" decoding="async" width="${foil ? 500 : 33}" height="${foil ? 500 : 39}">` : ''}</span>`;
 }
 
@@ -524,12 +529,11 @@ function foilDetails(card) {
   return { name, firstName, match, event, date, framing };
 }
 
-function foilFace(card, enlarged = false) {
+function foilFace(card) {
   const { player, kickoff, scoreLabel } = card;
   const { name, firstName, match, event, date, framing } = foilDetails(card);
   return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
-    <span class="foil-face-art" aria-hidden="true"></span>
-    ${portrait(player, enlarged, event ? 'foil' : 'hd')}
+    ${portrait(player, false, event ? 'foil' : 'hd')}
     <span class="foil-face-top">
       <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
       ${event ? `<b>GW${safe(event)}</b>` : ''}
@@ -646,9 +650,6 @@ function foilDialog() {
   return `<dialog class="foil-dialog" id="foil-dialog" aria-label="闪卡">
     <div class="foil-preview"></div>
     <form method="dialog"><button type="submit" class="plain foil-close" aria-label="关闭" autofocus>×</button></form>
-    <div class="foil-actions">
-      <span class="foil-save-state" role="status"></span>
-    </div>
   </dialog>`;
 }
 
@@ -700,19 +701,20 @@ async function openFoil(id) {
   const image = Symbol();
   foilImage = image;
   const preview = dialog.querySelector('.foil-preview');
-  const status = dialog.querySelector('.foil-save-state');
+  const status = document.createElement('span');
+  status.className = 'foil-save-state';
+  status.setAttribute('role', 'status');
   dialog.setAttribute('aria-label', `${card.name} 闪卡`);
-  preview.innerHTML = foilFace(card, true);
+  preview.replaceChildren(status);
   status.textContent = '正在生成图片…';
   dialog.showModal();
   dialog.addEventListener('close', () => {
     if (foilImage === image) foilImage = null;
   }, { once: true });
-  const photo = preview.querySelector('.player-photo img');
-  const sources = [photo.src, photo.dataset.standardSrc, anonymousPhoto];
+  const sources = portraitSources(card.player, card.event ? 'foil' : 'hd');
   try {
     const { makeFoilImage } = await import('./foil-image.js');
-    const blob = await makeFoilImage(foilDetails(card), sources, preview.querySelector('.foil-face-top img'), crestSheet);
+    const blob = await makeFoilImage(foilDetails(card), [sources.image, sources.fallback, anonymousPhoto], brandLogo, crestSheet);
     if (foilImage !== image || !dialog.open) return;
     const rendered = new Image(1080, 1512);
     rendered.alt = `${card.name} 闪卡`;
@@ -720,7 +722,6 @@ async function openFoil(id) {
     await rendered.decode();
     if (foilImage !== image || !dialog.open) return;
     preview.replaceChildren(rendered);
-    status.textContent = '';
   } catch {
     if (foilImage === image && dialog.open) status.textContent = '图片生成失败，请重新打开闪卡';
   }

@@ -1,4 +1,5 @@
 import crestIndex from './media/club-crests.json';
+import foilBackground from './media/foil-background.svg?no-inline';
 
 const width = 500;
 const height = 700;
@@ -18,51 +19,18 @@ function rounded(context, x, y, w, h, radius) {
   context.roundRect(x, y, w, h, radius);
 }
 
-function polygon(context, points) {
-  context.beginPath();
-  for (const [x, y] of points) context.lineTo(x, y);
-  context.closePath();
-}
-
-function drawArt(context) {
-  context.fillStyle = gradient(context, 0, 0, width, height, [
-    [0, '#fff9ff'], [.14, pink], [.32, '#9d76c1'], [.47, '#302347'],
-    [.63, rose], [.79, '#ffecc2'], [.88, '#ff99c3'], [1, '#49346f'],
-  ]);
-  context.fillRect(0, 0, width, height);
-  context.save();
-  rounded(context, 3, 3, 494, 694, 22);
-  context.clip();
-  context.fillStyle = gradient(context, 0, 0, 380, 700, [
-    [0, '#1b1237'], [.47, '#4f1c50'], [.89, '#0d0b22'],
-  ]);
-  context.fillRect(0, 0, width, height);
-  const glow = context.createRadialGradient(280, 280, 0, 280, 280, 295);
-  glow.addColorStop(0, '#ac50cedb');
-  glow.addColorStop(1, '#ac50ce00');
-  context.fillStyle = glow;
-  context.fillRect(0, 0, width, height);
-  polygon(context, [[0, 306], [500, 59], [500, 234], [0, 518]]);
-  context.fillStyle = gradient(context, 0, 90, 500, 400, [
-    [.14, '#ffbad700'], [.35, '#ffbad7cc'], [.49, '#fff0cde0'], [.67, '#fc487dc4'], [.93, '#fc487d00'],
-  ]);
-  context.fill();
-  polygon(context, [[0, 266], [500, 42], [500, 455], [0, 546]]);
-  context.clip();
-  context.fillStyle = '#ffffff1c';
-  context.rotate(-25 * Math.PI / 180);
-  for (let y = 0; y < 700; y += 6.6) context.fillRect(-300, y, 800, .6);
-  context.restore();
+async function loadImage(source, cors = false) {
+  const image = new Image();
+  if (cors) image.crossOrigin = 'anonymous';
+  image.src = source;
+  await image.decode();
+  return image;
 }
 
 async function loadPortrait(sources) {
-  for (const source of new Set(sources.filter(Boolean))) {
-    const image = new Image();
-    if (new URL(source, location.href).origin !== location.origin) image.crossOrigin = 'anonymous';
-    image.src = source;
+  for (const source of new Set(sources)) {
     try {
-      await image.decode();
-      return image;
+      return await loadImage(source, new URL(source, location.href).origin !== location.origin);
     } catch { /* Use the next portrait that can be drawn to canvas. */ }
   }
   throw new Error('Portrait unavailable');
@@ -151,9 +119,9 @@ function drawLabels(context, { name, firstName, match, event, date }, logo, spri
   context.fillText(date, right, centerY);
 }
 
-export async function makeFoilImage(card, portraitSources, logo, sprite) {
-  const [photo] = await Promise.all([
-    loadPortrait(portraitSources), logo.decode(), sprite.decode(),
+export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
+  const [photo, logo, background] = await Promise.all([
+    loadPortrait(portraitSources), loadImage(logoSource), loadImage(foilBackground), sprite.decode(),
     document.fonts.load('900 60px Montserrat', `${card.name} ${card.firstName} Chosen 1 GW`),
   ]);
   const canvas = document.createElement('canvas');
@@ -163,11 +131,7 @@ export async function makeFoilImage(card, portraitSources, logo, sprite) {
   context.scale(scale, scale);
   rounded(context, 0, 0, width, height, 25);
   context.clip();
-  drawArt(context);
-  rounded(context, 11.5, 11.5, 477, 677, 19.5);
-  context.strokeStyle = '#ffffff40';
-  context.lineWidth = .75;
-  context.stroke();
+  context.drawImage(background, 0, 0, width, height);
   drawPortrait(context, photo, card.framing);
   rounded(context, 3, 3, 494, 694, 22);
   context.fillStyle = gradient(context, 0, 3, 0, 697, [

@@ -120,7 +120,6 @@ a.brand { color: inherit; text-decoration: none; }
 .foil-face {
   --foil-pink: #ffbad7;
   --foil-rose: #fc487d;
-  --foil-violet: #ac50ce;
   --foil-dark: #140c20;
   display: block;
   position: relative;
@@ -130,34 +129,14 @@ a.brand { color: inherit; text-decoration: none; }
   aspect-ratio: 5/7;
   container-type: inline-size;
   border-radius: 5% / 3.57%;
-  background: linear-gradient(146deg, #fff9ff, var(--foil-pink) 14%, #9d76c1 32%, #302347 47%, var(--foil-rose) 63%, #ffecc2 79%, #ff99c3 88%, #49346f);
+  background: center / 100% 100% no-repeat url('./media/foil-background.svg?no-inline');
   color: #fbf8ff;
   text-align: start;
 }
-.foil-face-art {
-  position: absolute;
-  inset: .6cqw;
-  overflow: hidden;
-  border-radius: 4.4cqw;
-  background: radial-gradient(ellipse at 56% 40%, color-mix(in srgb, var(--foil-violet) 86%, transparent), transparent 61%), linear-gradient(153deg, #1b1237, #4f1c50 47%, #0d0b22 89%);
-}
-.foil-face-art::before, .foil-face-art::after, .foil-face::before, .foil-face::after {
+.foil-face::after {
   content: '';
   position: absolute;
   pointer-events: none;
-}
-.foil-face-art::before {
-  inset: 0;
-  clip-path: polygon(0 43.65%, 100% 8.4%, 100% 33.4%, 0 74%);
-  background: linear-gradient(123deg, transparent 14%, #ffbad7cc 35%, #fff0cde0 49%, #fc487dc4 67%, transparent 93%);
-}
-.foil-face-art::after {
-  inset: 0;
-  clip-path: polygon(0 38%, 100% 6%, 100% 65%, 0 78%);
-  background: repeating-linear-gradient(155deg, transparent 0 1.12cqw, #ffffff1c 1.2cqw 1.32cqw);
-}
-.foil-face::before { inset: 2.3cqw; z-index: 1; border: max(.5px, .15cqw) solid #ffffff40; border-radius: 3.9cqw; }
-.foil-face::after {
   z-index: 2;
   inset: .6cqw;
   border-radius: 4.4cqw;
@@ -226,31 +205,11 @@ a.brand { color: inherit; text-decoration: none; }
   background: transparent;
 }
 .foil-dialog::backdrop { background: color-mix(in oklch, var(--color-brand) 85%, black); opacity: .85; }
-.foil-dialog[open] { animation: foil-zoom 360ms var(--ease-out) both; }
-.foil-preview { position: relative; overflow: hidden; border-radius: 5% / 3.57%; isolation: isolate; }
-.foil-preview > .foil-face { pointer-events: none; }
+.foil-preview { display: grid; place-items: center; aspect-ratio: 5/7; overflow: hidden; border-radius: 5% / 3.57%; }
 .foil-preview > img { display: block; width: 100%; height: auto; -webkit-touch-callout: default; }
-.foil-preview::after {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(115deg, transparent 36%, #b196fd85 45%, #bdfff6bb 49%, #fff9dbd4 52%, #ff9ac88e 56%, transparent 65%);
-  mix-blend-mode: screen;
-}
-.foil-dialog[open] .foil-preview::after { animation: foil-sweep 620ms 200ms ease-out both; }
 .foil-close { position: absolute; inset: auto 0 calc(100% + var(--space-sm)) auto; min-width: 44px; padding: 0; color: var(--color-ink); background: var(--color-white); border: 1px solid var(--color-line); font-size: var(--text-title); }
-.foil-actions { position: absolute; inset: calc(100% + var(--space-sm)) 0 auto; display: flex; justify-content: center; align-items: center; }
 .foil-save-state { color: var(--color-white); text-align: center; }
-.foil-save-state:empty { display: none; }
 body:has(.foil-dialog[open]) { overflow: hidden; }
-@keyframes foil-zoom { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: none; } }
-@keyframes foil-sweep {
-  0% { transform: translateX(-65%); opacity: 0; }
-  25%, 65% { opacity: .75; }
-  100% { transform: translateX(65%); opacity: 0; }
-}
 .deadline { color: var(--color-muted); font-size: var(--text-small); font-weight: 650; white-space: nowrap; }
 select, input { border: 1px solid var(--color-line); background: var(--color-white); border-radius: var(--radius-sm); min-width: 0; }
 .round-picker { position: relative; display: inline-grid; color: var(--color-ink); }
@@ -626,7 +585,6 @@ input::placeholder { color: var(--color-muted); }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .fixture:active, .player:active, .plain:active, .primary:active, .nav-button:active, :is(.league-join, .round-arrow):active:not(:disabled) { transform: none; }
   .foil-card:hover { transform: none; }
-  .foil-dialog[open], .foil-dialog[open] .foil-preview::after { animation: none; }
 }
 
 @media (min-width: 761px) {

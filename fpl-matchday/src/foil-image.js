@@ -69,14 +69,16 @@ function drawCrest(context, sprite, team, x, centerY) {
   return x + 32.25;
 }
 
-function drawLabels(context, { name, firstName, match, event, date }, logo, sprite) {
+function drawLabels(context, { name, firstName, match, event, date, albumImage }, logo, sprite) {
   const left = 30.5;
   const right = width - left;
   context.textBaseline = 'middle';
-  context.fillStyle = ink;
-  context.drawImage(logo, left, 26.6, 38, 38);
-  context.font = '850 20.75px Montserrat, sans-serif';
-  context.fillText('Chosen 1', left + 45.25, 45.6);
+  if (!albumImage) {
+    context.fillStyle = ink;
+    context.drawImage(logo, left, 26.6, 38, 38);
+    context.font = '850 20.75px Montserrat, sans-serif';
+    context.fillText('Chosen 1', left + 45.25, 45.6);
+  }
   if (event) {
     context.fillStyle = gradient(context, right - 80, 30, right, 60, [[0, pink], [.62, '#fcf5ff'], [1, rose]]);
     rounded(context, right - 80, 31.75, 80, 27.7, 9);
@@ -87,18 +89,24 @@ function drawLabels(context, { name, firstName, match, event, date }, logo, spri
     context.fillText(`GW${event}`, right - 40, 45.6, 72);
     context.textAlign = 'start';
   }
-  const nameSize = Math.max(24, Math.min(640 / ([...name].length || 1), 60));
-  const nameBottom = 604;
-  context.fillStyle = ink;
-  context.font = `900 ${nameSize}px Montserrat, sans-serif`;
-  context.fillText(name, left, nameBottom - nameSize / 2, right - left);
-  if (firstName) {
-    context.fillStyle = pink;
-    context.font = '750 23px Montserrat, sans-serif';
-    context.fillText(firstName, left, nameBottom - nameSize - 12, right - left);
+  if (albumImage) {
+    if (!event) return;
+    context.fillStyle = '#120a1f';
+    context.fillRect(left, 627, right - left, 35);
+  } else {
+    const nameSize = Math.max(24, Math.min(640 / ([...name].length || 1), 60));
+    const nameBottom = 604;
+    context.fillStyle = ink;
+    context.font = `900 ${nameSize}px Montserrat, sans-serif`;
+    context.fillText(name, left, nameBottom - nameSize / 2, right - left);
+    if (firstName) {
+      context.fillStyle = pink;
+      context.font = '750 23px Montserrat, sans-serif';
+      context.fillText(firstName, left, nameBottom - nameSize - 12, right - left);
+    }
+    context.fillStyle = gradient(context, left, 0, right, 0, [[0, '#ffbad7a0'], [.5, '#ffffff65'], [1, '#fc487da0']]);
+    context.fillRect(left, 627, right - left, .9);
   }
-  context.fillStyle = gradient(context, left, 0, right, 0, [[0, '#ffbad7a0'], [.5, '#ffffff65'], [1, '#fc487da0']]);
-  context.fillRect(left, 627, right - left, .9);
   const centerY = 648.7;
   let x = left;
   for (const [index, team] of match.entries()) {
@@ -120,8 +128,10 @@ function drawLabels(context, { name, firstName, match, event, date }, logo, spri
 }
 
 export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
+  const { albumImage } = card;
   const [photo, logo, background] = await Promise.all([
-    loadPortrait(portraitSources), loadImage(logoSource), loadImage(foilBackground), sprite.decode(),
+    albumImage ? loadImage(albumImage) : loadPortrait(portraitSources),
+    albumImage ? null : loadImage(logoSource), albumImage ? null : loadImage(foilBackground), sprite.decode(),
     document.fonts.load('900 60px Montserrat', `${card.name} ${card.firstName} Chosen 1 GW`),
   ]);
   const canvas = document.createElement('canvas');
@@ -131,13 +141,17 @@ export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
   context.scale(scale, scale);
   rounded(context, 0, 0, width, height, 25);
   context.clip();
-  context.drawImage(background, 0, 0, width, height);
-  drawPortrait(context, photo, card.framing);
-  rounded(context, 3, 3, 494, 694, 22);
-  context.fillStyle = gradient(context, 0, 3, 0, 697, [
-    [0, '#130a22ef'], [.09, '#130a2299'], [.22, '#130a2200'], [.6, '#130a2200'], [.77, '#10091eb8'], [.88, '#140c20'],
-  ]);
-  context.fill();
+  if (albumImage) {
+    context.drawImage(photo, 0, 0, width, height);
+  } else {
+    context.drawImage(background, 0, 0, width, height);
+    drawPortrait(context, photo, card.framing);
+    rounded(context, 3, 3, 494, 694, 22);
+    context.fillStyle = gradient(context, 0, 3, 0, 697, [
+      [0, '#130a22ef'], [.09, '#130a2299'], [.22, '#130a2200'], [.6, '#130a2200'], [.77, '#10091eb8'], [.88, '#140c20'],
+    ]);
+    context.fill();
+  }
   drawLabels(context, card, logo, sprite);
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');

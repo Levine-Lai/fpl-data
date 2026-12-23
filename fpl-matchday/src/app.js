@@ -95,6 +95,7 @@ const rulesView = () => location.hash === '#rules';
 const profileMember = (hash = location.hash) => hash.match(/^#profile\/player\/([a-f0-9-]{36})(?:\/album(?:\/\d+)?)?$/)?.[1];
 const profileAlbum = (hash = location.hash) => hash.match(/^#profile(?:\/player\/[a-f0-9-]{36})?\/album(?:\/(\d+))?$/);
 const profileView = () => Boolean(profileMember()) || /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
+const albumArtCodes = new Set(albumRoster.flatMap(club => club.players.filter(player => player.art).map(player => player.code)));
 const demoTeams = [3, 91].map(code => albumRoster.find(club => club.code === code));
 const demoFoils = [
   { id: 'saka', player: { code: 223340, name: 'Saka', fullName: 'Bukayo Saka' } },
@@ -109,8 +110,13 @@ function profileFoils() {
   const member = profileMember();
   const data = member ? viewedCollection()?.data : collectionData;
   const demoIds = member ? data?.foilCards : state.user?.foilCards;
+  const rosterPlayers = new Map(data?.roster?.players?.map(player => [player.code, player]));
   return [...(data?.cards ?? []), ...demoFoils.filter(card => demoIds?.includes(card.id))]
-    .map(card => ({ ...card, name: card.player.fullName || card.player.name }));
+    .map(card => {
+      const listed = rosterPlayers.get(card.player.code);
+      const player = listed ? { ...card.player, name: listed.name, fullName: listed.fullName } : card.player;
+      return { ...card, player, name: player.fullName || player.name };
+    });
 }
 
 async function readMemberCollection(load) {
@@ -254,12 +260,10 @@ function portraitSources(player, size) {
     : anonymousPhoto;
   const hd = size !== 'standard' && portraitHdIndex.assets[code];
   const hdSrc = hd ? `${import.meta.env.BASE_URL}portraits-hd/${portraitHdIndex.season}/${hd}` : src;
-  const foil = size === 'foil' && code > 0;
-  const localFoil = foil && foilPortraitIndex.assets[code];
-  const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}`
-    : foil ? `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png` : hdSrc;
-  const fallback = foil ? hdSrc : src;
-  return { image, fallback, foil };
+  const localFoil = size === 'foil' && foilPortraitIndex.assets[code];
+  const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}` : hdSrc;
+  const fallback = localFoil ? hdSrc : src;
+  return { image, fallback, foil: Boolean(localFoil) };
 }
 
 function portrait(player, eager = false, size = 'standard') {
@@ -518,32 +522,37 @@ function leagueControls(round) {
   </dialog>`;
 }
 
-function foilDetails(card) {
-  const { player, club, teams, event, kickoff, dateLabel } = card;
+function foilDetails(card, portraitSize = 'foil') {
+  const { player, club, teams, event, kickoff, dateLabel, season } = card;
+  const code = Number(player.code);
   const name = player.name || player.fullName || '';
   const fullName = player.fullName?.trim();
-  const firstName = fullName?.endsWith(` ${name}`) ? fullName.slice(0, -name.length).trimEnd() : '';
+  const surname = fullName?.endsWith(` ${name}`) ? name : name.replace(/^\p{L}\.\s*/u, '');
+  const firstName = fullName?.endsWith(` ${surname}`) ? fullName.slice(0, -surname.length).trimEnd() : '';
   const match = teams?.every(Boolean) && teams.length ? teams : [club];
-  const framing = event ? foilPortraitIndex.framing[player.code] : null;
+  const framing = portraitSize === 'foil' ? foilPortraitIndex.framing[code] : null;
+  const albumImage = portraitSize === 'foil' && season === 2026 && albumArtCodes.has(code)
+    && !foilPortraitIndex.assets[code] && !portraitHdIndex.assets[code]
+    ? `${import.meta.env.BASE_URL}album/2026/${code}.webp` : '';
   const date = kickoff ? dateLabel ?? foilDate.format(new Date(kickoff)) : '';
-  return { name, firstName, match, event, date, framing };
+  return { name, firstName, match, event, date, framing, albumImage };
 }
 
-function foilFace(card) {
+function foilFace(card, portraitSize = 'foil') {
   const { player, kickoff, scoreLabel } = card;
-  const { name, firstName, match, event, date, framing } = foilDetails(card);
-  return `<span class="foil-face" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
-    ${portrait(player, false, event ? 'foil' : 'hd')}
+  const { name, firstName, match, event, date, framing, albumImage } = foilDetails(card, portraitSize);
+  return `<span class="foil-face${albumImage ? ' foil-face-album' : ''}" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
+    ${albumImage ? `<img class="foil-album-image" src="${safe(albumImage)}" alt="" width="360" height="504" loading="lazy" decoding="async">` : portrait(player, false, portraitSize)}
     <span class="foil-face-top">
-      <img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>
+      ${albumImage ? '' : `<img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>`}
       ${event ? `<b>GW${safe(event)}</b>` : ''}
     </span>
     <span class="foil-face-bottom">
-      <span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>
-      <span class="foil-face-meta">
+      ${albumImage ? '' : `<span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>`}
+      ${!albumImage || event ? `<span class="foil-face-meta">
         <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
         ${date ? `<time datetime="${safe(kickoff)}">${safe(date)}</time>` : ''}
-      </span>
+      </span>` : ''}
     </span>
   </span>`;
 }
@@ -570,9 +579,8 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
     const owned = new Set(prizes.map(card => card.player.code));
     const players = (activeTeams.has(club.code) ? playersByTeam.get(club.id) ?? [] : [])
       .toSorted((a, b) => (b.ownership ?? 0) - (a.ownership ?? 0) || a.name.localeCompare(b.name));
-    const art = new Set(roster.season === 2026 ? albumRoster.find(team => team.code === club.code)?.players.filter(player => player.art).map(player => player.code) : []);
     return { ...club, prizes, count: owned.size, total: new Set([...owned, ...players.map(player => player.code)]).size,
-      remaining: players.filter(player => !owned.has(player.code)).map(player => ({ ...player, art: art.has(player.code) })) };
+      remaining: players.filter(player => !owned.has(player.code)) };
   }).sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.name.localeCompare(b.name));
   if (!clubs.length) return '<section class="panel empty"><p>暂无球队名单</p></section>';
   const selected = clubs.find(club => club.code === Number(clubCode)) ?? clubs[0];
@@ -591,9 +599,8 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
       <div class="album-team-heading"><h2>${safe(selected.name)}</h2><span>${selected.count}/${selected.total}</span></div>
       <ul class="album-cards">
         ${selected.prizes.map(foilTile).join('')}
-        ${selected.remaining.map(player => `<li class="album-blank album-art" aria-label="${safe(player.name)}，未收集">
-          ${player.art ? `<img src="${import.meta.env.BASE_URL}album/2026/${player.code}.webp" alt="" width="360" height="504" loading="lazy" decoding="async">`
-            : foilFace({ player, club: selected })}
+        ${selected.remaining.map(player => `<li class="album-blank" aria-label="${safe(player.name)}，未收集">
+          ${foilFace({ player, club: selected, season: roster.season })}
         </li>`).join('')}
       </ul>
     </section>`;
@@ -695,7 +702,7 @@ function foilImageSource(blob) {
 }
 
 async function renderFoilExport(card, visibleSource) {
-  const sources = portraitSources(card.player, card.event ? 'foil' : 'hd');
+  const sources = portraitSources(card.player, 'foil');
   const { makeFoilImage } = await import('./foil-image.js');
   const blob = await makeFoilImage(foilDetails(card),
     [visibleSource || sources.image, sources.fallback, anonymousPhoto], brandLogo, crestSheet);
@@ -713,7 +720,7 @@ async function openFoil(button) {
   if (!card || !dialog || dialog.open) return;
   const preview = dialog.querySelector('.foil-preview');
   const face = button.querySelector('.foil-face').cloneNode(true);
-  const photo = face.querySelector('.player-photo img');
+  const photo = face.querySelector('.player-photo img, .foil-album-image');
   photo.loading = 'eager';
   photo.fetchPriority = 'high';
   const glint = document.createElement('span');
@@ -1313,7 +1320,7 @@ function personalPickCard({ player, teams: [home, away], fixture, slot, status, 
   const total = `<span class="match-total"><strong><span class="sr-only">总分 </span>${points === null ? '—' : score(points)}</strong></span>`;
   const header = owner ? `<bdi class="personal-matchup">${safe(owner)}</bdi>`
     : `<span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>`;
-  const art = foil ? foilFace({ player, teams: [home, away], scoreLabel: score(points) }) : portrait(player, eager, 'hd');
+  const art = foil ? foilFace({ player, teams: [home, away], scoreLabel: score(points) }, 'hd') : portrait(player, eager, 'hd');
   return `<button type="button" class="personal-pick ${status}${foil ? ' rules-foil-pick' : ''}" data-action="result-score"
     data-result-fixture="${fixture}" data-slot="${slot}" ${owner ? 'data-rule-example' : ''} aria-haspopup="dialog"
     ${owner ? `aria-label="查看${safe(owner)} 的 ${safe(player.name)} 得分${foil ? '，闪卡' : ''}"` : ''}

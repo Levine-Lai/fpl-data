@@ -108,13 +108,11 @@ a.brand { color: inherit; text-decoration: none; }
 .album-club { display: grid; justify-items: center; gap: var(--space-xs); min-width: 0; padding: var(--space-sm); color: var(--color-ink); font-size: var(--text-small); text-decoration: none; text-align: center; }
 .album-club[aria-current] { border-color: var(--color-brand); box-shadow: inset 0 0 0 1px var(--color-brand); }
 .album-locked { color: var(--color-muted); background: var(--color-disabled); }
-.album-locked .crest, .album-blank .crest { filter: grayscale(1); opacity: .55; }
+.album-locked .crest { filter: grayscale(1); opacity: .55; }
 .album-team { margin-top: var(--space-xl); }
 .album-team h2 { margin-bottom: var(--space-md); }
 .album-cards { margin: 0; padding: 0; list-style: none; }
-.album-blank { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-sm); min-width: 0; aspect-ratio: 5/7; padding: var(--space-sm); border: 1px solid var(--color-line); border-radius: 6%; color: var(--color-muted); background: var(--color-disabled); text-align: center; overflow-wrap: anywhere; font-size: var(--text-small); }
-.album-blank.album-art { overflow: hidden; padding: 0; border: 0; background: var(--color-line); }
-.album-art > img { display: block; width: 100%; height: auto; filter: grayscale(1); opacity: .6; }
+.album-blank { min-width: 0; overflow: hidden; border-radius: 5% / 3.57%; background: var(--color-line); }
 .foil-card { display: block; width: 100%; padding: 0; background: transparent; border-radius: 5% / 3.57%; transition: transform var(--dur-fast) var(--ease-out); }
 .foil-card:hover { transform: translateY(-3px); }
 .foil-face {
@@ -157,7 +155,7 @@ a.brand { color: inherit; text-decoration: none; }
   filter: drop-shadow(0 1.25cqw 1.6cqw #0d0618a8);
 }
 .foil-face-top, .foil-face-bottom { position: absolute; inset-inline: 6.1%; z-index: 3; }
-.foil-face-top { inset-block-start: 3.8%; display: flex; align-items: center; gap: 1.45cqw; font-size: 4.15cqw; font-weight: 850; }
+.foil-face-top { inset-block-start: 3.8%; display: flex; align-items: center; gap: 1.45cqw; min-block-size: 7.6cqw; font-size: 4.15cqw; font-weight: 850; }
 .foil-face-top img { display: block; width: 7.6cqw; height: auto; }
 .foil-face-top b {
   margin-inline-start: auto;
@@ -180,6 +178,7 @@ a.brand { color: inherit; text-decoration: none; }
   gap: 1cqw;
   margin-top: 4.5cqw;
   padding-top: 1.6cqw;
+  min-block-size: 7cqw;
   background: linear-gradient(90deg, #ffbad7a0, #ffffff65, #fc487da0) top / 100% max(.5px, .18cqw) no-repeat;
   white-space: nowrap;
   font-size: 2.95cqw;
@@ -191,7 +190,10 @@ a.brand { color: inherit; text-decoration: none; }
 .crests-ready .foil-face-team .crest-packed { display: inline-grid; }
 .foil-face-versus { color: var(--foil-pink); font-size: .8em; }
 .foil-face-meta time { color: #efe5fa; }
-.album-art .foil-face { filter: grayscale(1); opacity: .6; }
+.foil-album-image { display: block; width: 100%; height: auto; }
+.foil-face-album::after { display: none; }
+.foil-face-album .foil-face-meta { background: #120a1f; }
+.album-blank .foil-face { filter: grayscale(1); opacity: .6; }
 .foil-dialog {
   position: fixed;
   inset: 0;

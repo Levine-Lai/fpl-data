@@ -11,11 +11,11 @@ const lines = [
   [466052, 2, 'Cherki', 'Rayan Cherki', 1, false, 1],
   [465351, 2, 'Nunes', 'Matheus Nunes', 1, true, 1],
   [204480, 1, 'Rice', 'Declan Rice', 14, false, 1],
-  [226597, 1, 'Gabriel', 'Gabriel Magalhães', 2, false, 1],
+  [226597, 1, 'Gabriel', 'Gabriel Magalhães', 0, false, 1],
   [209244, 2, 'Foden', 'Phil Foden', 3, false, 1],
 ];
 
-export const examplePlayers = lines.map(([code, team, name, fullName]) => ({ id: code, code, team, name, fullName }));
+export const examplePlayers = lines.map(([code, team, name, fullName]) => ({ id: code, code, team, name, fullName, didNotPlay: name === 'Gabriel' }));
 const fixture = { id: 1, teams: exampleTeams.map(team => team.id) };
 const members = [];
 const picks = {};

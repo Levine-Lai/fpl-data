@@ -1398,6 +1398,8 @@ function updateScoreDetail() {
   const demoFoilStatus = (example || state.round.demoCases) && entry.foilQualified ? ' <small>达到闪卡门槛</small>' : '';
   const legacyMaximum = !example && roundOrder(state.round.id) < roundOrder(proportionalScoringStart) && points === fixturePointLimit * 4;
   const ownBoost = match.scored && entry.choice?.boosted;
+  const appearance = ownBoost ? '<small class="score-detail-sub">替补登场</small>'
+    : example && player?.didNotPlay ? '<small class="score-detail-sub">未登场</small>' : '';
   const shares = valid && match.scored ? match.shares ?? [] : [];
   const fullShares = shares.some(share => share.awarded !== undefined);
   const shareTotal = fullShares && (shares.length > 1 || entry.bonusCapped)
@@ -1423,7 +1425,7 @@ function updateScoreDetail() {
   dialog.querySelector('.score-detail-owner').textContent = entry.name;
   dialog.dataset.pickStatus = status;
   dialog.querySelector('dl').innerHTML = `
-    <div><dt>球员得分${ownBoost ? '<small class="score-detail-sub">替补登场</small>' : ''}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value${valid && credited ? ' score-credited' : ''}">${playerPoints}</b></dd></div>
+    <div><dt>球员得分${appearance}</dt><dd>${ownBoost ? `<span class="score-detail-formula">${formatScore.format(entry.choice.base)} × 1.5 = </span>` : ''}<b class="score-detail-value${valid && credited ? ' score-credited' : ''}">${playerPoints}</b></dd></div>
     ${collided ? collisionDetail : match.void ? '<p class="score-detail-notice muted">比赛延期</p>' : sharedPoints}
     <div class="score-detail-total"><dt>总分${entry.capped ? ' <small>上限 20</small>' : ''}${demoFoilStatus}</dt><dd class="score-detail-value${entry.foilQualified || legacyMaximum ? ' score-maximum' : credited ? ' score-credited' : ''}">${points === null ? '—' : score(points)}</dd></div>`;
 }

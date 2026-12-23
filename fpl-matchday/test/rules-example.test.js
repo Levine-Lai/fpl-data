@@ -10,7 +10,8 @@ test('the public rules example uses ten picks, live scoring formulas and one foi
   assert.deepEqual(shares.map(({ count, divisor, awarded }) => [count, divisor, awarded / 4]),
     [[3, 5, 6.6], [2, 5, 3.6]]);
   assert.deepEqual(entries.slice(0, 5).map(entry => entry.points / 4), [11 / 3, 11 / 3, 11 / 3, 0, 0]);
-  assert.deepEqual(entries.slice(5).map(entry => entry.points / 4), [11.2, 11.7, 24.2, 12.2, 13.2]);
+  assert.deepEqual(entries.slice(5).map(entry => entry.points / 4), [11.2, 11.7, 24.2, 10.2, 13.2]);
+  assert.equal(entries[8].earned, 0);
   assert.deepEqual(entries.filter(entry => entry.foilQualified).map(entry => examplePlayers.find(player => player.id === entry.player).name), ['Rice']);
 });
 

@@ -7,6 +7,7 @@ const scale = 2.16;
 const pink = '#ffbad7';
 const rose = '#fc487d';
 const ink = '#fbf8ff';
+const albumDark = '#120a1f';
 
 function gradient(context, x0, y0, x1, y1, stops) {
   const paint = context.createLinearGradient(x0, y0, x1, y1);
@@ -69,7 +70,7 @@ function drawCrest(context, sprite, team, x, centerY) {
   return x + 32.25;
 }
 
-function drawLabels(context, { name, firstName, match, event, date, albumImage }, logo, sprite) {
+function drawLabels(context, { name, firstName, match, event, date, albumImage, redrawAlbumName }, logo, sprite) {
   const left = 30.5;
   const right = width - left;
   context.textBaseline = 'middle';
@@ -89,11 +90,7 @@ function drawLabels(context, { name, firstName, match, event, date, albumImage }
     context.fillText(`GW${event}`, right - 40, 45.6, 72);
     context.textAlign = 'start';
   }
-  if (albumImage) {
-    if (!event) return;
-    context.fillStyle = '#120a1f';
-    context.fillRect(left, 627, right - left, 35);
-  } else {
+  if (!albumImage || redrawAlbumName) {
     const nameSize = Math.max(24, Math.min(640 / ([...name].length || 1), 60));
     const nameBottom = 604;
     context.fillStyle = ink;
@@ -104,6 +101,12 @@ function drawLabels(context, { name, firstName, match, event, date, albumImage }
       context.font = '750 23px Montserrat, sans-serif';
       context.fillText(firstName, left, nameBottom - nameSize - 12, right - left);
     }
+  }
+  if (albumImage) {
+    if (!event) return;
+    context.fillStyle = albumDark;
+    context.fillRect(left, 627, right - left, 35);
+  } else {
     context.fillStyle = gradient(context, left, 0, right, 0, [[0, '#ffbad7a0'], [.5, '#ffffff65'], [1, '#fc487da0']]);
     context.fillRect(left, 627, right - left, .9);
   }
@@ -128,7 +131,7 @@ function drawLabels(context, { name, firstName, match, event, date, albumImage }
 }
 
 export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
-  const { albumImage } = card;
+  const { albumImage, redrawAlbumName } = card;
   const [photo, logo, background] = await Promise.all([
     albumImage ? loadImage(albumImage) : loadPortrait(portraitSources),
     albumImage ? null : loadImage(logoSource), albumImage ? null : loadImage(foilBackground), sprite.decode(),
@@ -143,6 +146,15 @@ export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
   context.clip();
   if (albumImage) {
     context.drawImage(photo, 0, 0, width, height);
+    if (redrawAlbumName) {
+      const top = height * .67;
+      const bottom = height * .892;
+      const inset = width * .026;
+      context.fillStyle = gradient(context, 0, top, 0, bottom, [
+        [0, '#120a1f00'], [.2, '#120a1f55'], [.29, '#120a1fc0'], [.35, albumDark],
+      ]);
+      context.fillRect(inset, top, width - 2 * inset, bottom - top);
+    }
   } else {
     context.drawImage(background, 0, 0, width, height);
     drawPortrait(context, photo, card.framing);

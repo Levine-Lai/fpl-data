@@ -95,7 +95,7 @@ const rulesView = () => location.hash === '#rules';
 const profileMember = (hash = location.hash) => hash.match(/^#profile\/player\/([a-f0-9-]{36})(?:\/album(?:\/\d+)?)?$/)?.[1];
 const profileAlbum = (hash = location.hash) => hash.match(/^#profile(?:\/player\/[a-f0-9-]{36})?\/album(?:\/(\d+))?$/);
 const profileView = () => Boolean(profileMember()) || /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
-const albumArtCodes = new Set(albumRoster.flatMap(club => club.players.filter(player => player.art).map(player => player.code)));
+const albumArtNames = new Map(albumRoster.flatMap(club => club.players.filter(player => player.art).map(player => [player.code, player.name])));
 const demoTeams = [3, 91].map(code => albumRoster.find(club => club.code === code));
 const demoFoils = [
   { id: 'saka', player: { code: 223340, name: 'Saka', fullName: 'Bukayo Saka' } },
@@ -522,37 +522,49 @@ function leagueControls(round) {
   </dialog>`;
 }
 
+function foilName(displayName, fullName) {
+  const initial = displayName.match(/^(\p{L})\.\s*(\S.*)$/u);
+  const surname = initial?.[2] ?? displayName;
+  if (fullName?.endsWith(` ${surname}`)) {
+    const firstName = fullName.slice(0, -surname.length).trimEnd();
+    if (!initial || firstName[0]?.localeCompare(initial[1], undefined, { sensitivity: 'base' }) === 0) {
+      return { name: surname, firstName };
+    }
+  }
+  return { name: displayName, firstName: '' };
+}
+
 function foilDetails(card, portraitSize = 'foil') {
   const { player, club, teams, event, kickoff, dateLabel, season } = card;
   const code = Number(player.code);
-  const name = player.name || player.fullName || '';
-  const fullName = player.fullName?.trim();
-  const surname = fullName?.endsWith(` ${name}`) ? name : name.replace(/^\p{L}\.\s*/u, '');
-  const firstName = fullName?.endsWith(` ${surname}`) ? fullName.slice(0, -surname.length).trimEnd() : '';
+  const displayName = (player.name || player.fullName || '').trim();
+  const { name, firstName } = foilName(displayName, player.fullName?.trim());
   const match = teams?.every(Boolean) && teams.length ? teams : [club];
   const framing = portraitSize === 'foil' ? foilPortraitIndex.framing[code] : null;
-  const albumImage = portraitSize === 'foil' && season === 2026 && albumArtCodes.has(code)
+  const albumName = albumArtNames.get(code);
+  const albumImage = portraitSize === 'foil' && season === 2026 && albumName
     && !foilPortraitIndex.assets[code] && !portraitHdIndex.assets[code]
     ? `${import.meta.env.BASE_URL}album/2026/${code}.webp` : '';
   const date = kickoff ? dateLabel ?? foilDate.format(new Date(kickoff)) : '';
-  return { name, firstName, match, event, date, framing, albumImage };
+  const redrawAlbumName = Boolean(albumImage && name !== displayName && albumName === displayName);
+  return { name, firstName, match, event, date, framing, albumImage, redrawAlbumName };
 }
 
 function foilFace(card, portraitSize = 'foil') {
   const { player, kickoff, scoreLabel } = card;
-  const { name, firstName, match, event, date, framing, albumImage } = foilDetails(card, portraitSize);
-  return `<span class="foil-face${albumImage ? ' foil-face-album' : ''}" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
+  const { name, firstName, match, event, date, framing, albumImage, redrawAlbumName } = foilDetails(card, portraitSize);
+  return `<span class="foil-face${albumImage ? ' foil-face-album' : ''}${redrawAlbumName ? ' foil-face-album-name' : ''}" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
     ${albumImage ? `<img class="foil-album-image" src="${safe(albumImage)}" alt="" width="360" height="504" loading="lazy" decoding="async">` : portrait(player, false, portraitSize)}
     <span class="foil-face-top">
       ${albumImage ? '' : `<img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>`}
       ${event ? `<b>GW${safe(event)}</b>` : ''}
     </span>
     <span class="foil-face-bottom">
-      ${albumImage ? '' : `<span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>`}
+      ${!albumImage || redrawAlbumName ? `<span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>` : ''}
       ${!albumImage || event ? `<span class="foil-face-meta">
         <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
         ${date ? `<time datetime="${safe(kickoff)}">${safe(date)}</time>` : ''}
-      </span>` : ''}
+      </span>` : redrawAlbumName ? '<span class="foil-face-meta foil-face-meta-spacer" aria-hidden="true"></span>' : ''}
     </span>
   </span>`;
 }

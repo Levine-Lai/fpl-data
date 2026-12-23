@@ -191,8 +191,11 @@ a.brand { color: inherit; text-decoration: none; }
 .foil-face-versus { color: var(--foil-pink); font-size: .8em; }
 .foil-face-meta time { color: #efe5fa; }
 .foil-album-image { display: block; width: 100%; height: auto; }
+.foil-face-album { --foil-album-dark: #120a1f; }
 .foil-face-album::after { display: none; }
-.foil-face-album .foil-face-meta { background: #120a1f; }
+.foil-face-album-name::after { display: block; inset: 67% 2.6% 10.8%; border-radius: 0; background: linear-gradient(transparent, #120a1f55 20%, #120a1fc0 29%, var(--foil-album-dark) 35%); }
+.foil-face-album .foil-face-meta { background: var(--foil-album-dark); }
+.foil-face-meta-spacer { visibility: hidden; }
 .album-blank .foil-face { filter: grayscale(1); opacity: .6; }
 .foil-dialog {
   position: fixed;

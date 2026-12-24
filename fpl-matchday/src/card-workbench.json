@@ -81,6 +81,25 @@
     "154043": { "name": "Ainsley Maitland-Niles", "asset": "everton-ainsley-maitland-niles", "position": "DEFENDER" },
     "106611": { "name": "Michael Keane", "asset": "everton-michael-keane", "special": "everton-michael-keane-v2.webp", "position": "DEFENDER" }
   },
+  "36": {
+    "610799": { "name": "Luka Vušković", "asset": "brighton-luka-vuskovic", "position": "DEFENDER" },
+    "514254": { "name": "Diego Gómez", "asset": "brighton-diego-gomez", "position": "MIDFIELDER" },
+    "465730": { "name": "Maxim De Cuyper", "asset": "brighton-maxim-de-cuyper", "position": "DEFENDER" },
+    "204120": { "name": "Olivier Boscagli", "asset": "brighton-olivier-boscagli", "position": "DEFENDER" },
+    "509416": { "name": "Yasin Ayari", "asset": "brighton-yasin-ayari", "position": "MIDFIELDER" },
+    "647850": { "name": "Charalampos Kostoulas", "asset": "brighton-charalampos-kostoulas", "position": "FORWARD" },
+    "231416": { "name": "Ferdi Kadıoğlu", "asset": "brighton-ferdi-kadioglu", "position": "DEFENDER" },
+    "592984": { "name": "Chema Andrés", "asset": "brighton-chema-andres", "position": "MIDFIELDER" },
+    "83299": { "name": "Lewis Dunk", "asset": "brighton-lewis-dunk", "position": "DEFENDER" },
+    "451490": { "name": "Costinha", "asset": "brighton-costinha", "position": "DEFENDER" },
+    "222694": { "name": "Pascal Struijk", "asset": "brighton-pascal-struijk", "position": "DEFENDER" },
+    "463067": { "name": "Georginio Rutter", "asset": "brighton-georginio-rutter", "position": "FORWARD" },
+    "532529": { "name": "Jack Hinshelwood", "asset": "brighton-jack-hinshelwood", "position": "MIDFIELDER" },
+    "467779": { "name": "Mats Wieffer", "asset": "brighton-mats-wieffer", "position": "MIDFIELDER" },
+    "611695": { "name": "Malick Yalcouyé", "asset": "brighton-malick-yalcouye", "position": "MIDFIELDER" },
+    "489639": { "name": "Bart Verbruggen", "asset": "brighton-bart-verbruggen", "position": "GOALKEEPER" },
+    "60307": { "name": "Pascal Groß", "asset": "brighton-pascal-gross", "position": "MIDFIELDER" }
+  },
   "43": {
     "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
   },

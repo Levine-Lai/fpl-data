@@ -570,11 +570,19 @@ input::placeholder { color: var(--color-muted); }
   .drawer-body { min-height: 0; overflow: hidden; }
   .editor { padding: var(--space-md); margin: var(--space-xs) 0 var(--space-md); animation: none; }
   .player-grid { gap: var(--space-sm); max-height: min(46vh, 390px); }
-  .player { padding: var(--space-xs); min-height: 3.125rem; }
-  .player .player-photo { width: 30px; height: 38px; border-radius: var(--space-sm); background: var(--position-color); }
+  .player-team h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player { position: relative; grid-template-columns: 26px minmax(0, 1fr) auto; padding: var(--space-xs); height: 3.125rem; font-size: var(--text-small); }
+  .player .player-pos, .save-selection-label { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .player .player-photo { width: 26px; height: 36px; border-radius: var(--space-sm); background: var(--position-color); }
+  .player .pick-state { position: absolute; inset-inline-start: 23px; inset-block-end: 4px; box-shadow: 0 0 0 1px var(--color-white); }
   .editor-tools { gap: var(--space-xs); }
   .editor-tools input { max-width: none; padding-inline: var(--space-sm); }
-  .editor-footer :is(.plain, .primary) { padding-inline: var(--space-sm); }
+  .editor-footer :is(.plain, .primary) { flex: none; padding-inline: var(--space-xs); font-size: var(--text-small); }
+  .editor-footer .plain { inline-size: 3.25rem; }
+  .editor-footer #save { inline-size: 5rem; }
+  .save-status { grid-template-columns: minmax(0, 1fr); }
+  #save-selection { justify-self: stretch; align-content: center; block-size: 44px; font-size: var(--text-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #save-message { overflow-wrap: anywhere; }
   .position-filters .player-pos { min-width: 25px; min-height: 40px; padding-inline: 3px; }
   .admin-table th, .admin-table td { padding-inline: var(--space-sm); }
   .match-results { gap: var(--space-sm); }
@@ -591,10 +599,6 @@ input::placeholder { color: var(--color-muted); }
 @media (max-width: 360px) {
   .admin-account-actions { flex-direction: column; align-items: flex-end; }
   .admin-account-actions button { min-height: 32px; padding-block: var(--space-xs); }
-}
-
-@media (max-width: 420px) {
-  .player-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 :is(.league-join, .round-arrow) { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }

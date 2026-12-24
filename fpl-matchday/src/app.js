@@ -1181,7 +1181,7 @@ function saveButtonState(fixture) {
 function editorFooter(fixture) {
   const { stored, disabled, label } = saveButtonState(fixture);
   return `<footer class="editor-footer">
-      <div class="save-status" role="status"><span id="save-selection">${stored ? `Your pick：${safe(stored.name)}` : ''}</span><span id="save-message">${safe(state.message)}</span></div>
+      <div class="save-status" role="status"><span id="save-selection"${stored ? ` title="${safe(stored.fullName || stored.name)}"` : ''}>${stored ? `<span class="save-selection-label">Your pick：</span><bdi>${safe(stored.name)}</bdi>` : ''}</span><span id="save-message">${safe(state.message)}</span></div>
       ${stored ? '<button class="plain" type="button" data-action="remove">Clear</button>' : ''}
       <button id="save" type="button" class="primary" data-action="save" ${disabled ? 'disabled' : ''}>${label}</button>
     </footer>`;

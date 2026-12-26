@@ -81,6 +81,28 @@
     "154043": { "name": "Ainsley Maitland-Niles", "asset": "everton-ainsley-maitland-niles", "position": "DEFENDER" },
     "106611": { "name": "Michael Keane", "asset": "everton-michael-keane", "special": "everton-michael-keane-v2.webp", "position": "DEFENDER" }
   },
+  "9": {
+    "231065": { "name": "Ethan Pinnock", "asset": "coventry-ethan-pinnock", "position": "DEFENDER" },
+    "428580": { "name": "Frank Onyeka", "asset": "coventry-frank-onyeka", "position": "MIDFIELDER" },
+    "472739": { "name": "Carl Rushworth", "asset": "coventry-carl-rushworth", "position": "GOALKEEPER" },
+    "461102": { "name": "Bobby Thomas", "asset": "coventry-bobby-thomas", "position": "DEFENDER" },
+    "451284": { "name": "Milan van Ewijk", "asset": "coventry-milan-van-ewijk", "position": "DEFENDER" },
+    "173878": { "name": "Jay Dasilva", "asset": "coventry-jay-dasilva", "position": "DEFENDER" },
+    "539142": { "name": "Aurèle Amenda", "asset": "coventry-aurele-amenda", "position": "DEFENDER" },
+    "480457": { "name": "Jack Rudoni", "asset": "coventry-jack-rudoni", "position": "MIDFIELDER" },
+    "168144": { "name": "Matt Grimes", "asset": "coventry-matt-grimes", "position": "MIDFIELDER" },
+    "501459": { "name": "Tatsuhiro Sakamoto", "asset": "coventry-tatsuhiro-sakamoto", "position": "MIDFIELDER" },
+    "241293": { "name": "Ephron Mason-Clark", "asset": "coventry-ephron-mason-clark", "position": "MIDFIELDER" },
+    "226965": { "name": "Victor Torp", "asset": "coventry-victor-torp", "position": "MIDFIELDER" },
+    "469272": { "name": "Loum Tchaouna", "asset": "coventry-loum-tchaouna", "position": "MIDFIELDER" },
+    "230730": { "name": "Brandon Thomas-Asante", "asset": "coventry-brandon-thomas-asante", "position": "FORWARD" },
+    "218997": { "name": "Ellis Simms", "asset": "coventry-ellis-simms", "position": "FORWARD" },
+    "210156": { "name": "Taiwo Awoniyi", "asset": "coventry-taiwo-awoniyi", "position": "FORWARD" },
+    "661888": { "name": "Caleb Yirenkyi", "asset": "coventry-caleb-yirenkyi", "position": "MIDFIELDER" },
+    "196100": { "name": "Gustavo Hamer", "asset": "coventry-gustavo-hamer", "position": "MIDFIELDER" },
+    "627221": { "name": "Sidiki Chérif", "asset": "coventry-sidiki-cherif", "position": "FORWARD" },
+    "566213": { "name": "Stephen Mfuni", "asset": "coventry-stephen-mfuni", "position": "DEFENDER" }
+  },
   "31": {
     "605972": { "name": "Honest Ahanor", "asset": "palace-honest-ahanor", "position": "DEFENDER" },
     "121709": { "name": "Walter Benítez", "asset": "palace-walter-benitez", "position": "GOALKEEPER" },

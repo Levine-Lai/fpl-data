@@ -84,10 +84,10 @@
   "31": {
     "605972": { "name": "Honest Ahanor", "asset": "palace-honest-ahanor", "position": "DEFENDER" },
     "121709": { "name": "Walter Benítez", "asset": "palace-walter-benitez", "position": "GOALKEEPER" },
-    "651426": { "name": "Jaydee Canvot", "asset": "palace-jaydee-canvot", "position": "DEFENDER" },
+    "651426": { "name": "Jaydee Canvot", "asset": "palace-jaydee-canvot", "special": "palace-jaydee-canvot-v2.webp", "position": "DEFENDER" },
     "172850": { "name": "Ben Chilwell", "asset": "palace-ben-chilwell", "position": "DEFENDER" },
     "220362": { "name": "Axel Disasi", "asset": "palace-axel-disasi", "position": "DEFENDER" },
-    "485337": { "name": "Evann Guessand", "asset": "palace-evann-guessand", "position": "WINGER" },
+    "485337": { "name": "Evann Guessand", "asset": "palace-evann-guessand", "special": "palace-evann-guessand-v2.webp", "position": "WINGER" },
     "172649": { "name": "Dean Henderson", "asset": "palace-dean-henderson", "position": "GOALKEEPER" },
     "209400": { "name": "Daichi Kamada", "asset": "palace-daichi-kamada", "position": "MIDFIELDER" },
     "570794": { "name": "Anan Khalaili", "asset": "palace-anan-khalaili", "position": "WINGER" },

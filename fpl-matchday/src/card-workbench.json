@@ -103,6 +103,28 @@
     "627221": { "name": "Sidiki Chérif", "asset": "coventry-sidiki-cherif", "position": "FORWARD" },
     "566213": { "name": "Stephen Mfuni", "asset": "coventry-stephen-mfuni", "position": "DEFENDER" }
   },
+  "54": {
+    "80201": { "name": "Bernd Leno", "asset": "fulham-bernd-leno", "position": "GOALKEEPER" },
+    "174874": { "name": "Joachim Andersen", "asset": "fulham-joachim-andersen", "position": "DEFENDER" },
+    "169528": { "name": "Antonee Robinson", "asset": "fulham-antonee-robinson", "position": "DEFENDER" },
+    "246301": { "name": "Jorge Cuenca", "asset": "fulham-jorge-cuenca", "position": "DEFENDER" },
+    "167074": { "name": "Kenny Tete", "asset": "fulham-kenny-tete", "position": "DEFENDER" },
+    "232892": { "name": "Calvin Bassey", "asset": "fulham-calvin-bassey", "position": "DEFENDER" },
+    "166477": { "name": "Timothy Castagne", "asset": "fulham-timothy-castagne", "position": "DEFENDER" },
+    "153133": { "name": "Alex Iwobi", "asset": "fulham-alex-iwobi", "position": "MIDFIELDER" },
+    "560552": { "name": "Kevin", "asset": "fulham-kevin", "position": "MIDFIELDER" },
+    "477555": { "name": "Oscar Bobb", "asset": "fulham-oscar-bobb", "position": "MIDFIELDER" },
+    "207189": { "name": "Sander Berge", "asset": "fulham-sander-berge", "position": "MIDFIELDER" },
+    "76357": { "name": "Tom Cairney", "asset": "fulham-tom-cairney", "position": "MIDFIELDER" },
+    "577725": { "name": "Josh King", "asset": "fulham-josh-king", "position": "MIDFIELDER" },
+    "184349": { "name": "Ryan Sessegnon", "asset": "fulham-ryan-sessegnon", "position": "DEFENDER" },
+    "244042": { "name": "Rodrigo Muniz", "asset": "fulham-rodrigo-muniz", "position": "FORWARD" },
+    "551466": { "name": "Gonzalo García", "asset": "fulham-gonzalo-garcia", "position": "FORWARD" },
+    "571779": { "name": "César Palacios", "asset": "fulham-cesar-palacios", "position": "MIDFIELDER" },
+    "463210": { "name": "Shea Charles", "asset": "fulham-shea-charles", "position": "MIDFIELDER" },
+    "551050": { "name": "Hugo Larsson", "asset": "fulham-hugo-larsson", "position": "MIDFIELDER" },
+    "442299": { "name": "David Affengruber", "asset": "fulham-david-affengruber", "position": "DEFENDER" }
+  },
   "31": {
     "605972": { "name": "Honest Ahanor", "asset": "palace-honest-ahanor", "position": "DEFENDER" },
     "121709": { "name": "Walter Benítez", "asset": "palace-walter-benitez", "position": "GOALKEEPER" },

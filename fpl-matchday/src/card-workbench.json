@@ -125,6 +125,27 @@
     "551050": { "name": "Hugo Larsson", "asset": "fulham-hugo-larsson", "position": "MIDFIELDER" },
     "442299": { "name": "David Affengruber", "asset": "fulham-david-affengruber", "position": "DEFENDER" }
   },
+  "88": {
+    "108416": { "name": "John Egan", "asset": "hull-john-egan", "position": "DEFENDER" },
+    "146426": { "name": "Semi Ajayi", "asset": "hull-semi-ajayi", "position": "DEFENDER" },
+    "193278": { "name": "Lewie Coyle", "asset": "hull-lewie-coyle", "position": "DEFENDER" },
+    "232351": { "name": "Ryan Giles", "asset": "hull-ryan-giles", "position": "DEFENDER" },
+    "540324": { "name": "Mohamed Belloumi", "asset": "hull-mohamed-belloumi", "position": "MIDFIELDER" },
+    "101282": { "name": "Matt Crooks", "asset": "hull-matt-crooks", "position": "MIDFIELDER" },
+    "243413": { "name": "Regan Slater", "asset": "hull-regan-slater", "position": "MIDFIELDER" },
+    "169432": { "name": "Oli McBurnie", "asset": "hull-oli-mcburnie", "position": "FORWARD" },
+    "462635": { "name": "Joe Gelhardt", "asset": "hull-joe-gelhardt", "position": "MIDFIELDER" },
+    "445028": { "name": "Hidemasa Morita", "asset": "hull-hidemasa-morita", "position": "MIDFIELDER" },
+    "473284": { "name": "Konstantinos Tzolakis", "asset": "hull-konstantinos-tzolakis", "position": "GOALKEEPER" },
+    "608227": { "name": "Elliot Stroud", "asset": "hull-elliot-stroud", "position": "MIDFIELDER" },
+    "597462": { "name": "Lucas Herrington", "asset": "hull-lucas-herrington", "position": "DEFENDER" },
+    "606930": { "name": "Nobel Mendy", "asset": "hull-nobel-mendy", "position": "DEFENDER" },
+    "469266": { "name": "Lucas Gourna-Douath", "asset": "hull-lucas-gourna-douath", "position": "MIDFIELDER" },
+    "490884": { "name": "Mohamed-Ali Cho", "asset": "hull-mohamed-ali-cho", "position": "MIDFIELDER" },
+    "626751": { "name": "Ilyas Ansah", "asset": "hull-ilyas-ansah", "position": "FORWARD" },
+    "496181": { "name": "Brooke Norton-Cuffy", "asset": "hull-brooke-norton-cuffy", "position": "DEFENDER" },
+    "243951": { "name": "Sorba Thomas", "asset": "hull-sorba-thomas", "position": "MIDFIELDER" }
+  },
   "31": {
     "605972": { "name": "Honest Ahanor", "asset": "palace-honest-ahanor", "position": "DEFENDER" },
     "121709": { "name": "Walter Benítez", "asset": "palace-walter-benitez", "position": "GOALKEEPER" },

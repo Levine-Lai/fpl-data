@@ -255,7 +255,24 @@
     "60307": { "name": "Pascal Groß", "asset": "brighton-pascal-gross", "position": "MIDFIELDER" }
   },
   "43": {
-    "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" }
+    "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" },
+    "448047": { "name": "Enzo Fernández", "asset": "man-city-enzo-fernandez-448047", "position": "MIDFIELDER", "special": "man-city-enzo-fernandez-448047-a4d301c98376.webp" },
+    "440993": { "name": "Iliman Ndiaye", "asset": "man-city-iliman-ndiaye-440993", "position": "MIDFIELDER", "special": "man-city-iliman-ndiaye-440993-b1cb9db08d92.webp", "specialPlacement": {"y": -9, "scale": 94} },
+    "204936": { "name": "Gianluigi Donnarumma", "asset": "man-city-gianluigi-donnarumma-204936", "position": "GOALKEEPER", "special": "man-city-gianluigi-donnarumma-204936-e85b8ca6ae31.webp", "specialPlacement": {"scale": 94} },
+    "209244": { "name": "Phil Foden", "asset": "man-city-phil-foden-209244", "position": "MIDFIELDER", "special": "man-city-phil-foden-209244-e7d64066b120.webp", "specialPlacement": {"x": -2, "scale": 94} },
+    "466052": { "name": "Rayan Cherki", "asset": "man-city-rayan-cherki-466052", "position": "MIDFIELDER", "special": "man-city-rayan-cherki-466052-a38e32cdf167.webp" },
+    "472769": { "name": "Nico O'Reilly", "asset": "man-city-nico-oreilly-472769", "position": "DEFENDER", "special": "man-city-nico-oreilly-472769-e021adcddfde.webp" },
+    "209036": { "name": "Marc Guéhi", "asset": "man-city-marc-guehi-209036", "position": "DEFENDER", "special": "man-city-marc-guehi-209036-be8ae82f5621.webp" },
+    "465351": { "name": "Matheus Nunes", "asset": "man-city-matheus-nunes-465351", "position": "DEFENDER", "special": "man-city-matheus-nunes-465351-38f55af0923d.webp" },
+    "171314": { "name": "Rúben Dias", "asset": "man-city-ruben-dos-santos-gato-alves-dias-171314", "position": "DEFENDER", "special": "man-city-ruben-dos-santos-gato-alves-dias-171314-8a69bac2b986.webp" },
+    "477424": { "name": "Joško Gvardiol", "asset": "man-city-josko-gvardiol-477424", "position": "DEFENDER", "special": "man-city-josko-gvardiol-477424-f131509966c5.webp" },
+    "578153": { "name": "Abdukodir Khusanov", "asset": "man-city-abdukodir-khusanov-578153", "position": "DEFENDER", "special": "man-city-abdukodir-khusanov-578153-e2528417776b.webp", "specialPlacement": {"y": -8, "scale": 94} },
+    "477064": { "name": "Rico Lewis", "asset": "man-city-rico-lewis-477064", "position": "DEFENDER", "special": "man-city-rico-lewis-477064-215df24a7d5a.webp" },
+    "215379": { "name": "Elliot Anderson", "asset": "man-city-elliot-anderson-215379", "position": "MIDFIELDER", "special": "man-city-elliot-anderson-215379-71495fcdb66f.webp" },
+    "248875": { "name": "Jérémy Doku", "asset": "man-city-jeremy-doku-248875", "position": "MIDFIELDER", "special": "man-city-jeremy-doku-248875-9dc86dfd0ae2.webp", "specialPlacement": { "scale": 94 } },
+    "437730": { "name": "Antoine Semenyo", "asset": "man-city-antoine-semenyo-437730", "position": "MIDFIELDER", "special": "man-city-antoine-semenyo-437730-584e295d3528.webp", "specialPlacement": { "y": 2, "scale": 94 } },
+    "91651": { "name": "Mateo Kovačić", "asset": "man-city-mateo-kovacic-91651", "position": "MIDFIELDER", "special": "man-city-mateo-kovacic-91651-f6ff9a439516.webp" },
+    "637238": { "name": "Ayyoub Bouaddi", "asset": "man-city-ayyoub-bouaddi-637238", "position": "MIDFIELDER", "special": "man-city-ayyoub-bouaddi-637238-591ce418b957.webp" }
   },
   "91": {
     "457569": { "name": "Đorđe Petrović", "asset": "bournemouth-djordje-petrovic", "position": "GOALKEEPER" },
@@ -349,5 +366,26 @@
     "487838": { "name": "Lewis Hall", "asset": "newcastle-lewis-hall-487838", "position": "DEFENDER", "special": "newcastle-lewis-hall-487838-8accd8865a2e.webp" },
     "232653": { "name": "Jacob Ramsey", "asset": "newcastle-jacob-ramsey-232653", "position": "MIDFIELDER", "special": "newcastle-jacob-ramsey-232653-dfa5df185366.webp" },
     "463726": { "name": "Amar Dedić", "asset": "newcastle-amar-dedic-463726", "position": "DEFENDER", "special": "newcastle-amar-dedic-463726-647cbb4f66ad.webp" }
+  },
+  "14": {
+    "171287": { "name": "Joe Gomez", "asset": "liverpool-joe-gomez-171287", "position": "DEFENDER", "special": "liverpool-joe-gomez-171287-3cbfd6904bac.webp" },
+    "214285": { "name": "Kostas Tsimikas", "asset": "liverpool-kostas-tsimikas-214285", "position": "DEFENDER", "special": "liverpool-kostas-tsimikas-214285-03cef3ac3a54.webp" },
+    "424876": { "name": "Dominik Szoboszlai", "asset": "liverpool-dominik-szoboszlai-424876", "position": "MIDFIELDER", "special": "liverpool-dominik-szoboszlai-424876-26ebd654e66d.webp" },
+    "441266": { "name": "Ryan Gravenberch", "asset": "liverpool-ryan-gravenberch-441266", "position": "MIDFIELDER", "special": "liverpool-ryan-gravenberch-441266-69f8ae04229d.webp", "specialPlacement": {"y": -10, "scale": 92} },
+    "243016": { "name": "Alexis Mac Allister", "asset": "liverpool-alexis-mac-allister-243016", "position": "MIDFIELDER", "special": "liverpool-alexis-mac-allister-243016-27b26b51f589.webp" },
+    "591386": { "name": "Trey Nyoni", "asset": "liverpool-trey-nyoni-591386", "position": "MIDFIELDER", "special": "liverpool-trey-nyoni-591386-3aa8d3d52f49.webp", "specialPlacement": {"y": -8, "scale": 94} },
+    "445087": { "name": "Ronald Araujo", "asset": "liverpool-ronald-araujo-445087", "position": "DEFENDER", "special": "liverpool-ronald-araujo-445087-b8a4346a6216.webp", "specialPlacement": {"y": -8, "scale": 94} },
+    "116535": { "name": "Alisson Becker", "asset": "liverpool-alisson-becker-116535", "position": "GOALKEEPER", "special": "liverpool-alisson-becker-116535-e5d63fa039d2.webp" },
+    "97032": { "name": "Virgil van Dijk", "asset": "liverpool-virgil-van-dijk-97032", "position": "DEFENDER", "special": "liverpool-virgil-van-dijk-97032-81ebc792db93.webp", "specialPlacement": {"y": 1, "scale": 94} },
+    "494595": { "name": "Florian Wirtz", "asset": "liverpool-florian-wirtz-494595", "position": "MIDFIELDER", "special": "liverpool-florian-wirtz-494595-9e9e86ee3d29.webp" },
+    "219168": { "name": "Alexander Isak", "asset": "liverpool-alexander-isak-219168", "position": "FORWARD", "special": "liverpool-alexander-isak-219168-d3234d7b252b.webp" },
+    "216094": { "name": "Jeremie Frimpong", "asset": "liverpool-jeremie-frimpong-216094", "position": "DEFENDER", "special": "liverpool-jeremie-frimpong-216094-838d7b79cf71.webp" },
+    "544877": { "name": "Miloš Kerkez", "asset": "liverpool-milos-kerkez-544877", "position": "DEFENDER", "special": "liverpool-milos-kerkez-544877-7cc61b29fd64.webp" },
+    "606702": { "name": "Jeremy Jacquet", "asset": "liverpool-jeremy-jacquet-606702", "position": "DEFENDER", "special": "liverpool-jeremy-jacquet-606702-f2431fc362b0.webp" },
+    "611922": { "name": "Rio Ngumoha", "asset": "liverpool-rio-ngumoha-611922", "position": "MIDFIELDER", "special": "liverpool-rio-ngumoha-611922-3c0c0b74008b.webp", "specialPlacement": {"y": -10, "scale": 92} },
+    "551499": { "name": "Víctor Muñoz", "asset": "liverpool-victor-munoz-551499", "position": "MIDFIELDER", "special": "liverpool-victor-munoz-551499-0027c6a00c84.webp" },
+    "514514": { "name": "Lewis Koumas", "asset": "liverpool-lewis-koumas-514514", "position": "MIDFIELDER", "special": "liverpool-lewis-koumas-514514-55308e9afd72.webp" },
+    "482616": { "name": "Bradley Barcola", "asset": "liverpool-bradley-barcola-482616", "position": "MIDFIELDER", "special": "liverpool-bradley-barcola-482616-90f1d7ed3ce0.webp", "specialPlacement": {"y": -8, "scale": 94} },
+    "243298": { "name": "Cody Gakpo", "asset": "liverpool-cody-gakpo-243298", "position": "MIDFIELDER", "special": "liverpool-cody-gakpo-243298-b24b2129ed31.webp" }
   }
 }

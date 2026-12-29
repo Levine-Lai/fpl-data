@@ -410,5 +410,11 @@
     "122798": { "name": "Andrew Robertson", "asset": "spurs-andrew-robertson-122798", "position": "DEFENDER", "special": "spurs-andrew-robertson-122798-8867ca596874.webp", "specialPlacement": {"scale": 84, "y": -9} },
     "491279": { "name": "Micky van de Ven", "asset": "spurs-micky-van-de-ven-491279", "position": "DEFENDER", "special": "spurs-micky-van-de-ven-491279-e236e91c52d7.webp", "specialPlacement": {"scale": 92, "y": -5} },
     "460842": { "name": "Mohammed Kudus", "asset": "spurs-mohammed-kudus-460842", "position": "MIDFIELDER", "special": "spurs-mohammed-kudus-460842-db081a513834.webp", "brand": "compact" }
+  },
+  "1": {
+    "141746": { "name": "Bruno Fernandes", "asset": "man-utd-bruno-borges-fernandes-141746", "position": "MIDFIELDER", "special": "man-utd-bruno-borges-fernandes-141746-9992c20b35b8.webp" },
+    "446008": { "name": "Bryan Mbeumo", "asset": "man-utd-bryan-mbeumo-446008", "position": "MIDFIELDER", "special": "man-utd-bryan-mbeumo-446008-4bb7fd4f2926.webp" },
+    "430871": { "name": "Matheus Cunha", "asset": "man-utd-matheus-santos-carneiro-da-cunha-430871", "position": "MIDFIELDER", "special": "man-utd-matheus-santos-carneiro-da-cunha-430871-8cff9b03c93a.webp", "specialPlacement": { "y": -14, "scale": 86 } },
+    "485711": { "name": "Benjamin Šeško", "asset": "man-utd-benjamin-sesko-485711", "position": "FORWARD", "special": "man-utd-benjamin-sesko-485711-e0cc693239a0.webp", "specialPlacement": { "y": -5, "scale": 92 } }
   }
 }

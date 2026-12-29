@@ -434,5 +434,30 @@
     "465247": { "name": "Senne Lammens", "asset": "man-utd-senne-lammens-465247", "position": "GOALKEEPER", "special": "man-utd-senne-lammens-465247-c010d7d5c95c.webp", "specialPlacement": {"scale": 92, "y": -4} },
     "550864": { "name": "Leny Yoro", "asset": "man-utd-leny-yoro-550864", "position": "DEFENDER", "special": "man-utd-leny-yoro-550864-5d9923392525.webp", "specialPlacement": {"scale": 84, "y": -10} },
     "516895": { "name": "Kobbie Mainoo", "asset": "man-utd-kobbie-mainoo-516895", "position": "MIDFIELDER", "special": "man-utd-kobbie-mainoo-516895-e9ed66240e32.webp", "specialPlacement": {"scale": 84, "y": -11} }
+  },
+  "8": {
+    "225796": { "name": "Reece James", "asset": "chelsea-reece-james-225796", "position": "DEFENDER", "special": "chelsea-reece-james-225796-a564d1486756.webp" },
+    "444463": { "name": "Wesley Fofana", "asset": "chelsea-wesley-fofana-444463", "position": "DEFENDER", "special": "chelsea-wesley-fofana-444463-8df2bc714fa9.webp" },
+    "551210": { "name": "Jorrel Hato", "asset": "chelsea-jorrel-hato-551210", "position": "DEFENDER", "special": "chelsea-jorrel-hato-551210-9f04de641752.webp", "specialPlacement": {"scale": 94, "y": -6} },
+    "460028": { "name": "Levi Colwill", "asset": "chelsea-levi-samuels-colwill-460028", "position": "DEFENDER", "special": "chelsea-levi-samuels-colwill-460028-7a74d87be4fb.webp", "specialPlacement": {"scale": 84, "y": -7} },
+    "577016": { "name": "Josh Acheampong", "asset": "chelsea-josh-acheampong-577016", "position": "DEFENDER", "special": "chelsea-josh-acheampong-577016-c776f4223cb9.webp", "specialPlacement": {"scale": 77, "y": -8} },
+    "620109": { "name": "Marco Palestra", "asset": "chelsea-marco-palestra-620109", "position": "DEFENDER", "special": "chelsea-marco-palestra-620109-4d949461afef.webp" },
+    "624773": { "name": "Estêvão", "asset": "chelsea-estevao-almeida-de-oliveira-goncalves-624773", "position": "MIDFIELDER", "special": "chelsea-estevao-almeida-de-oliveira-goncalves-624773-48a78fbd8ff5.webp" },
+    "486672": { "name": "Moisés Caicedo", "asset": "chelsea-moises-caicedo-corozo-486672", "position": "MIDFIELDER", "special": "chelsea-moises-caicedo-corozo-486672-3b5b7e5c79b8.webp", "specialPlacement": {"scale": 92, "y": -5} },
+    "514356": { "name": "Roméo Lavia", "asset": "chelsea-romeo-lavia-514356", "position": "MIDFIELDER", "special": "chelsea-romeo-lavia-514356-6ed602f8f70b.webp" },
+    "593117": { "name": "Geovany Quenda", "asset": "chelsea-geovany-quenda-593117", "position": "MIDFIELDER", "special": "chelsea-geovany-quenda-593117-4207530685f5.webp", "specialPlacement": {"scale": 80, "y": -10} },
+    "503037": { "name": "Emmanuel Emegha", "asset": "chelsea-emmanuel-emegha-503037", "position": "FORWARD", "special": "chelsea-emmanuel-emegha-503037-fb3756792cbe.webp" },
+    "437499": { "name": "Maxence Lacroix", "asset": "chelsea-maxence-lacroix-437499", "position": "DEFENDER", "special": "chelsea-maxence-lacroix-437499-2249d6ccbe9e.webp", "specialPlacement": {"scale": 82, "y": -8} },
+    "549939": { "name": "Mike Penders", "asset": "chelsea-mike-penders-549939", "position": "GOALKEEPER", "special": "chelsea-mike-penders-549939-0c842df4899a.webp" },
+    "543158": { "name": "Valentín Barco", "asset": "chelsea-valentin-barco-543158", "position": "MIDFIELDER", "special": "chelsea-valentin-barco-543158-7e0b663c9ce2.webp", "specialPlacement": {"scale": 85, "y": -10} },
+    "498444": { "name": "Pep Chavarría", "asset": "chelsea-pep-chavarria-498444", "position": "DEFENDER", "special": "chelsea-pep-chavarria-498444-34aa1acdf3f8.webp" },
+    "98980": { "name": "Emiliano Martínez", "asset": "chelsea-emiliano-martinez-romero-98980", "position": "GOALKEEPER", "special": "chelsea-emiliano-martinez-romero-98980-5f236cde9f43.webp", "specialPlacement": {"scale": 86, "y": -9} },
+    "244850": { "name": "Morgan Rogers", "asset": "chelsea-morgan-rogers-244850", "position": "MIDFIELDER", "special": "chelsea-morgan-rogers-244850-fc8c7d76b309.webp", "specialPlacement": {"scale": 91, "y": -5} },
+    "56979": { "name": "Jordan Henderson", "asset": "chelsea-jordan-henderson-56979", "position": "MIDFIELDER", "special": "chelsea-jordan-henderson-56979-6f881f59971a.webp" },
+    "50175": { "name": "Danny Welbeck", "asset": "chelsea-danny-welbeck-50175", "position": "FORWARD", "special": "chelsea-danny-welbeck-50175-36af49172f47.webp" },
+    "482609": { "name": "Malo Gusto", "asset": "chelsea-malo-gusto-482609", "position": "DEFENDER", "special": "chelsea-malo-gusto-482609-48a52702366b.webp" },
+    "244851": { "name": "Cole Palmer", "asset": "chelsea-cole-palmer-244851", "position": "MIDFIELDER", "special": "chelsea-cole-palmer-244851-3e1968896c0d.webp", "specialPlacement": {"scale": 91, "y": -5} },
+    "247632": { "name": "Pedro Neto", "asset": "chelsea-pedro-lomba-neto-247632", "position": "MIDFIELDER", "special": "chelsea-pedro-lomba-neto-247632-3d82b04553b0.webp" },
+    "475168": { "name": "João Pedro", "asset": "chelsea-joao-pedro-junqueira-de-jesus-475168", "position": "FORWARD", "special": "chelsea-joao-pedro-junqueira-de-jesus-475168-a88fd414cd05.webp" }
   }
 }

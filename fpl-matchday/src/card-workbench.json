@@ -415,6 +415,24 @@
     "141746": { "name": "Bruno Fernandes", "asset": "man-utd-bruno-borges-fernandes-141746", "position": "MIDFIELDER", "special": "man-utd-bruno-borges-fernandes-141746-9992c20b35b8.webp" },
     "446008": { "name": "Bryan Mbeumo", "asset": "man-utd-bryan-mbeumo-446008", "position": "MIDFIELDER", "special": "man-utd-bryan-mbeumo-446008-4bb7fd4f2926.webp" },
     "430871": { "name": "Matheus Cunha", "asset": "man-utd-matheus-santos-carneiro-da-cunha-430871", "position": "MIDFIELDER", "special": "man-utd-matheus-santos-carneiro-da-cunha-430871-8cff9b03c93a.webp", "specialPlacement": { "y": -14, "scale": 86 } },
-    "485711": { "name": "Benjamin Šeško", "asset": "man-utd-benjamin-sesko-485711", "position": "FORWARD", "special": "man-utd-benjamin-sesko-485711-e0cc693239a0.webp", "specialPlacement": { "y": -5, "scale": 92 } }
+    "485711": { "name": "Benjamin Šeško", "asset": "man-utd-benjamin-sesko-485711", "position": "FORWARD", "special": "man-utd-benjamin-sesko-485711-e0cc693239a0.webp", "specialPlacement": { "y": -5, "scale": 92 } },
+    "166989": { "name": "Youri Tielemans", "asset": "man-utd-youri-tielemans-166989", "position": "MIDFIELDER", "special": "man-utd-youri-tielemans-166989-6550ba28f76b.webp" },
+    "535301": { "name": "Carlos Baleba", "asset": "man-utd-carlos-baleba-535301", "position": "MIDFIELDER", "special": "man-utd-carlos-baleba-535301-b7c1b4aeeb88.webp", "specialPlacement": {"scale": 80, "y": -9} },
+    "606745": { "name": "Ayden Heaven", "asset": "man-utd-ayden-heaven-606745", "position": "DEFENDER", "special": "man-utd-ayden-heaven-606745-c2490b548b1f.webp", "specialPlacement": {"scale": 80, "y": -8} },
+    "230001": { "name": "Noussair Mazraoui", "asset": "man-utd-noussair-mazraoui-230001", "position": "DEFENDER", "special": "man-utd-noussair-mazraoui-230001-505590cd928c.webp" },
+    "106760": { "name": "Luke Shaw", "asset": "man-utd-luke-shaw-106760", "position": "DEFENDER", "special": "man-utd-luke-shaw-106760-661065c8a4db.webp" },
+    "493250": { "name": "Amad Diallo", "asset": "man-utd-amad-diallo-493250", "position": "MIDFIELDER", "special": "man-utd-amad-diallo-493250-483b3212ee2f.webp", "specialPlacement": {"scale": 87, "y": -10} },
+    "458249": { "name": "Joshua Zirkzee", "asset": "man-utd-joshua-zirkzee-458249", "position": "FORWARD", "special": "man-utd-joshua-zirkzee-458249-12bcc343a5a3.webp", "specialPlacement": {"scale": 84, "y": -6} },
+    "596777": { "name": "Patrick Dorgu", "asset": "man-utd-patrick-dorgu-596777", "position": "MIDFIELDER", "special": "man-utd-patrick-dorgu-596777-6e98b3b403be.webp" },
+    "209365": { "name": "Matthijs de Ligt", "asset": "man-utd-matthijs-de-ligt-209365", "position": "DEFENDER", "special": "man-utd-matthijs-de-ligt-209365-7a48d4533580.webp" },
+    "216051": { "name": "Diogo Dalot", "asset": "man-utd-diogo-dalot-teixeira-216051", "position": "DEFENDER", "special": "man-utd-diogo-dalot-teixeira-216051-12e1ed8821c3.webp" },
+    "95658": { "name": "Harry Maguire", "asset": "man-utd-harry-maguire-95658", "position": "DEFENDER", "special": "man-utd-harry-maguire-95658-9e854e44eddb.webp" },
+    "221820": { "name": "Lisandro Martínez", "asset": "man-utd-lisandro-martinez-221820", "position": "DEFENDER", "special": "man-utd-lisandro-martinez-221820-02166e9ab1b8.webp" },
+    "176297": { "name": "Marcus Rashford", "asset": "man-utd-marcus-rashford-176297", "position": "MIDFIELDER", "special": "man-utd-marcus-rashford-176297-719004323bb4.webp" },
+    "184341": { "name": "Mason Mount", "asset": "man-utd-mason-mount-184341", "position": "MIDFIELDER", "special": "man-utd-mason-mount-184341-7414e26333ad.webp", "specialPlacement": {"scale": 89, "y": -8} },
+    "532605": { "name": "Andrey Santos", "asset": "man-utd-andrey-nascimento-dos-santos-532605", "position": "MIDFIELDER", "special": "man-utd-andrey-nascimento-dos-santos-532605-4dc09a7cd92a.webp" },
+    "465247": { "name": "Senne Lammens", "asset": "man-utd-senne-lammens-465247", "position": "GOALKEEPER", "special": "man-utd-senne-lammens-465247-c010d7d5c95c.webp", "specialPlacement": {"scale": 92, "y": -4} },
+    "550864": { "name": "Leny Yoro", "asset": "man-utd-leny-yoro-550864", "position": "DEFENDER", "special": "man-utd-leny-yoro-550864-5d9923392525.webp", "specialPlacement": {"scale": 84, "y": -10} },
+    "516895": { "name": "Kobbie Mainoo", "asset": "man-utd-kobbie-mainoo-516895", "position": "MIDFIELDER", "special": "man-utd-kobbie-mainoo-516895-e9ed66240e32.webp", "specialPlacement": {"scale": 84, "y": -11} }
   }
 }

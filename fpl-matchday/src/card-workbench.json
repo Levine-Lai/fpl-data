@@ -309,7 +309,7 @@
     "204580": { "name": "Vitaly Janelt", "asset": "brentford-vitaly-janelt", "position": "MIDFIELDER" },
     "207283": { "name": "Mathias Jensen", "asset": "brentford-mathias-jensen", "position": "MIDFIELDER" },
     "570241": { "name": "Ji-soo Kim", "asset": "brentford-ji-soo-kim", "position": "DEFENDER" },
-    "607464": { "name": "Michael Kayode", "asset": "brentford-michael-kayode", "position": "DEFENDER" },
+    "607464": { "name": "Michael Kayode", "asset": "brentford-michael-kayode", "position": "DEFENDER", "special": "brentford-michael-kayode-607464-e7662287019c.webp" },
     "200720": { "name": "Caoimhín Kelleher", "asset": "brentford-caoimhin-kelleher", "position": "GOALKEEPER" },
     "249231": { "name": "Keane Lewis-Potter", "asset": "brentford-keane-lewis-potter", "position": "WINGER" },
     "513545": { "name": "Mamadou Sangaré", "asset": "brentford-mamadou-sangare", "position": "MIDFIELDER" },

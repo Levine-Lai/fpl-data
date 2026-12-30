@@ -107,7 +107,7 @@
     "80201": { "name": "Bernd Leno", "asset": "fulham-bernd-leno", "position": "GOALKEEPER" },
     "174874": { "name": "Joachim Andersen", "asset": "fulham-joachim-andersen", "position": "DEFENDER" },
     "169528": { "name": "Antonee Robinson", "asset": "fulham-antonee-robinson", "position": "DEFENDER" },
-    "246301": { "name": "Jorge Cuenca", "asset": "fulham-jorge-cuenca", "position": "DEFENDER" },
+    "246301": { "name": "Jorge Cuenca", "asset": "fulham-jorge-cuenca", "position": "DEFENDER", "special": "fulham-jorge-cuenca-246301-c5e4e8f1b7f9.webp" },
     "167074": { "name": "Kenny Tete", "asset": "fulham-kenny-tete", "position": "DEFENDER", "special": "fulham-kenny-tete-167074-8c9dd641c0ba.webp" },
     "232892": { "name": "Calvin Bassey", "asset": "fulham-calvin-bassey", "position": "DEFENDER" },
     "166477": { "name": "Timothy Castagne", "asset": "fulham-timothy-castagne", "position": "DEFENDER" },

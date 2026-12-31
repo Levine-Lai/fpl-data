@@ -7,10 +7,10 @@
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="../assets/chosen-1-logo-CDthrM_1.png">
     <title>球星卡工作台 · Chosen 1</title>
-    <script type="module" crossorigin src="../assets/cards-CmfPqqIY.js"></script>
+    <script type="module" crossorigin src="../assets/cards-d5erocCv.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/style-DVW-0rER.js">
     <link rel="stylesheet" crossorigin href="../assets/style-CwJsW9mT.css">
-    <link rel="stylesheet" crossorigin href="../assets/cards-Ck-8T4PK.css">
+    <link rel="stylesheet" crossorigin href="../assets/cards-CGJ7_6p5.css">
   </head>
   <body class="gallery-page">
     <header class="site-head">
@@ -25,7 +25,13 @@
       </div>
     </header>
     <main class="site-main card-gallery">
-      <h1>球星卡工作台</h1>
+      <div class="gallery-heading">
+        <h1>球星卡工作台</h1>
+        <div class="gallery-actions">
+          <a class="gallery-link" href="#versions" hidden>多版本</a>
+          <button type="button" class="plain gallery-export" hidden>导出定稿</button>
+        </div>
+      </div>
       <nav class="album-clubs gallery-teams crests-ready" aria-label="球队"></nav>
       <div class="gallery-catalog crests-ready"></div>
       <noscript><p>开启 JavaScript 后即可查看图鉴。</p></noscript>
@@ -36,7 +42,13 @@
         <form method="dialog"><button class="plain" aria-label="关闭">×</button></form>
       </div>
       <div class="gallery-preview-body">
-        <div class="gallery-preview-art"></div>
+        <div class="gallery-slide">
+          <div class="gallery-preview-art"></div>
+          <div class="gallery-decision" hidden>
+            <div class="gallery-switch"></div>
+            <button type="button" class="primary gallery-final">定为终稿</button>
+          </div>
+        </div>
         <form class="gallery-editor" hidden>
           <fieldset>
             <legend>内嵌画稿</legend>
@@ -49,7 +61,7 @@
             <select name="status">
               <option value="review">待审</option>
               <option value="revise">需调整</option>
-              <option value="approved">已确认</option>
+              <option value="approved">已定稿</option>
             </select>
           </label>
           <button type="reset" class="plain">恢复默认位置</button>

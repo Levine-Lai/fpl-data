@@ -150,9 +150,11 @@
     {"file": "palace-adam-wharton.webp", "legacy": true}
   ],
   "97032": [
-    {"file": "liverpool-virgil-van-dijk-97032-81ebc792db93.webp", "legacy": true, "placement": {"y": 1, "scale": 94}}
+    {"file": "liverpool-virgil-van-dijk-97032-81ebc792db93.webp", "legacy": true, "placement": {"y": 1, "scale": 94}},
+    {"file": "liverpool-virgil-van-dijk-97032-d1297311c209.webp"}
   ],
   "424876": [
-    {"file": "liverpool-dominik-szoboszlai-424876-26ebd654e66d.webp", "legacy": true}
+    {"file": "liverpool-dominik-szoboszlai-424876-26ebd654e66d.webp", "legacy": true},
+    {"file": "liverpool-dominik-szoboszlai-424876-e57b4d2efcb9.webp"}
   ]
 }

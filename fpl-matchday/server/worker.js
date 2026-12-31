@@ -284,7 +284,7 @@ async function route(request, env, context) {
     const roster = await readCollectionRoster(db);
     if (!roster) return failure('Roster unavailable', 503);
     return json({ season: roster.season, teams: roster.teams,
-      players: roster.players.map(({ code, team, name }) => ({ code, team, name })),
+      players: roster.players.map(({ code, team, name, ownership }) => ({ code, team, name, ownership })),
     });
   }
   if (method === 'POST' && ['/api/signup', '/api/login'].includes(pathname)) {

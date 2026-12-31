@@ -238,7 +238,7 @@
   "36": {
     "610799": { "name": "Luka Vušković", "asset": "brighton-luka-vuskovic", "position": "DEFENDER", "special": "brighton-luka-vuskovic-610799-ebda93dbb001.webp" },
     "514254": { "name": "Diego Gómez", "asset": "brighton-diego-gomez", "position": "MIDFIELDER" },
-    "465730": { "name": "Maxim De Cuyper", "asset": "brighton-maxim-de-cuyper", "position": "DEFENDER" },
+    "465730": { "name": "Maxim De Cuyper", "asset": "brighton-maxim-de-cuyper", "position": "DEFENDER", "specialPlacement": {"scale": 94, "y": -5}, "special": "brighton-maxim-de-cuyper-465730-a78f98a997d7.webp" },
     "204120": { "name": "Olivier Boscagli", "asset": "brighton-olivier-boscagli", "position": "DEFENDER" },
     "509416": { "name": "Yasin Ayari", "asset": "brighton-yasin-ayari", "position": "MIDFIELDER" },
     "647850": { "name": "Charalampos Kostoulas", "asset": "brighton-charalampos-kostoulas", "position": "FORWARD" },
@@ -252,7 +252,7 @@
     "467779": { "name": "Mats Wieffer", "asset": "brighton-mats-wieffer", "position": "MIDFIELDER" },
     "611695": { "name": "Malick Yalcouyé", "asset": "brighton-malick-yalcouye", "position": "MIDFIELDER" },
     "489639": { "name": "Bart Verbruggen", "asset": "brighton-bart-verbruggen", "position": "GOALKEEPER", "specialPlacement": {"y": -5, "scale": 96} },
-    "60307": { "name": "Pascal Groß", "asset": "brighton-pascal-gross", "position": "MIDFIELDER" }
+    "60307": { "name": "Pascal Groß", "asset": "brighton-pascal-gross", "position": "MIDFIELDER", "special": "brighton-pascal-gro-60307-f87d3e0ea897.webp" }
   },
   "43": {
     "223094": { "name": "Erling Haaland", "asset": "erling-haaland", "position": "FORWARD" },
@@ -282,16 +282,16 @@
     "444102": { "name": "Evanilson", "asset": "bournemouth-evanilson", "position": "FORWARD", "specialPlacement": { "y": -7, "scale": 88 } },
     "54469": { "name": "Adam Smith", "asset": "bournemouth-adam-smith", "position": "DEFENDER" },
     "499604": { "name": "Rayan", "asset": "bournemouth-rayan", "position": "FORWARD", "specialPlacement": { "y": -7, "scale": 88 } },
-    "201658": { "name": "Marcus Tavernier", "asset": "bournemouth-marcus-tavernier", "position": "WINGER" },
+    "201658": { "name": "Marcus Tavernier", "asset": "bournemouth-marcus-tavernier", "position": "WINGER", "specialPlacement": {"scale": 78, "x": 3, "y": -8}, "brand": "compact", "special": "bournemouth-marcus-tavernier-201658-0733b44caef3.webp" },
     "200785": { "name": "Tyler Adams", "asset": "bournemouth-tyler-adams", "position": "MIDFIELDER" },
     "222683": { "name": "Justin Kluivert", "asset": "bournemouth-justin-kluivert", "position": "WINGER" },
     "503139": { "name": "Alex Scott", "asset": "bournemouth-alex-scott", "position": "MIDFIELDER", "specialPlacement": {"y": -9, "scale": 86} },
     "158499": { "name": "Ryan Christie", "asset": "bournemouth-ryan-christie", "position": "MIDFIELDER" },
     "155408": { "name": "Lewis Cook", "asset": "bournemouth-lewis-cook", "position": "MIDFIELDER" },
-    "560262": { "name": "Junior Kroupi", "asset": "bournemouth-eli-junior-kroupi", "position": "FORWARD" },
+    "560262": { "name": "Junior Kroupi", "asset": "bournemouth-eli-junior-kroupi", "position": "FORWARD", "special": "bournemouth-junior-kroupi-560262-555bfa9c2caf.webp" },
     "489888": { "name": "Amine Adli", "asset": "bournemouth-amine-adli", "position": "WINGER", "specialPlacement": {"y": -11, "scale": 83} },
     "111317": { "name": "David Brooks", "asset": "bournemouth-david-brooks", "position": "MIDFIELDER" },
-    "496208": { "name": "Ben Gannon-Doak", "asset": "bournemouth-ben-gannon-doak", "position": "WINGER", "specialPlacement": {"x": -1, "y": -10, "scale": 86} }
+    "496208": { "name": "Ben Gannon-Doak", "asset": "bournemouth-ben-gannon-doak", "position": "WINGER", "special": "bournemouth-ben-gannon-doak-496208-5337c9e6e6a9.webp" }
   },
   "94": {
     "191866": { "name": "Kristoffer Ajer", "asset": "brentford-kristoffer-ajer", "position": "DEFENDER" },

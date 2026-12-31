@@ -123,5 +123,20 @@
   ],
   "516895": [
     {"file": "man-utd-kobbie-mainoo-516895-27281a73471b.webp", "placement": {"scale": 80, "y": -8}}
+  ],
+  "496208": [
+    {"file": "bournemouth-ben-gannon-doak.webp", "legacy": true, "placement": {"x": -1, "y": -10, "scale": 86}}
+  ],
+  "560262": [
+    {"file": "bournemouth-eli-junior-kroupi.webp", "legacy": true}
+  ],
+  "201658": [
+    {"file": "bournemouth-marcus-tavernier.webp", "legacy": true}
+  ],
+  "465730": [
+    {"file": "brighton-maxim-de-cuyper.webp", "legacy": true}
+  ],
+  "60307": [
+    {"file": "brighton-pascal-gross.webp", "legacy": true}
   ]
 }

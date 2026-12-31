@@ -23,6 +23,10 @@ const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
+function byOwnership(a, b) {
+  return (b.ownership ?? -1) - (a.ownership ?? -1) || a.name.localeCompare(b.name);
+}
+
 function workbenchTeams({ season, teams, players }) {
   return teams.toSorted((a, b) => a.name.localeCompare(b.name)).map(team => {
     const cardArt = season === 2026 ? artwork[team.code] : undefined;
@@ -33,7 +37,8 @@ function workbenchTeams({ season, teams, players }) {
       anchor: anchors.get(team.code) ?? `team-${team.code}`,
       label: localNames.get(team.code) ?? team.name,
       players: players.filter(player => player.team === team.id)
-        .sort((a, b) => a.name.localeCompare(b.name)).map(player => {
+        .sort(byOwnership)
+        .map(player => {
           const art = cardArt?.[player.code];
           return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`,
             name: art?.name ?? player.name, standard: standardCodes.has(player.code), art };
@@ -182,7 +187,7 @@ let filter = 'all';
 
 function renderNavigation() {
   collection = { anchor: 'versions', label: '多版本闪卡', players: teams.flatMap(team =>
-    team.players.filter(player => player.art && alternates[player.code]?.length)) };
+    team.players.filter(player => player.art && alternates[player.code]?.length)).sort(byOwnership) };
   collectionLink.hidden = !collection.players.length;
   collectionLink.textContent = `多版本 ${collection.players.length}`;
   updateExport();

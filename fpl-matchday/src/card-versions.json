@@ -1,0 +1,127 @@
+{
+  "223340": [
+    {"file": "bukayo-saka.webp"},
+    {"file": "bukayo-saka-v2.webp", "legacy": true}
+  ],
+  "466075": [
+    {"file": "riccardo-calafiori.webp"}
+  ],
+  "204480": [
+    {"file": "declan-rice-638f2bcadff3.webp"},
+    {"file": "declan-rice-c590f73fc35e.webp", "placement": {"scale": 90, "y": -1}},
+    {"file": "declan-rice-ac67d29ca831.webp", "placement": {"scale": 90, "y": -1}},
+    {"file": "declan-rice-01a0c52e895e.webp", "placement": {"scale": 90, "y": -1}},
+    {"file": "declan-rice-307959296d55.webp", "placement": {"scale": 87, "y": -10}},
+    {"file": "declan-rice-74f0113b0851.webp", "placement": {"scale": 84, "y": -9}}
+  ],
+  "445122": [
+    {"file": "jurrien-timber.webp", "placement": {"scale": 86, "y": -6}}
+  ],
+  "199798": [
+    {"file": "ezri-konsa.webp", "placement": {"y": -3, "scale": 90}}
+  ],
+  "439509": [
+    {"file": "christos-tzolis.webp", "placement": {"y": -3, "scale": 90}}
+  ],
+  "448104": [
+    {"file": "piero-hincapie.webp", "placement": {"y": -4, "scale": 90}}
+  ],
+  "462424": [
+    {"file": "william-saliba.webp", "placement": {"y": -2, "scale": 92}}
+  ],
+  "517052": [
+    {"file": "nicolas-jackson.webp"}
+  ],
+  "199796": [
+    {"file": "matty-cash.webp", "placement": {"scale": 91, "y": -5}}
+  ],
+  "614071": [
+    {"file": "johan-manzambi.webp", "legacy": true, "placement": {"scale": 78, "y": -9}}
+  ],
+  "224967": [
+    {"file": "everton-vitalii-mykolenko.webp", "placement": {"scale": 82, "y": -7}}
+  ],
+  "513466": [
+    {"file": "everton-merlin-rohl.webp"}
+  ],
+  "512462": [
+    {"file": "everton-jake-obrien.webp"}
+  ],
+  "106611": [
+    {"file": "everton-michael-keane.webp", "placement": {"scale": 91, "y": -4}}
+  ],
+  "231065": [
+    {"file": "coventry-ethan-pinnock.webp"}
+  ],
+  "80201": [
+    {"file": "fulham-bernd-leno.webp"}
+  ],
+  "246301": [
+    {"file": "fulham-jorge-cuenca.webp", "placement": {"scale": 90, "y": -6}},
+    {"file": "fulham-jorge-cuenca-cdde5ecf00c3.webp", "placement": {"y": -7, "scale": 91}}
+  ],
+  "167074": [
+    {"file": "fulham-kenny-tete.webp"}
+  ],
+  "244042": [
+    {"file": "fulham-rodrigo-muniz.webp"}
+  ],
+  "442299": [
+    {"file": "fulham-david-affengruber.webp", "placement": {"scale": 95, "y": 1}}
+  ],
+  "108416": [
+    {"file": "hull-john-egan.webp", "placement": {"scale": 93, "y": 0}}
+  ],
+  "608227": [
+    {"file": "hull-elliot-stroud.webp"}
+  ],
+  "606930": [
+    {"file": "hull-nobel-mendy.webp"},
+    {"file": "hull-nobel-mendy-ac90c6c7a12e.webp"}
+  ],
+  "484420": [
+    {"file": "sunderland-enzo-le-fee.webp"},
+    {"file": "sunderland-enzo-le-fee-484420-a3a1295ed133.webp", "placement": {"scale": 96, "y": -9}}
+  ],
+  "456512": [
+    {"file": "forest-dan-ndoye.webp"}
+  ],
+  "651426": [
+    {"file": "palace-jaydee-canvot.webp"}
+  ],
+  "220362": [
+    {"file": "palace-axel-disasi.webp"}
+  ],
+  "485337": [
+    {"file": "palace-evann-guessand.webp"}
+  ],
+  "172649": [
+    {"file": "palace-dean-henderson.webp", "placement": {"scale": 96, "y": 8, "x": 1}}
+  ],
+  "610799": [
+    {"file": "brighton-luka-vuskovic.webp"}
+  ],
+  "223094": [
+    {"file": "erling-haaland-c00a6a9b0e2e.webp", "placement": {"scale": 90, "y": -5}},
+    {"file": "erling-haaland-c86065744044.webp", "placement": {"scale": 88, "y": -12}},
+    {"file": "erling-haaland-2a1f6fd6a6fd.webp", "placement": {"scale": 85, "y": -11}}
+  ],
+  "448047": [
+    {"file": "man-city-enzo-fernandez-448047-a4d301c98376.webp"}
+  ],
+  "183656": [
+    {"file": "brentford-josh-dasilva.webp", "placement": {"scale": 86, "y": -5}}
+  ],
+  "607464": [
+    {"file": "brentford-michael-kayode.webp", "placement": {"scale": 94, "y": 1}}
+  ],
+  "219168": [
+    {"file": "liverpool-alexander-isak-219168-d3234d7b252b.webp"}
+  ],
+  "154566": [
+    {"file": "spurs-dominic-solanke-mitchell-154566-aae919245b58.webp", "placement": {"x": 2, "y": -8, "scale": 84}}
+  ],
+  "516895": [
+    {"file": "man-utd-kobbie-mainoo-516895-27281a73471b.webp", "placement": {"scale": 80, "y": -8}}
+  ]
+}

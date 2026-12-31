@@ -1,5 +1,7 @@
 import albumRoster from './album-roster.json';
 import artwork from './card-workbench.json';
+import alternates from './card-versions.json';
+import { reviewFor, reviewStatus, selectedVersion, updateReview } from './card-reviews.js';
 import crestIndex from './media/club-crests.json';
 import logo from './media/chosen-1-header-logo.png';
 import './style.css';
@@ -16,7 +18,7 @@ const anchors = new Map([[3, 'arsenal'], [7, 'aston-villa'], [43, 'man-city']]);
 const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
 let teams = [];
 const labels = { standard: '普通', gold: '黄金', special: '特殊闪卡' };
-const states = { missing: '未制作', review: '待审', revise: '需调整', approved: '已确认' };
+const states = { missing: '未制作', review: '待审', revise: '需调整', approved: '已定稿' };
 const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -50,6 +52,7 @@ function readReviews() {
   return null;
 }
 let reviews = readReviews() ?? {};
+let localOnly = false;
 
 function crest({ code, short }) {
   const { columns, rows, codes } = crestIndex;
@@ -59,32 +62,38 @@ function crest({ code, short }) {
   return `<span class="crest crest-packed" aria-hidden="true"><span class="crest-short">${escape(short)}</span><span class="crest-art" style="background-position:${position};background-size:${columns * 100}% ${rows * 100}%"></span></span>`;
 }
 
-function cardFor(team, player, tier) {
+function cardFor(team, player, tier, previewFile) {
+  if (team === collection) team = teams.find(club => club.id === player.team);
   const { art } = player;
   if (tier === 'standard') {
     if (!art?.standard && !player.standard) return null;
     const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
     return { player, team, tier, full, thumb: full };
   }
-  const filename = tier === 'gold' ? art?.gold : art?.special ?? (art?.asset && `${art.asset}.webp`);
-  if (!filename) return null;
+  const primary = tier === 'gold' ? art?.gold : art?.special ?? (art?.asset && `${art.asset}.webp`);
+  if (!primary) return null;
+  const key = `${team.code}/${player.code}/${tier}`;
+  const older = tier === 'special' ? alternates[player.code] ?? [] : [];
+  const versions = [...older, { file: primary, placement: art[`${tier}Placement`] }];
+  const review = reviewFor(reviews[key], versions);
+  const version = selectedVersion(versions, review, previewFile);
+  const filename = version.file;
   return {
-    player, team, tier, full: `./layers/${filename}`,
+    player, team, tier, key, versions, review, file: filename, index: versions.indexOf(version),
+    full: `./layers/${filename}`,
     thumb: `./layers/${filename.replace(/\.webp$/, '-preview.webp')}`,
-    key: `${team.code}/${player.code}/${tier}`,
-    defaults: { x: 0, y: 0, scale: 100, height: 100, ...art[`${tier}Placement`] },
+    defaults: { x: 0, y: 0, scale: 100, height: 100, ...version.placement },
   };
 }
 
 function statusFor(card) {
   if (!card) return 'missing';
-  const value = reviews[card.key]?.status;
-  return value === 'approved' || value === 'revise' ? value : 'review';
+  return card.review ? reviewStatus(card.review, card.file) : 'review';
 }
 
 function placement(card) {
   return Object.fromEntries(controls.map(key => {
-    const value = reviews[card.key]?.[key];
+    const value = card.review.byFile[card.file]?.[key];
     const input = editor.elements[key];
     return [key, Number.isFinite(value) ? Math.max(Number(input.min), Math.min(Number(input.max), value)) : card.defaults[key]];
   }));
@@ -132,14 +141,24 @@ function face(card, full = false) {
   </div>`;
 }
 
+function pager(card) {
+  const arrow = (step, label) => `<button type="button" class="gallery-arrow" data-step="${step}" aria-label="${label}版" title="${label}版">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${step < 0 ? 'm12.5 4-6 6 6 6' : 'm7.5 4 6 6-6 6'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>`;
+  return `<div class="gallery-pager" role="group" aria-label="${escape(card.player.name)} 画稿版本">
+    ${arrow(-1, '上一')}<span aria-live="polite" aria-atomic="true">${card.index + 1}/${card.versions.length}</span>${arrow(1, '下一')}
+  </div>`;
+}
+
 function slot(team, player, tier) {
   const card = cardFor(team, player, tier);
   const status = statusFor(card);
   const suffix = tier === 'standard' && card ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
   return `<div class="gallery-slot">
-    <div class="gallery-slot-label"><span>${labels[tier]}</span>${suffix}</div>
-    ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" aria-label="${tier === 'standard' ? '查看' : '编辑'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
+    <div class="gallery-slot-label"><span>${escape(team === collection ? card.team.label : labels[tier])}</span>${suffix}</div>
+    ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${tier === 'standard' ? '查看' : '编辑'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
       : '<div class="gallery-empty" aria-hidden="true"></div>'}
+    ${card?.versions?.length > 1 ? pager(card) : ''}
   </div>`;
 }
 
@@ -150,12 +169,23 @@ const previewTitle = document.querySelector('#gallery-preview-title');
 const previewArt = document.querySelector('.gallery-preview-art');
 const editor = document.querySelector('.gallery-editor');
 const savedMessage = document.querySelector('.gallery-save');
+const collectionLink = document.querySelector('.gallery-actions a');
+const exportButton = document.querySelector('.gallery-export');
+const decision = document.querySelector('.gallery-decision');
+const versionSwitch = decision.querySelector('.gallery-switch');
+const finalize = decision.querySelector('.gallery-final');
+let collection;
 let currentTeam;
 let active;
 let activeButton;
 let filter = 'all';
 
 function renderNavigation() {
+  collection = { anchor: 'versions', label: '多版本闪卡', players: teams.flatMap(team =>
+    team.players.filter(player => player.art && alternates[player.code]?.length)) };
+  collectionLink.hidden = !collection.players.length;
+  collectionLink.textContent = `多版本 ${collection.players.length}`;
+  updateExport();
   navigation.innerHTML = teams.map(team => {
     const count = team.players.filter(player => cardFor(team, player, 'special')).length;
     return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)}" aria-label="${escape(team.label)}，特殊闪卡 ${count}/${team.players.length}">
@@ -166,24 +196,25 @@ function renderNavigation() {
 
 function renderTeam() {
   const team = currentTeam;
+  const comparing = team === collection;
   const completed = team.players.filter(player => cardFor(team, player, 'special')).length;
   const players = team.players.filter(player => filter === 'all' || statusFor(cardFor(team, player, 'special')) === filter);
   catalog.innerHTML = `<section class="gallery-team" id="${team.anchor}" aria-labelledby="team-heading">
     <div class="gallery-team-heading">
-      ${crest(team)}<h2 id="team-heading" tabindex="-1">${escape(team.label)}</h2>
-      <span class="gallery-count">特殊闪卡 ${completed}/${team.players.length}</span>
+      ${comparing ? '' : crest(team)}<h2 id="team-heading" tabindex="-1">${escape(team.label)}</h2>
+      <span class="gallery-count">${comparing ? `${players.length} 人` : `特殊闪卡 ${completed}/${team.players.length}`}</span>
       <label class="gallery-filter">
         <span class="sr-only">按特殊闪卡状态筛选</span>
         <select aria-label="按特殊闪卡状态筛选">
           <option value="all">全部球员</option>
-          ${Object.entries(states).map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
+          ${Object.entries(states).filter(([value]) => !comparing || value !== 'missing').map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
         </select>
       </label>
     </div>
     ${players.length ? `<div class="gallery-players">${players.map(player => `
       <article class="gallery-player panel" id="${player.id}" aria-labelledby="${player.id}-name">
         <h3 id="${player.id}-name" lang="en">${escape(player.name)}</h3>
-        <div class="gallery-slots">${Object.keys(labels).map(tier => slot(team, player, tier)).join('')}</div>
+        <div class="gallery-slots">${(comparing ? ['special'] : Object.keys(labels)).map(tier => slot(team, player, tier)).join('')}</div>
       </article>`).join('')}</div>` : '<p class="gallery-no-results">没有符合条件的球员</p>'}
   </section>`;
   const byCode = new Map(players.map(player => [String(player.code), player]));
@@ -196,12 +227,12 @@ function renderTeam() {
 function selectTeamFromHash(scroll) {
   if (!teams.length) return;
   const anchor = location.hash.slice(1);
-  const team = teams.find(item => item.anchor === anchor || item.players.some(player => player.id === anchor))
+  const team = anchor === collection.anchor ? collection : teams.find(item => item.anchor === anchor || item.players.some(player => player.id === anchor))
     ?? teams.find(item => item.code === 3) ?? teams[0];
   if (currentTeam !== team) {
     currentTeam = team;
     filter = 'all';
-    for (const link of navigation.querySelectorAll('a')) {
+    for (const link of [collectionLink, ...navigation.querySelectorAll('a')]) {
       if (link.hash === `#${team.anchor}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
@@ -253,18 +284,121 @@ function previewValues(values) {
   setLayer(previewArt.firstElementChild, values);
 }
 
+function updateExport() {
+  exportButton.hidden = !Object.values(reviews).some(entry => entry?.final || entry?.status === 'approved');
+}
+
+window.addEventListener('storage', event => {
+  if (event.key !== storageKey || localOnly) return;
+  reviews = readReviews() ?? {};
+  updateExport();
+  if (active?.versions) showVersion(cardFor(active.team, active.player, active.tier, active.file));
+  if (!preview.open && currentTeam) renderTeam();
+});
+
+exportButton.addEventListener('click', () => {
+  const cards = [];
+  for (const team of teams) {
+    for (const player of team.players) {
+      for (const tier of ['special', 'gold']) {
+        const card = cardFor(team, player, tier);
+        if (statusFor(card) !== 'approved') continue;
+        cards.push({ team: team.code, player: player.code, name: player.name, tier,
+          file: card.file, placement: placement(card) });
+      }
+    }
+  }
+  const file = new Blob([JSON.stringify({ season: 2026, cards }, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.download = 'chosen-1-定稿.json';
+  link.href = URL.createObjectURL(file);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+function updateSlot(button, card) {
+  if (button.dataset.file !== card.file) {
+    button.dataset.file = card.file;
+    button.innerHTML = face(card);
+  }
+  setLayer(button.firstElementChild, placement(card));
+  const label = button.parentElement.querySelector('.gallery-status');
+  label.dataset.status = statusFor(card);
+  label.textContent = states[label.dataset.status];
+  const counter = button.parentElement.querySelector('.gallery-pager span');
+  if (counter) counter.textContent = `${card.index + 1}/${card.versions.length}`;
+}
+
+function updateDecision(message) {
+  const status = statusFor(active);
+  const chosen = active.versions.findIndex(v => v.file === active.review.final);
+  editor.elements.status.value = status;
+  const isFinal = status === 'approved';
+  finalize.className = `gallery-final ${isFinal ? 'plain' : 'primary'}`;
+  finalize.textContent = isFinal ? '撤销定稿' : chosen < 0 ? '定为终稿' : '改用此版';
+  const finalText = !decision.hidden && chosen >= 0 ? `第 ${chosen + 1} 版已定稿 · ` : '';
+  savedMessage.textContent = finalText + message;
+}
+
 function saveReview(values, status) {
-  reviews = { ...(readReviews() ?? reviews), [active.key]: { ...values, status } };
+  const latest = localOnly ? reviews : readReviews() ?? reviews;
+  const prior = reviewFor(latest[active.key], active.versions);
+  active.review = updateReview(prior, active.file, values, status ?? reviewStatus(prior, active.file));
+  reviews = { ...latest, [active.key]: active.review };
   try {
     localStorage.setItem(storageKey, JSON.stringify(reviews));
-    savedMessage.textContent = '已保存到此浏览器';
+    localOnly = false;
+    updateDecision('已保存到此浏览器');
   } catch {
-    savedMessage.textContent = '浏览器暂时无法保存，本次调整仍可预览';
+    localOnly = true;
+    updateDecision('浏览器无法保存，仅本次有效');
   }
-  setLayer(activeButton.firstElementChild, values);
-  const label = activeButton.parentElement.querySelector('.gallery-status');
-  label.dataset.status = status;
-  label.textContent = states[status];
+  updateSlot(activeButton, active);
+  updateExport();
+}
+
+function showVersion(card) {
+  active = card;
+  previewArt.innerHTML = face(card, true);
+  const image = previewArt.querySelector('img');
+  image.addEventListener('error', () => {
+    if (image.isConnected) previewArt.textContent = '暂时无法载入图片';
+  }, { once: true });
+  editor.hidden = card.tier === 'standard';
+  preview.classList.toggle('gallery-preview-readonly', editor.hidden);
+  decision.hidden = !(card.versions?.length > 1);
+  if (!decision.hidden) {
+    const count = versionSwitch.querySelector('.gallery-pager span');
+    if (count) count.textContent = `${card.index + 1}/${card.versions.length}`;
+    else versionSwitch.innerHTML = pager(card);
+  }
+  if (!editor.hidden) {
+    updateDecision(localOnly ? '浏览器无法保存，仅本次有效' : '调整保存在此浏览器');
+    previewValues(placement(card));
+  }
+}
+
+function cardAt(button) {
+  const player = currentTeam.players.find(item => String(item.code) === button.dataset.player);
+  return cardFor(currentTeam, player, button.dataset.tier, button.dataset.file);
+}
+
+function stepVersion(card, step) {
+  const index = (card.index + step + card.versions.length) % card.versions.length;
+  return cardFor(card.team, card.player, card.tier, card.versions[index].file);
+}
+
+function turnPage(target, step) {
+  if (preview.open) {
+    if (decision.hidden) return false;
+    showVersion(stepVersion(active, step));
+  } else {
+    const slot = target.closest('.gallery-slot');
+    if (!slot?.querySelector('.gallery-pager')) return false;
+    const button = slot.querySelector('.gallery-card');
+    updateSlot(button, stepVersion(cardAt(button), step));
+  }
+  return true;
 }
 
 catalog.addEventListener('click', event => {
@@ -274,40 +408,64 @@ catalog.addEventListener('click', event => {
   }
   const button = event.target.closest('[data-tier]');
   if (!button) return;
-  const player = currentTeam.players.find(item => String(item.code) === button.dataset.player);
-  active = cardFor(currentTeam, player, button.dataset.tier);
   activeButton = button;
-  previewTitle.textContent = `${player.name} · ${labels[active.tier]}`;
-  previewArt.innerHTML = face(active, true);
-  const image = previewArt.querySelector('img');
-  image.addEventListener('error', () => {
-    if (image.isConnected) previewArt.textContent = '暂时无法载入图片';
-  }, { once: true });
-  editor.hidden = active.tier === 'standard';
-  preview.classList.toggle('gallery-preview-readonly', editor.hidden);
-  if (!editor.hidden) {
-    editor.elements.status.value = statusFor(active);
-    savedMessage.textContent = '调整保存在此浏览器';
-    previewValues(placement(active));
-  }
+  const card = cardAt(button);
+  previewTitle.textContent = card.versions?.length > 1 ? card.player.name : `${card.player.name} · ${labels[card.tier]}`;
+  showVersion(card);
   preview.showModal();
+  preview.scrollTop = 0;
 });
 
-editor.addEventListener('input', () => {
+for (const area of [catalog, preview]) {
+  area.addEventListener('click', event => {
+    const arrow = event.target.closest('[data-step]');
+    if (arrow) turnPage(arrow, Number(arrow.dataset.step));
+  });
+  area.addEventListener('keydown', event => {
+    if (event.target.matches('input, select') || event.altKey || event.metaKey || event.ctrlKey) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (step && turnPage(event.target, step)) event.preventDefault();
+  });
+  let start;
+  area.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && event.target.closest('.gallery-card, .gallery-preview-art')
+      ? event.touches[0] : null;
+  }, { passive: true });
+  area.addEventListener('touchend', event => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.5) && turnPage(event.target, dx < 0 ? 1 : -1)) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+}
+
+finalize.addEventListener('click', () => {
+  const status = statusFor(active) === 'approved' ? 'review' : 'approved';
+  saveReview(placement(active), status);
+});
+
+editor.addEventListener('input', event => {
   if (!active) return;
   const values = Object.fromEntries(controls.map(key => [key, editor.elements[key].valueAsNumber]));
   previewValues(values);
-  saveReview(values, editor.elements.status.value);
+  saveReview(values, event.target === editor.elements.status ? editor.elements.status.value : undefined);
 });
 editor.addEventListener('reset', event => {
   event.preventDefault();
   if (!active) return;
   previewValues(active.defaults);
-  saveReview(active.defaults, editor.elements.status.value);
+  saveReview(active.defaults);
 });
 preview.addEventListener('close', () => {
-  const removedByFilter = active?.tier === 'special' && filter !== 'all' && statusFor(active) !== filter;
+  if (!active) return;
+  const resolved = cardFor(active.team, active.player, active.tier);
+  const removedByFilter = resolved.tier === 'special' && filter !== 'all' && statusFor(resolved) !== filter;
+  if (!editor.hidden && activeButton.isConnected) updateSlot(activeButton, resolved);
   previewArt.replaceChildren();
+  versionSwitch.replaceChildren();
   active = activeButton = null;
   if (removedByFilter) {
     renderTeam();

@@ -1,6 +1,6 @@
 {
   "3": {
-    "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "special": "bukayo-saka-v2.webp", "position": "WINGER" },
+    "223340": { "name": "Bukayo Saka", "asset": "bukayo-saka", "special": "arsenal-bukayo-saka-223340-51d565e5cc52.webp", "position": "WINGER" },
     "466075": { "name": "Riccardo Calafiori", "asset": "riccardo-calafiori", "special": "riccardo-calafiori-v2.webp", "position": "DEFENDER" },
     "198869": { "name": "Ben White", "asset": "ben-white", "position": "DEFENDER", "specialPlacement": {"y": -6, "scale": 86} },
     "204480": {
@@ -56,7 +56,7 @@
     "515597": { "name": "Lamare Bogarde", "asset": "lamare-bogarde", "position": "MIDFIELDER" },
     "119090": { "name": "Leon Goretzka", "asset": "leon-goretzka", "position": "MIDFIELDER" },
     "448089": { "name": "João Gomes", "asset": "joao-gomes", "position": "MIDFIELDER", "specialPlacement": {"y": -6, "scale": 87} },
-    "614071": { "name": "Johan Manzambi", "asset": "johan-manzambi", "position": "MIDFIELDER" },
+    "614071": { "name": "Johan Manzambi", "asset": "johan-manzambi", "position": "MIDFIELDER", "special": "aston-villa-johan-manzambi-614071-fa72c8b6ac4c.webp", "specialPlacement": {"y": -4, "scale": 94} },
     "653481": { "name": "Alysson", "asset": "alysson", "position": "WINGER" },
     "577285": { "name": "George Hemmings", "asset": "george-hemmings", "position": "MIDFIELDER", "specialPlacement": {"y": -5, "scale": 89} },
     "173879": { "name": "Tammy Abraham", "asset": "tammy-abraham", "position": "FORWARD" },

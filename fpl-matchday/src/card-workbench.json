@@ -333,7 +333,7 @@
     "243526": { "name": "Gabriel Gudmundsson", "asset": "leeds-gabriel-gudmundsson-243526", "position": "DEFENDER", "special": "leeds-gabriel-gudmundsson-243526-e8caefd77b99.webp" },
     "220627": { "name": "James Justin", "asset": "leeds-james-justin-220627", "position": "DEFENDER", "special": "leeds-james-justin-220627-f09688ffce7a.webp" },
     "522047": { "name": "Tarik Muharemović", "asset": "leeds-tarik-muharemovic-522047", "position": "DEFENDER", "special": "leeds-tarik-muharemovic-522047-5550d62d0746.webp" },
-    "466525": { "name": "Anton Stach", "asset": "leeds-anton-stach-466525", "position": "MIDFIELDER", "special": "leeds-anton-stach-466525-8a3d9ce8db7b.webp" },
+    "466525": { "name": "Anton Stach", "asset": "leeds-anton-stach-466525", "position": "MIDFIELDER", "special": "leeds-anton-stach-466525-2ed3d4959cf4.webp", "specialPlacement": {"y": -4} },
     "435997": { "name": "Noah Okafor", "asset": "leeds-noah-okafor-435997", "position": "MIDFIELDER", "special": "leeds-noah-okafor-435997-33815de1ba9e.webp" },
     "427637": { "name": "Brenden Aaronson", "asset": "leeds-brenden-aaronson-427637", "position": "MIDFIELDER", "special": "leeds-brenden-aaronson-427637-928861f2b2f5.webp" },
     "199598": { "name": "Ethan Ampadu", "asset": "leeds-ethan-ampadu-199598", "position": "MIDFIELDER", "special": "leeds-ethan-ampadu-199598-51cbf83adeda.webp" },

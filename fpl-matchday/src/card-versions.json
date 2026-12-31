@@ -131,7 +131,11 @@
     {"file": "bournemouth-eli-junior-kroupi.webp", "legacy": true}
   ],
   "201658": [
-    {"file": "bournemouth-marcus-tavernier.webp", "legacy": true}
+    {"file": "bournemouth-marcus-tavernier.webp", "legacy": true},
+    {"file": "bournemouth-marcus-tavernier-201658-0733b44caef3.webp", "placement": {"scale": 78, "x": 3, "y": -8}}
+  ],
+  "624773": [
+    {"file": "chelsea-estevao-almeida-de-oliveira-goncalves-624773-48a78fbd8ff5.webp", "legacy": true}
   ],
   "465730": [
     {"file": "brighton-maxim-de-cuyper.webp", "legacy": true}

@@ -371,7 +371,7 @@
   "14": {
     "171287": { "name": "Joe Gomez", "asset": "liverpool-joe-gomez-171287", "position": "DEFENDER", "special": "liverpool-joe-gomez-171287-3cbfd6904bac.webp" },
     "214285": { "name": "Kostas Tsimikas", "asset": "liverpool-kostas-tsimikas-214285", "position": "DEFENDER", "special": "liverpool-kostas-tsimikas-214285-03cef3ac3a54.webp" },
-    "424876": { "name": "Dominik Szoboszlai", "asset": "liverpool-dominik-szoboszlai-424876", "position": "MIDFIELDER", "special": "liverpool-dominik-szoboszlai-424876-8679a613c3d7.webp", "specialPlacement": {"y": -4} },
+    "424876": { "name": "Dominik Szoboszlai", "asset": "liverpool-dominik-szoboszlai-424876", "position": "MIDFIELDER", "special": "liverpool-dominik-szoboszlai-424876-267473b08c4f.webp", "specialPlacement": {"y": -4} },
     "441266": { "name": "Ryan Gravenberch", "asset": "liverpool-ryan-gravenberch-441266", "position": "MIDFIELDER", "special": "liverpool-ryan-gravenberch-441266-69f8ae04229d.webp", "specialPlacement": {"y": -11, "scale": 90} },
     "243016": { "name": "Alexis Mac Allister", "asset": "liverpool-alexis-mac-allister-243016", "position": "MIDFIELDER", "special": "liverpool-alexis-mac-allister-243016-27b26b51f589.webp" },
     "591386": { "name": "Trey Nyoni", "asset": "liverpool-trey-nyoni-591386", "position": "MIDFIELDER", "special": "liverpool-trey-nyoni-591386-3aa8d3d52f49.webp", "specialPlacement": {"y": -8, "scale": 94} },

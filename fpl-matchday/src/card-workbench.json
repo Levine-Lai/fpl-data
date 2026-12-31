@@ -93,7 +93,7 @@
     "168144": { "name": "Matt Grimes", "asset": "coventry-matt-grimes", "position": "MIDFIELDER" },
     "501459": { "name": "Tatsuhiro Sakamoto", "asset": "coventry-tatsuhiro-sakamoto", "position": "MIDFIELDER" },
     "241293": { "name": "Ephron Mason-Clark", "asset": "coventry-ephron-mason-clark", "position": "MIDFIELDER" },
-    "226965": { "name": "Victor Torp", "asset": "coventry-victor-torp", "position": "MIDFIELDER" },
+    "226965": { "name": "Victor Torp", "asset": "coventry-victor-torp", "position": "MIDFIELDER", "special": "coventry-city-victor-torp-226965-c7636564ded5.webp" },
     "469272": { "name": "Loum Tchaouna", "asset": "coventry-loum-tchaouna", "position": "MIDFIELDER" },
     "230730": { "name": "Brandon Thomas-Asante", "asset": "coventry-brandon-thomas-asante", "position": "FORWARD" },
     "218997": { "name": "Ellis Simms", "asset": "coventry-ellis-simms", "position": "FORWARD" },
@@ -232,8 +232,9 @@
     "247412": { "name": "Jørgen Strand Larsen", "asset": "palace-jorgen-strand-larsen", "position": "FORWARD", "specialPlacement": {"x": -3, "y": 0, "scale": 96} },
     "450063": { "name": "Quinten Timber", "asset": "palace-quinten-timber", "position": "MIDFIELDER" },
     "223723": { "name": "Takehiro Tomiyasu", "asset": "palace-takehiro-tomiyasu", "position": "DEFENDER" },
-    "496221": { "name": "Adam Wharton", "asset": "palace-adam-wharton", "position": "MIDFIELDER" },
-    "488024": { "name": "Yéremy Pino", "asset": "palace-yeremy-pino", "position": "WINGER" }
+    "496221": { "name": "Adam Wharton", "asset": "palace-adam-wharton", "position": "MIDFIELDER", "special": "crystal-palace-adam-wharton-496221-d845af60480f.webp" },
+    "488024": { "name": "Yéremy Pino", "asset": "palace-yeremy-pino", "position": "WINGER" },
+    "108413": { "name": "Will Hughes", "asset": "crystal-palace-will-hughes-108413", "position": "MIDFIELDER", "special": "crystal-palace-will-hughes-108413-b4a880372f26.webp" }
   },
   "36": {
     "610799": { "name": "Luka Vušković", "asset": "brighton-luka-vuskovic", "position": "DEFENDER", "special": "brighton-luka-vuskovic-610799-ebda93dbb001.webp" },
@@ -370,13 +371,13 @@
   "14": {
     "171287": { "name": "Joe Gomez", "asset": "liverpool-joe-gomez-171287", "position": "DEFENDER", "special": "liverpool-joe-gomez-171287-3cbfd6904bac.webp" },
     "214285": { "name": "Kostas Tsimikas", "asset": "liverpool-kostas-tsimikas-214285", "position": "DEFENDER", "special": "liverpool-kostas-tsimikas-214285-03cef3ac3a54.webp" },
-    "424876": { "name": "Dominik Szoboszlai", "asset": "liverpool-dominik-szoboszlai-424876", "position": "MIDFIELDER", "special": "liverpool-dominik-szoboszlai-424876-26ebd654e66d.webp" },
+    "424876": { "name": "Dominik Szoboszlai", "asset": "liverpool-dominik-szoboszlai-424876", "position": "MIDFIELDER", "special": "liverpool-dominik-szoboszlai-424876-e57b4d2efcb9.webp" },
     "441266": { "name": "Ryan Gravenberch", "asset": "liverpool-ryan-gravenberch-441266", "position": "MIDFIELDER", "special": "liverpool-ryan-gravenberch-441266-69f8ae04229d.webp", "specialPlacement": {"y": -11, "scale": 90} },
     "243016": { "name": "Alexis Mac Allister", "asset": "liverpool-alexis-mac-allister-243016", "position": "MIDFIELDER", "special": "liverpool-alexis-mac-allister-243016-27b26b51f589.webp" },
     "591386": { "name": "Trey Nyoni", "asset": "liverpool-trey-nyoni-591386", "position": "MIDFIELDER", "special": "liverpool-trey-nyoni-591386-3aa8d3d52f49.webp", "specialPlacement": {"y": -8, "scale": 94} },
     "445087": { "name": "Ronald Araujo", "asset": "liverpool-ronald-araujo-445087", "position": "DEFENDER", "special": "liverpool-ronald-araujo-445087-b8a4346a6216.webp", "specialPlacement": {"y": -8, "scale": 94} },
     "116535": { "name": "Alisson Becker", "asset": "liverpool-alisson-becker-116535", "position": "GOALKEEPER", "special": "liverpool-alisson-becker-116535-e5d63fa039d2.webp" },
-    "97032": { "name": "Virgil van Dijk", "asset": "liverpool-virgil-van-dijk-97032", "position": "DEFENDER", "special": "liverpool-virgil-van-dijk-97032-81ebc792db93.webp", "specialPlacement": {"y": 1, "scale": 94} },
+    "97032": { "name": "Virgil van Dijk", "asset": "liverpool-virgil-van-dijk-97032", "position": "DEFENDER", "special": "liverpool-virgil-van-dijk-97032-d1297311c209.webp" },
     "494595": { "name": "Florian Wirtz", "asset": "liverpool-florian-wirtz-494595", "position": "MIDFIELDER", "special": "liverpool-florian-wirtz-494595-9e9e86ee3d29.webp" },
     "219168": { "name": "Alexander Isak", "asset": "liverpool-alexander-isak-219168", "position": "FORWARD", "special": "liverpool-alexander-isak-219168-b60656a05737.webp", "specialPlacement": {"x": 0, "y": -11, "scale": 80} },
     "216094": { "name": "Jeremie Frimpong", "asset": "liverpool-jeremie-frimpong-216094", "position": "DEFENDER", "special": "liverpool-jeremie-frimpong-216094-838d7b79cf71.webp" },

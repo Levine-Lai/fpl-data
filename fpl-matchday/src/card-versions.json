@@ -142,5 +142,17 @@
   ],
   "60307": [
     {"file": "brighton-pascal-gross.webp", "legacy": true}
+  ],
+  "226965": [
+    {"file": "coventry-victor-torp.webp", "legacy": true}
+  ],
+  "496221": [
+    {"file": "palace-adam-wharton.webp", "legacy": true}
+  ],
+  "97032": [
+    {"file": "liverpool-virgil-van-dijk-97032-81ebc792db93.webp", "legacy": true, "placement": {"y": 1, "scale": 94}}
+  ],
+  "424876": [
+    {"file": "liverpool-dominik-szoboszlai-424876-26ebd654e66d.webp", "legacy": true}
   ]
 }

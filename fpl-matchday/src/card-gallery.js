@@ -62,23 +62,7 @@ function portraitTemplate(season, player) {
   return { given: info?.given ?? '', surname: info?.surname || player.name,
     standardSource: extra?.standardFile && `../portraits-extra/${season}/${extra.standardFile}`,
     standardTop: square ? cardPortraits.standardTop[code] : undefined,
-    position: info?.position ?? '', sources, framing: square ? 'square' : extra?.style, extra };
-}
-
-// The head-only photos share a club kit layer. The polygon follows its neckline
-// in the 250 × 250 reference grid, keeping only fabric below the collar.
-function kitLayer(extra) {
-  if (!extra?.shirt) return '';
-  const { file, x, y, points } = extraPortraits.shirts[extra.shirt];
-  const collar = [];
-  const percent = n => `${n / 2.5}%`;
-  for (let i = 0; i < points.length; i += 2) collar.push(`${percent(points[i])} ${percent(points[i + 1])}`);
-  const style = [
-    `--kit:url('../portraits-extra/${extraPortraits.season}/${file}')`,
-    `--neck:${extra.tone}`, `--x:${percent(x)}`, `--y:${percent(y)}`,
-    `--collar:polygon(0 0,${collar.join(',')},100% 0,100% 100%,0 100%)`,
-  ].join(';');
-  return `<div class="portrait-kit" style="${style}"></div>`;
+    position: info?.position ?? '', sources, framing: square ? 'square' : extra?.style };
 }
 
 function workbenchTeams({ season, teams, players }) {
@@ -217,7 +201,7 @@ function face(card, full = false) {
   const top = standard && template.standardTop != null ? `;--portrait-top:${template.standardTop}cqw` : '';
   const clip = ['photo', 'group'].includes(template?.framing) ? ` style="--cutout:url(#portrait-${card.player.code})"` : '';
   return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${!standard && art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw${top}">
-    <div class="workbench-picture"${bleed}${framing}${clip}>${kitLayer(template?.extra)}${img}</div>
+    <div class="workbench-picture"${bleed}${framing}${clip}>${img}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
@@ -361,7 +345,6 @@ for (const area of [catalog, previewArt]) {
     const fallback = target.dataset.fallback || silhouette;
     const picture = target.closest('.workbench-picture');
     delete picture.dataset.framing;
-    picture.querySelector('.portrait-kit')?.remove();
     delete target.dataset.fallback;
     target.src = fallback;
   }, true);

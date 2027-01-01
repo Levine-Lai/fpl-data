@@ -5,7 +5,7 @@ import { reviewFor, reviewStatus, selectedVersion, updateReview } from '../src/c
 
 const versions = [{ file: 'one.webp' }, { file: 'two.webp', legacy: true }, { file: 'new.webp' }];
 
-test('workbench portraits have local artwork and any required kit or cutout', () => {
+test('workbench portraits have local artwork and any required photo cutout', () => {
   const read = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
   const full = JSON.parse(read('card-portrait-index.json'));
   const foil = JSON.parse(read('portrait-foil-index.json'));
@@ -26,7 +26,6 @@ test('workbench portraits have local artwork and any required kit or cutout', ()
   for (const [code, photo] of Object.entries(extra.players)) {
     check(photo.file);
     if (photo.standardFile) check(photo.standardFile);
-    if (photo.style === 'head') check(extra.shirts[photo.shirt].file);
     if (['group', 'photo'].includes(photo.style)) assert(clips.includes(`id="portrait-${code}"`));
   }
 });

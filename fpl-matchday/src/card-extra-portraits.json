@@ -7,24 +7,40 @@
       "style": "photo"
     },
     "232356": {
-      "file": "232356-c4416608cc.png",
-      "style": "head"
+      "file": "232356-77019813cb.webp",
+      "style": "studio",
+      "crop": {
+        "width": 116,
+        "left": -7,
+        "top": 16
+      },
+      "cutout": true
     },
     "462491": {
       "file": "462491-e7df95a494.png",
       "style": "tall"
     },
     "465525": {
-      "file": "465525-3759ea7bc0.png",
-      "style": "head"
+      "file": "465525-46cdab145a.jpg",
+      "style": "studio",
+      "crop": {
+        "width": 178,
+        "left": -18,
+        "top": 6
+      },
+      "cutout": true
     },
     "496177": {
-      "file": "496177-350348b1bb.png",
-      "style": "head"
+      "style": "default"
     },
     "499716": {
-      "file": "499716-297728db19.png",
-      "style": "head"
+      "file": "499716-48460a079f.png",
+      "style": "studio",
+      "crop": {
+        "width": 113,
+        "left": -7,
+        "top": 20
+      }
     },
     "499726": {
       "file": "499726-67d39476e3.png",
@@ -36,48 +52,96 @@
       "style": "square"
     },
     "536108": {
-      "file": "536108-d71491c922.png",
-      "style": "head"
+      "file": "536108-f3d5049e4c.png",
+      "style": "studio",
+      "crop": {
+        "width": 113,
+        "left": -8,
+        "top": 20
+      }
     },
     "554054": {
-      "file": "554054-e199cf9834.png",
-      "style": "head"
+      "file": "554054-6e4e6fd6ca.webp",
+      "style": "studio",
+      "crop": {
+        "width": 112,
+        "left": -3,
+        "top": 14
+      }
     },
     "565410": {
-      "file": "565410-e8a2bfc398.png",
-      "style": "head"
+      "style": "default"
     },
     "567119": {
-      "file": "567119-3a76f0a9a7.png",
-      "style": "head"
+      "file": "567119-768ce34e5d.webp",
+      "style": "studio",
+      "crop": {
+        "width": 112,
+        "left": -6,
+        "top": 18
+      }
     },
     "569577": {
-      "file": "569577-a3514b2e9e.png",
-      "style": "head"
+      "style": "default"
     },
     "570929": {
-      "file": "570929-76a50f9d0e.png",
-      "style": "head"
+      "file": "570929-9d334bb827.webp",
+      "style": "studio",
+      "crop": {
+        "width": 108,
+        "left": -5,
+        "top": 17
+      },
+      "cutout": true
     },
     "576620": {
-      "file": "576620-7a54014803.png",
-      "style": "head"
+      "file": "576620-5ab8188e85.webp",
+      "style": "studio",
+      "crop": {
+        "width": 109,
+        "left": -3,
+        "top": 9
+      },
+      "cutout": true
     },
     "576622": {
-      "file": "576622-e9b67a9437.png",
-      "style": "head"
+      "file": "576622-d2833dd086.webp",
+      "style": "studio",
+      "crop": {
+        "width": 106,
+        "left": -6,
+        "top": 16
+      },
+      "cutout": true
     },
     "578589": {
-      "file": "578589-2f8456343b.png",
-      "style": "head"
+      "file": "578589-1fd63f81ec.webp",
+      "style": "studio",
+      "crop": {
+        "width": 119,
+        "left": -12,
+        "top": 4
+      },
+      "cutout": true
     },
     "595085": {
-      "file": "595085-1b2d8f5108.png",
-      "style": "head"
+      "file": "595085-58e74d6982.webp",
+      "style": "studio",
+      "crop": {
+        "width": 123,
+        "left": -1,
+        "top": 13
+      },
+      "cutout": true
     },
     "595480": {
-      "file": "595480-7d033102b5.png",
-      "style": "head"
+      "file": "595480-0203ffdcb3.webp",
+      "style": "studio",
+      "crop": {
+        "width": 111,
+        "left": -6,
+        "top": 16
+      }
     },
     "601767": {
       "file": "601767-3f2f69f664.webp",
@@ -90,12 +154,24 @@
       "style": "square"
     },
     "606713": {
-      "file": "606713-df917b506b.png",
-      "style": "head"
+      "file": "606713-f27241ea47.webp",
+      "style": "studio",
+      "crop": {
+        "width": 108,
+        "left": -4,
+        "top": 19
+      },
+      "cutout": true
     },
     "610820": {
-      "file": "610820-d1cd608114.png",
-      "style": "head"
+      "file": "610820-c0f9f6e556.webp",
+      "style": "studio",
+      "crop": {
+        "width": 128,
+        "left": -14,
+        "top": -2
+      },
+      "cutout": true
     },
     "616069": {
       "file": "616069-065397a0e8.webp",
@@ -108,16 +184,26 @@
       "style": "square"
     },
     "629583": {
-      "file": "629583-9cfc1c8b11.png",
-      "style": "head"
+      "file": "629583-e01f3f3ad3.webp",
+      "style": "studio",
+      "crop": {
+        "width": 109,
+        "left": -9,
+        "top": 17
+      },
+      "cutout": true
     },
     "630811": {
-      "file": "630811-dad119e3f5.png",
-      "style": "head"
+      "file": "630811-ddd45530d1.webp",
+      "style": "studio",
+      "crop": {
+        "width": 111,
+        "left": -6,
+        "top": 18
+      }
     },
     "645618": {
-      "file": "645618-489fd178b3.png",
-      "style": "head"
+      "style": "default"
     },
     "655585": {
       "file": "655585-c64f64cd2f.webp",
@@ -125,16 +211,33 @@
       "style": "group"
     },
     "661016": {
-      "file": "661016-e7c3ef7d12.png",
-      "style": "head"
+      "file": "661016-0b23c58970.webp",
+      "style": "studio",
+      "crop": {
+        "width": 155,
+        "left": -26,
+        "top": 17
+      }
     },
     "661313": {
-      "file": "661313-c0f8ae4b4c.png",
-      "style": "head"
+      "file": "661313-376b7782e9.webp",
+      "style": "studio",
+      "crop": {
+        "width": 112,
+        "left": -10,
+        "top": 5
+      },
+      "cutout": true
     },
     "669042": {
-      "file": "669042-ca6969482e.png",
-      "style": "head"
+      "file": "669042-1f2c4bd9e1.webp",
+      "style": "studio",
+      "crop": {
+        "width": 121,
+        "left": -10,
+        "top": 18
+      },
+      "cutout": true
     },
     "671875": {
       "file": "671875-2f1619beab.webp",
@@ -142,8 +245,7 @@
       "style": "tall"
     },
     "672492": {
-      "file": "672492-59abdc67f5.png",
-      "style": "head"
+      "style": "default"
     },
     "677945": {
       "file": "677945-ded82b8204.webp",
@@ -156,8 +258,7 @@
       "style": "photo"
     },
     "697694": {
-      "file": "697694-085d02b053.png",
-      "style": "head"
+      "style": "default"
     },
     "718875": {
       "file": "718875-3cc26f849a.webp",

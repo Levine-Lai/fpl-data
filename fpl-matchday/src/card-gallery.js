@@ -8,6 +8,7 @@ import foilPortraits from './portrait-foil-index.json';
 import cardPortraits from './card-portrait-index.json';
 import extraPortraits from './card-extra-portraits.json';
 import portraitClips from './media/card-portrait-clips.svg?raw';
+import defaultPortrait from './media/card-player-default.webp';
 import { reviewFor, reviewStatus, selectedVersion, updateReview } from './card-reviews.js';
 import crestIndex from './media/club-crests.json';
 import logo from './media/chosen-1-header-logo.png';
@@ -26,7 +27,6 @@ const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
 let teams = [];
 const labels = { standard: '普通', special: '特殊闪卡' };
 const states = { template: '模板', review: '待审', revise: '需调整', approved: '已定稿' };
-const silhouette = `../portraits/${portraits.season}/${portraits.placeholder}`;
 const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -54,15 +54,17 @@ function portraitTemplate(season, player) {
     }
   }
   const extra = !sources.length && season === extraPortraits.season && extraPortraits.players[code];
-  if (extra) sources.push(`../portraits-extra/${season}/${extra.file}`);
+  if (extra?.file) sources.push(`../portraits-extra/${season}/${extra.file}`);
   // New arrivals can appear in the live roster before the next portrait sync.
-  if (!sources.length && !info && Number.isInteger(code) && code > 0) {
+  if (!sources.length && !extra && !info && Number.isInteger(code) && code > 0) {
     sources.push(`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`);
   }
+  if (!sources.length) sources.push(defaultPortrait);
   return { given: info?.given ?? '', surname: info?.surname || player.name,
     standardSource: extra?.standardFile && `../portraits-extra/${season}/${extra.standardFile}`,
     standardTop: square ? cardPortraits.standardTop[code] : undefined,
-    position: info?.position ?? '', sources, framing: square ? 'square' : extra?.style };
+    position: info?.position ?? '', sources, framing: square ? 'square' : extra?.style,
+    crop: extra?.crop, cutout: extra?.cutout || ['photo', 'group'].includes(extra?.style) };
 }
 
 function workbenchTeams({ season, teams, players }) {
@@ -183,7 +185,7 @@ function face(card, full = false) {
   const { template } = card;
   const standard = card.tier === 'standard';
   const original = standard && template.standardSource;
-  const source = original || (template ? template.sources[0] ?? silhouette : full ? card.full : card.thumb);
+  const source = original || (template ? template.sources[0] : full ? card.full : card.thumb);
   const fallback = original ? ` data-preview="${escape(template.sources[0])}"`
     : template?.sources[1] ? ` data-fallback="${escape(template.sources[1])}"` : '';
   const img = source ? `<img src="${escape(source)}" alt="" decoding="async"${fallback}${full ? '' : ' loading="lazy"'}>` : '';
@@ -197,11 +199,15 @@ function face(card, full = false) {
     ? `<span class="workbench-club"><img src="../badges/${cardPortraits.season}/${card.team.code}.svg" alt="">${escape(card.team.short)}</span>`
     : `<span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art?.position)}</span>`;
   const bleed = !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
-  const framing = template?.framing ? ` data-framing="${template.framing}"` : '';
+  const frame = source === defaultPortrait ? 'default' : template?.framing;
+  const framing = frame ? ` data-framing="${frame}"` : '';
   const top = standard && template.standardTop != null ? `;--portrait-top:${template.standardTop}cqw` : '';
-  const clip = ['photo', 'group'].includes(template?.framing) ? ` style="--cutout:url(#portrait-${card.player.code})"` : '';
+  const crop = template?.crop;
+  const position = crop ? `--photo-width:${crop.width}%;--photo-left:${crop.left}%;--photo-top:${crop.top}cqw;` : '';
+  const clip = template?.cutout ? `--cutout:url(#portrait-${card.player.code})` : '';
+  const portraitStyle = position || clip ? ` style="${position}${clip}"` : '';
   return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${!standard && art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw${top}">
-    <div class="workbench-picture"${bleed}${framing}${clip}>${img}</div>
+    <div class="workbench-picture"${bleed}${framing}${portraitStyle}>${img}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
@@ -330,11 +336,11 @@ async function loadRoster() {
   selectTeamFromHash(true);
 }
 
-// A new arrival or a failed download can still use the league's neutral silhouette.
+// A portrait can fall back to a smaller copy, then the anonymous player.
 for (const area of [catalog, previewArt]) {
   area.addEventListener('error', ({ target }) => {
     if (!target.matches('.workbench-template .workbench-picture img')) return;
-    if (target.getAttribute('src') === silhouette) return target.remove();
+    if (target.getAttribute('src') === defaultPortrait) return target.remove();
     // A smaller copy of the same club photo still needs its original cutout.
     if (target.dataset.preview) {
       const preview = target.dataset.preview;
@@ -342,9 +348,11 @@ for (const area of [catalog, previewArt]) {
       target.src = preview;
       return;
     }
-    const fallback = target.dataset.fallback || silhouette;
+    const fallback = target.dataset.fallback || defaultPortrait;
     const picture = target.closest('.workbench-picture');
-    delete picture.dataset.framing;
+    picture.removeAttribute('style');
+    if (fallback === defaultPortrait) picture.dataset.framing = 'default';
+    else delete picture.dataset.framing;
     delete target.dataset.fallback;
     target.src = fallback;
   }, true);

@@ -13,6 +13,8 @@ test('workbench portraits have local artwork and any required photo cutout', () 
   const extra = JSON.parse(read('card-extra-portraits.json'));
   const clips = read('media/card-portrait-clips.svg');
   const folder = new URL(`../public/portraits-extra/${extra.season}/`, import.meta.url);
+  const sources = JSON.parse(readFileSync(new URL('sources.json', folder), 'utf8'));
+  assert(existsSync(new URL('../src/media/card-player-default.webp', import.meta.url)));
   const check = file => assert(existsSync(new URL(file, folder)), 'Missing card image ' + file);
   assert.equal(full.season, extra.season);
   assert.equal(String(full.season), labels.season);
@@ -24,9 +26,19 @@ test('workbench portraits have local artwork and any required photo cutout', () 
     assert(existsSync(new URL('../public/portraits-foil/' + file, import.meta.url)), 'Missing foil portrait ' + file);
   }
   for (const [code, photo] of Object.entries(extra.players)) {
+    assert.notEqual(photo.style, 'head', 'Head-only portraits are not suitable for cards');
+    if (photo.style === 'default') {
+      assert(!photo.file && !sources[code], 'Anonymous portraits must not reference an individual photo');
+      continue;
+    }
     check(photo.file);
     if (photo.standardFile) check(photo.standardFile);
-    if (['group', 'photo'].includes(photo.style)) assert(clips.includes(`id="portrait-${code}"`));
+    if (photo.style === 'studio') {
+      assert(sources[code]?.source && sources[code].image);
+      const { width, left, top } = photo.crop;
+      assert([width, left, top].every(Number.isFinite) && width > 0);
+    }
+    if (photo.cutout || ['group', 'photo'].includes(photo.style)) assert(clips.includes(`id="portrait-${code}"`));
   }
 });
 

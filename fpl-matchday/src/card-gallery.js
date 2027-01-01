@@ -4,6 +4,7 @@ import alternates from './card-versions.json';
 import portraitLabels from './card-portrait-labels.json';
 import portraits from './portrait-index.json';
 import portraitsHd from './portrait-hd-index.json';
+import foilPortraits from './portrait-foil-index.json';
 import cardPortraits from './card-portrait-index.json';
 import extraPortraits from './card-extra-portraits.json';
 import portraitClips from './media/card-portrait-clips.svg?raw';
@@ -38,8 +39,15 @@ function portraitTemplate(season, player) {
   const code = player.code;
   const info = String(season) === portraitLabels.season && portraitLabels.players[code];
   const sources = [];
-  const full = season === cardPortraits.season && cardPortraits.assets[code];
-  if (full) sources.push(`../portraits-extra/${season}/${full}`);
+  // The list and the dialog both use the original square portrait. Keep the
+  // smaller portraits available only as a fallback for a failed download.
+  if (season === cardPortraits.season) {
+    const full = cardPortraits.assets[code];
+    const foil = foilPortraits.assets[code];
+    if (full) sources.push(`../portraits-extra/${season}/${full}`);
+    else if (foil) sources.push(`../portraits-foil/${foil}`);
+  }
+  const square = sources.length > 0;
   for (const [index, directory] of [[portraitsHd, 'portraits-hd'], [portraits, 'portraits']]) {
     if (String(season) === index.season && index.assets[code]) {
       sources.push(`../${directory}/${season}/${index.assets[code]}`);
@@ -52,7 +60,9 @@ function portraitTemplate(season, player) {
     sources.push(`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`);
   }
   return { given: info?.given ?? '', surname: info?.surname || player.name,
-    position: info?.position ?? '', sources, framing: full ? 'square' : extra?.style, extra };
+    standardSource: extra?.standardFile && `../portraits-extra/${season}/${extra.standardFile}`,
+    standardTop: square ? cardPortraits.standardTop[code] : undefined,
+    position: info?.position ?? '', sources, framing: square ? 'square' : extra?.style, extra };
 }
 
 // The head-only photos share a club kit layer. The polygon follows its neckline
@@ -85,7 +95,7 @@ function workbenchTeams({ season, teams, players }) {
         .map(player => {
           const art = cardArt?.[player.code];
           return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`,
-            name: art?.name ?? player.name, standard: standardCodes.has(player.code), art,
+            name: art?.name ?? player.name, albumFooter: standardCodes.has(player.code) && !art?.standard, art,
             portrait: portraitTemplate(season, player), illustrated: Boolean(art?.special || art?.asset) };
         }),
     };
@@ -115,12 +125,7 @@ function crest({ code, short }) {
 function cardFor(team, player, tier, previewFile) {
   if (team === collection) team = teams.find(club => club.id === player.team);
   const { art } = player;
-  if (tier === 'standard') {
-    if (!art?.standard && !player.standard) return { player, team, tier, template: player.portrait };
-    const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
-    return { player, team, tier, full, thumb: full };
-  }
-  if (!player.illustrated) return { player, team, tier, template: player.portrait };
+  if (tier === 'standard' || !player.illustrated) return { player, team, tier, template: player.portrait };
   const primary = art.special ?? `${art.asset}.webp`;
   const key = `${team.code}/${player.code}/${tier}`;
   const older = alternates[player.code] ?? [];
@@ -192,26 +197,33 @@ function fitNames(area) {
 
 function face(card, full = false) {
   const { template } = card;
-  const source = template ? template.sources[0] ?? silhouette : full ? card.full : card.thumb;
-  const fallback = template?.sources[1] ? ` data-fallback="${escape(template.sources[1])}"` : '';
+  const standard = card.tier === 'standard';
+  const original = standard && template.standardSource;
+  const source = original || (template ? template.sources[0] ?? silhouette : full ? card.full : card.thumb);
+  const fallback = original ? ` data-preview="${escape(template.sources[0])}"`
+    : template?.sources[1] ? ` data-fallback="${escape(template.sources[1])}"` : '';
   const img = source ? `<img src="${escape(source)}" alt="" decoding="async"${fallback}${full ? '' : ' loading="lazy"'}>` : '';
-  if (card.tier === 'standard' && !template) return `<div class="workbench-face workbench-standard">${img}</div>`;
   const { name, art } = card.player;
+  const label = art?.name ? null : template;
   const firstSpace = name.indexOf(' ');
-  const given = template?.given ?? (firstSpace < 0 ? '' : name.slice(0, firstSpace));
-  const surname = template?.surname ?? (firstSpace < 0 ? name : name.slice(firstSpace + 1));
-  const fit = Math.min(15, (template ? 105 : 112) / Math.max(surname.length, 1));
+  const given = label?.given ?? (firstSpace < 0 ? '' : name.slice(0, firstSpace));
+  const surname = label?.surname ?? (firstSpace < 0 ? name : name.slice(firstSpace + 1));
+  const fit = Math.min(15, (standard ? 128 : template ? 105 : 112) / Math.max(surname.length, 1));
+  const meta = standard && card.player.albumFooter
+    ? `<span class="workbench-club"><img src="../badges/${cardPortraits.season}/${card.team.code}.svg" alt="">${escape(card.team.short)}</span>`
+    : `<span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art?.position)}</span>`;
   const bleed = !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
   const framing = template?.framing ? ` data-framing="${template.framing}"` : '';
+  const top = standard && template.standardTop != null ? `;--portrait-top:${template.standardTop}cqw` : '';
   const clip = ['photo', 'group'].includes(template?.framing) ? ` style="--cutout:url(#portrait-${card.player.code})"` : '';
-  return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
+  return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${!standard && art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw${top}">
     <div class="workbench-picture"${bleed}${framing}${clip}>${kitLayer(template?.extra)}${img}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
       <span class="workbench-given">${escape(given)}</span>
       <strong class="workbench-surname">${escape(surname)}</strong>
-      <div class="workbench-meta"><span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art?.position)}</span></div>
+      <div class="workbench-meta">${meta}</div>
     </div>
   </div>`;
 }
@@ -339,6 +351,13 @@ for (const area of [catalog, previewArt]) {
   area.addEventListener('error', ({ target }) => {
     if (!target.matches('.workbench-template .workbench-picture img')) return;
     if (target.getAttribute('src') === silhouette) return target.remove();
+    // A smaller copy of the same club photo still needs its original cutout.
+    if (target.dataset.preview) {
+      const preview = target.dataset.preview;
+      delete target.dataset.preview;
+      target.src = preview;
+      return;
+    }
     const fallback = target.dataset.fallback || silhouette;
     const picture = target.closest('.workbench-picture');
     delete picture.dataset.framing;

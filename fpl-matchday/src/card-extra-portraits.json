@@ -3,6 +3,7 @@
   "players": {
     "105666": {
       "file": "105666-50a648dd8c.webp",
+      "standardFile": "105666-8c849f1e6e.webp",
       "style": "photo"
     },
     "232356": {
@@ -39,6 +40,7 @@
     },
     "519440": {
       "file": "519440-6b481c1e2a.webp",
+      "standardFile": "519440-ec24537b81.webp",
       "style": "square"
     },
     "536108": {
@@ -109,10 +111,12 @@
     },
     "601767": {
       "file": "601767-3f2f69f664.webp",
+      "standardFile": "601767-59b3e22515.webp",
       "style": "tall"
     },
     "605845": {
       "file": "605845-2ca19adbd8.webp",
+      "standardFile": "605845-d382992dec.webp",
       "style": "square"
     },
     "606713": {
@@ -129,10 +133,12 @@
     },
     "616069": {
       "file": "616069-065397a0e8.webp",
+      "standardFile": "616069-8c9f543b5b.webp",
       "style": "photo"
     },
     "628799": {
       "file": "628799-57c13146d6.webp",
+      "standardFile": "628799-5852815753.webp",
       "style": "square"
     },
     "629583": {
@@ -155,6 +161,7 @@
     },
     "655585": {
       "file": "655585-c64f64cd2f.webp",
+      "standardFile": "655585-b0d77282d2.webp",
       "style": "group"
     },
     "661016": {
@@ -177,6 +184,7 @@
     },
     "671875": {
       "file": "671875-2f1619beab.webp",
+      "standardFile": "671875-bf5b5ef4db.webp",
       "style": "tall"
     },
     "672492": {
@@ -187,10 +195,12 @@
     },
     "677945": {
       "file": "677945-ded82b8204.webp",
+      "standardFile": "677945-d654c9f85e.webp",
       "style": "square"
     },
     "684268": {
       "file": "684268-ba2202d9b8.webp",
+      "standardFile": "684268-134df3b963.webp",
       "style": "photo"
     },
     "697694": {
@@ -201,10 +211,12 @@
     },
     "718875": {
       "file": "718875-3cc26f849a.webp",
+      "standardFile": "718875-7a4087414c.webp",
       "style": "square"
     },
     "749271": {
       "file": "749271-d71573384d.webp",
+      "standardFile": "749271-0299f8b79b.webp",
       "style": "tall"
     }
   },

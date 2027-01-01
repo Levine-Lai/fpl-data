@@ -8,14 +8,24 @@ const versions = [{ file: 'one.webp' }, { file: 'two.webp', legacy: true }, { fi
 test('workbench portraits have local artwork and any required kit or cutout', () => {
   const read = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
   const full = JSON.parse(read('card-portrait-index.json'));
+  const foil = JSON.parse(read('portrait-foil-index.json'));
+  const labels = JSON.parse(read('card-portrait-labels.json'));
   const extra = JSON.parse(read('card-extra-portraits.json'));
   const clips = read('media/card-portrait-clips.svg');
   const folder = new URL(`../public/portraits-extra/${extra.season}/`, import.meta.url);
   const check = file => assert(existsSync(new URL(file, folder)), 'Missing card image ' + file);
   assert.equal(full.season, extra.season);
+  assert.equal(String(full.season), labels.season);
+  for (const code of Object.keys(labels.players)) {
+    assert(full.assets[code] || foil.assets[code] || extra.players[code], 'Missing regular portrait ' + code);
+  }
   for (const file of Object.values(full.assets)) check(file);
+  for (const file of Object.values(foil.assets)) {
+    assert(existsSync(new URL('../public/portraits-foil/' + file, import.meta.url)), 'Missing foil portrait ' + file);
+  }
   for (const [code, photo] of Object.entries(extra.players)) {
     check(photo.file);
+    if (photo.standardFile) check(photo.standardFile);
     if (photo.style === 'head') check(extra.shirts[photo.shirt].file);
     if (['group', 'photo'].includes(photo.style)) assert(clips.includes(`id="portrait-${code}"`));
   }

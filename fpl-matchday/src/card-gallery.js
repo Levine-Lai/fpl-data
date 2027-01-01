@@ -1,6 +1,9 @@
 import albumRoster from './album-roster.json';
 import artwork from './card-workbench.json';
 import alternates from './card-versions.json';
+import portraitLabels from './card-portrait-labels.json';
+import portraits from './portrait-index.json';
+import portraitsHd from './portrait-hd-index.json';
 import { reviewFor, reviewStatus, selectedVersion, updateReview } from './card-reviews.js';
 import crestIndex from './media/club-crests.json';
 import logo from './media/chosen-1-header-logo.png';
@@ -18,13 +21,42 @@ const anchors = new Map([[3, 'arsenal'], [7, 'aston-villa'], [43, 'man-city']]);
 const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
 let teams = [];
 const labels = { standard: '普通', gold: '黄金', special: '特殊闪卡' };
-const states = { missing: '未制作', review: '待审', revise: '需调整', approved: '已定稿' };
+const states = { missing: '未制作', template: '模板', review: '待审', revise: '需调整', approved: '已定稿' };
 const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
 function byOwnership(a, b) {
   return (b.ownership ?? -1) - (a.ownership ?? -1) || a.name.localeCompare(b.name);
+}
+
+function portraitTemplate(season, player) {
+  const code = player.code;
+  const info = String(season) === portraitLabels.season && portraitLabels.players[code];
+  const sources = [];
+  for (const [index, directory] of [[portraitsHd, 'portraits-hd'], [portraits, 'portraits']]) {
+    if (String(season) === index.season && index.assets[code]) {
+      sources.push(`../${directory}/${season}/${index.assets[code]}`);
+    }
+  }
+  // New arrivals can appear in the live roster before the next portrait sync.
+  if (!sources.length && !info && Number.isInteger(code) && code > 0) {
+    sources.push(`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`);
+  }
+  return { given: info?.given ?? '', surname: info?.surname || player.name,
+    position: info?.position ?? '', sources };
+}
+
+async function sharpenPortrait(image, code) {
+  // Keep the local cutout visible while the larger official portrait loads.
+  const large = new Image();
+  large.alt = '';
+  large.className = 'square-portrait';
+  large.src = `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png`;
+  try {
+    await large.decode();
+    if (image.isConnected && large.naturalWidth === 500 && large.naturalHeight === 500) image.replaceWith(large);
+  } catch { /* The local portrait is already in place. */ }
 }
 
 function workbenchTeams({ season, teams, players }) {
@@ -41,7 +73,8 @@ function workbenchTeams({ season, teams, players }) {
         .map(player => {
           const art = cardArt?.[player.code];
           return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`,
-            name: art?.name ?? player.name, standard: standardCodes.has(player.code), art };
+            name: art?.name ?? player.name, standard: standardCodes.has(player.code), art,
+            template: art?.special || art?.asset ? null : portraitTemplate(season, player) };
         }),
     };
   });
@@ -75,6 +108,7 @@ function cardFor(team, player, tier, previewFile) {
     const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
     return { player, team, tier, full, thumb: full };
   }
+  if (tier === 'special' && player.template) return { player, team, tier, template: player.template };
   const primary = tier === 'gold' ? art?.gold : art?.special ?? (art?.asset && `${art.asset}.webp`);
   if (!primary) return null;
   const key = `${team.code}/${player.code}/${tier}`;
@@ -93,6 +127,7 @@ function cardFor(team, player, tier, previewFile) {
 
 function statusFor(card) {
   if (!card) return 'missing';
+  if (card.template) return 'template';
   return card.review ? reviewStatus(card.review, card.file) : 'review';
 }
 
@@ -125,23 +160,25 @@ function setLayer(cardFace, values) {
 }
 
 function face(card, full = false) {
-  const source = escape(new URL(full ? card.full : card.thumb, document.baseURI).href);
-  const img = `<img src="${source}" alt="" decoding="async"${full ? '' : ' loading="lazy"'}>`;
+  const { template } = card;
+  const source = template ? template.sources[0] : full ? card.full : card.thumb;
+  const fallback = template?.sources[1] ? ` data-fallback="${escape(template.sources[1])}"` : '';
+  const img = source ? `<img src="${escape(source)}" alt="" decoding="async"${fallback}${full ? '' : ' loading="lazy"'}>` : '';
   if (card.tier === 'standard') return `<div class="workbench-face workbench-standard">${img}</div>`;
   const { name, art } = card.player;
   const firstSpace = name.indexOf(' ');
-  const given = firstSpace < 0 ? '' : name.slice(0, firstSpace);
-  const surname = firstSpace < 0 ? name : name.slice(firstSpace + 1);
-  const fit = Math.min(15, 112 / Math.max(surname.length, 1));
-  const bleed = card.tier === 'special' ? ` style="--art-bleed:url('${source}')"` : '';
-  return `<div class="workbench-face workbench-${card.tier}${art.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
-    <div class="workbench-picture"${bleed}>${img}</div>
+  const given = template?.given ?? (firstSpace < 0 ? '' : name.slice(0, firstSpace));
+  const surname = template?.surname ?? (firstSpace < 0 ? name : name.slice(firstSpace + 1));
+  const fit = Math.min(15, (template ? 105 : 112) / Math.max(surname.length, 1));
+  const bleed = card.tier === 'special' && !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
+  return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
+    <div class="workbench-picture"${bleed}>${img}${template ? crest(card.team) : ''}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
       <span class="workbench-given">${escape(given)}</span>
       <strong class="workbench-surname">${escape(surname)}</strong>
-      <div class="workbench-meta"><span>${escape(card.team.name)}</span><span>${escape(art.position)}</span></div>
+      <div class="workbench-meta"><span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art.position)}</span></div>
     </div>
   </div>`;
 }
@@ -161,7 +198,7 @@ function slot(team, player, tier) {
   const suffix = tier === 'standard' && card ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
   return `<div class="gallery-slot">
     <div class="gallery-slot-label"><span>${escape(team === collection ? card.team.label : labels[tier])}</span>${suffix}</div>
-    ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${tier === 'standard' ? '查看' : '编辑'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
+    ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${card.versions ? '编辑' : '查看'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
       : '<div class="gallery-empty" aria-hidden="true"></div>'}
     ${card?.versions?.length > 1 ? pager(card) : ''}
   </div>`;
@@ -192,8 +229,8 @@ function renderNavigation() {
   collectionLink.textContent = `多版本 ${collection.players.length}`;
   updateExport();
   navigation.innerHTML = teams.map(team => {
-    const count = team.players.filter(player => cardFor(team, player, 'special')).length;
-    return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)}" aria-label="${escape(team.label)}，特殊闪卡 ${count}/${team.players.length}">
+    const count = team.players.filter(player => !player.template).length;
+    return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)} · 手绘 ${count}/${team.players.length}" aria-label="${escape(team.label)}，手绘闪卡 ${count}/${team.players.length}">
       ${crest(team)}<span class="album-club-name">${escape(team.label)}</span><small>${count}/${team.players.length}</small>
     </a>`;
   }).join('');
@@ -202,17 +239,17 @@ function renderNavigation() {
 function renderTeam() {
   const team = currentTeam;
   const comparing = team === collection;
-  const completed = team.players.filter(player => cardFor(team, player, 'special')).length;
+  const completed = team.players.filter(player => !player.template).length;
   const players = team.players.filter(player => filter === 'all' || statusFor(cardFor(team, player, 'special')) === filter);
   catalog.innerHTML = `<section class="gallery-team" id="${team.anchor}" aria-labelledby="team-heading">
     <div class="gallery-team-heading">
       ${comparing ? '' : crest(team)}<h2 id="team-heading" tabindex="-1">${escape(team.label)}</h2>
-      <span class="gallery-count">${comparing ? `${players.length} 人` : `特殊闪卡 ${completed}/${team.players.length}`}</span>
+      <span class="gallery-count">${comparing ? `${players.length} 人` : `手绘 ${completed} · 模板 ${team.players.length - completed}`}</span>
       <label class="gallery-filter">
         <span class="sr-only">按特殊闪卡状态筛选</span>
         <select aria-label="按特殊闪卡状态筛选">
           <option value="all">全部球员</option>
-          ${Object.entries(states).filter(([value]) => !comparing || value !== 'missing').map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
+          ${Object.entries(states).filter(([value]) => value !== 'missing' && (!comparing || value !== 'template')).map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
         </select>
       </label>
     </div>
@@ -225,7 +262,7 @@ function renderTeam() {
   const byCode = new Map(players.map(player => [String(player.code), player]));
   for (const button of catalog.querySelectorAll('[data-tier]:not([data-tier="standard"])')) {
     const card = cardFor(team, byCode.get(button.dataset.player), button.dataset.tier);
-    setLayer(button.firstElementChild, placement(card));
+    if (card.versions) setLayer(button.firstElementChild, placement(card));
   }
 }
 
@@ -264,6 +301,16 @@ async function loadRoster() {
   selectTeamFromHash(true);
 }
 
+// A missing portrait must never blank the card. Keep the club crest as the last fallback.
+for (const area of [catalog, previewArt]) {
+  area.addEventListener('error', ({ target }) => {
+    if (!target.matches('.workbench-template .workbench-picture img')) return;
+    const fallback = target.dataset.fallback;
+    if (!fallback) return target.remove();
+    delete target.dataset.fallback;
+    target.src = fallback;
+  }, true);
+}
 loadRoster();
 window.addEventListener('hashchange', () => selectTeamFromHash(true));
 navigation.addEventListener('click', event => {
@@ -365,11 +412,16 @@ function saveReview(values, status) {
 function showVersion(card) {
   active = card;
   previewArt.innerHTML = face(card, true);
-  const image = previewArt.querySelector('img');
-  image.addEventListener('error', () => {
-    if (image.isConnected) previewArt.textContent = '暂时无法载入图片';
-  }, { once: true });
-  editor.hidden = card.tier === 'standard';
+  if (card.template) {
+    const portrait = previewArt.querySelector('.workbench-picture img');
+    if (portrait) sharpenPortrait(portrait, card.player.code);
+  } else {
+    const image = previewArt.querySelector('img');
+    image.addEventListener('error', () => {
+      if (image.isConnected) previewArt.textContent = '暂时无法载入图片';
+    }, { once: true });
+  }
+  editor.hidden = !card.versions;
   preview.classList.toggle('gallery-preview-readonly', editor.hidden);
   decision.hidden = !(card.versions?.length > 1);
   if (!decision.hidden) {

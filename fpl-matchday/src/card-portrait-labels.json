@@ -1,0 +1,2950 @@
+{
+  "players": {
+    "17761": {
+      "given": "James",
+      "position": "DEFENDER",
+      "surname": "Tarkowski"
+    },
+    "21205": {
+      "given": "Tom",
+      "position": "GOALKEEPER",
+      "surname": "Heaton"
+    },
+    "40383": {
+      "given": "Fraser",
+      "position": "GOALKEEPER",
+      "surname": "Forster"
+    },
+    "49262": {
+      "given": "Jason",
+      "position": "GOALKEEPER",
+      "surname": "Steele"
+    },
+    "50093": {
+      "given": "David",
+      "position": "GOALKEEPER",
+      "surname": "Button"
+    },
+    "50175": {
+      "given": "Danny",
+      "position": "FORWARD",
+      "surname": "Welbeck"
+    },
+    "54469": {
+      "given": "Adam",
+      "position": "DEFENDER",
+      "surname": "Smith"
+    },
+    "56979": {
+      "given": "Jordan",
+      "position": "MIDFIELDER",
+      "surname": "Henderson"
+    },
+    "59735": {
+      "given": "Karl",
+      "position": "GOALKEEPER",
+      "surname": "Darlow"
+    },
+    "60307": {
+      "given": "Pascal",
+      "position": "MIDFIELDER",
+      "surname": "Groß"
+    },
+    "60689": {
+      "given": "Chris",
+      "position": "FORWARD",
+      "surname": "Wood"
+    },
+    "67089": {
+      "given": "Martin",
+      "position": "GOALKEEPER",
+      "surname": "Dubravka"
+    },
+    "72147": {
+      "given": "Marco",
+      "position": "GOALKEEPER",
+      "surname": "Bizot"
+    },
+    "75115": {
+      "given": "Callum",
+      "position": "FORWARD",
+      "surname": "Wilson"
+    },
+    "76357": {
+      "given": "Tom",
+      "position": "MIDFIELDER",
+      "surname": "Cairney"
+    },
+    "78916": {
+      "given": "Dan",
+      "position": "DEFENDER",
+      "surname": "Burn"
+    },
+    "79602": {
+      "given": "Dan",
+      "position": "GOALKEEPER",
+      "surname": "Bentley"
+    },
+    "80178": {
+      "given": "Jake",
+      "position": "DEFENDER",
+      "surname": "Bidwell"
+    },
+    "80201": {
+      "given": "Bernd",
+      "position": "GOALKEEPER",
+      "surname": "Leno"
+    },
+    "81441": {
+      "given": "Mark",
+      "position": "GOALKEEPER",
+      "surname": "Gillespie"
+    },
+    "83299": {
+      "given": "Lewis",
+      "position": "DEFENDER",
+      "surname": "Dunk"
+    },
+    "84450": {
+      "given": "Granit",
+      "position": "MIDFIELDER",
+      "surname": "Xhaka"
+    },
+    "85633": {
+      "given": "Matz",
+      "position": "GOALKEEPER",
+      "surname": "Sels"
+    },
+    "86873": {
+      "given": "Benjamin",
+      "position": "GOALKEEPER",
+      "surname": "Lecomte"
+    },
+    "88894": {
+      "given": "Ross",
+      "position": "MIDFIELDER",
+      "surname": "Barkley"
+    },
+    "91651": {
+      "given": "Mateo",
+      "position": "MIDFIELDER",
+      "surname": "Kovačić"
+    },
+    "93605": {
+      "given": "Thomas",
+      "position": "DEFENDER",
+      "surname": "Meunier"
+    },
+    "95658": {
+      "given": "Harry",
+      "position": "DEFENDER",
+      "surname": "Maguire"
+    },
+    "97032": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Virgil"
+    },
+    "97846": {
+      "given": "Alex",
+      "position": "GOALKEEPER",
+      "surname": "Cairns"
+    },
+    "98747": {
+      "given": "Nick",
+      "position": "GOALKEEPER",
+      "surname": "Pope"
+    },
+    "98980": {
+      "given": "Emiliano",
+      "position": "GOALKEEPER",
+      "surname": "Martínez Romero"
+    },
+    "101282": {
+      "given": "Matt",
+      "position": "MIDFIELDER",
+      "surname": "Crooks"
+    },
+    "105666": {
+      "given": "Jack",
+      "position": "GOALKEEPER",
+      "surname": "Butland"
+    },
+    "106611": {
+      "given": "Michael",
+      "position": "DEFENDER",
+      "surname": "Keane"
+    },
+    "106760": {
+      "given": "Luke",
+      "position": "DEFENDER",
+      "surname": "Shaw"
+    },
+    "106921": {
+      "given": "Gerónimo",
+      "position": "GOALKEEPER",
+      "surname": "Rulli"
+    },
+    "108413": {
+      "given": "Will",
+      "position": "MIDFIELDER",
+      "surname": "Hughes"
+    },
+    "108416": {
+      "given": "John",
+      "position": "DEFENDER",
+      "surname": "Egan"
+    },
+    "108813": {
+      "given": "Christian",
+      "position": "GOALKEEPER",
+      "surname": "Walton"
+    },
+    "109646": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Tosin"
+    },
+    "109745": {
+      "given": "",
+      "position": "GOALKEEPER",
+      "surname": "Arrizabalaga"
+    },
+    "110690": {
+      "given": "Ben",
+      "position": "GOALKEEPER",
+      "surname": "Wilson"
+    },
+    "111234": {
+      "given": "Jordan",
+      "position": "GOALKEEPER",
+      "surname": "Pickford"
+    },
+    "111317": {
+      "given": "David",
+      "position": "MIDFIELDER",
+      "surname": "Brooks"
+    },
+    "112520": {
+      "given": "Alex",
+      "position": "GOALKEEPER",
+      "surname": "Palmer"
+    },
+    "114243": {
+      "given": "Jacob",
+      "position": "MIDFIELDER",
+      "surname": "Murphy"
+    },
+    "114283": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Grealish"
+    },
+    "115556": {
+      "given": "Ben",
+      "position": "DEFENDER",
+      "surname": "Davies"
+    },
+    "116535": {
+      "given": "Alisson",
+      "position": "GOALKEEPER",
+      "surname": "Becker"
+    },
+    "119090": {
+      "given": "Leon",
+      "position": "MIDFIELDER",
+      "surname": "Goretzka"
+    },
+    "119471": {
+      "given": "Fabian",
+      "position": "DEFENDER",
+      "surname": "Schär"
+    },
+    "121709": {
+      "given": "Walter",
+      "position": "GOALKEEPER",
+      "surname": "Benítez"
+    },
+    "122074": {
+      "given": "Marcus",
+      "position": "GOALKEEPER",
+      "surname": "Bettinelli"
+    },
+    "122798": {
+      "given": "Andrew",
+      "position": "DEFENDER",
+      "surname": "Robertson"
+    },
+    "122806": {
+      "given": "John",
+      "position": "MIDFIELDER",
+      "surname": "McGinn"
+    },
+    "128295": {
+      "given": "Christian",
+      "position": "MIDFIELDER",
+      "surname": "Nørgaard"
+    },
+    "135720": {
+      "given": "Kevin",
+      "position": "DEFENDER",
+      "surname": "Danso"
+    },
+    "138001": {
+      "given": "Tom",
+      "position": "GOALKEEPER",
+      "surname": "King"
+    },
+    "141746": {
+      "given": "Bruno",
+      "position": "MIDFIELDER",
+      "surname": "Borges"
+    },
+    "146426": {
+      "given": "Semi",
+      "position": "DEFENDER",
+      "surname": "Ajayi"
+    },
+    "147675": {
+      "given": "Chuba",
+      "position": "FORWARD",
+      "surname": "Akpom"
+    },
+    "149484": {
+      "given": "Tyrone",
+      "position": "DEFENDER",
+      "surname": "Mings"
+    },
+    "152551": {
+      "given": "Jefferson",
+      "position": "MIDFIELDER",
+      "surname": "Lerma"
+    },
+    "153133": {
+      "given": "Alex",
+      "position": "MIDFIELDER",
+      "surname": "Iwobi"
+    },
+    "153366": {
+      "given": "Harrison",
+      "position": "MIDFIELDER",
+      "surname": "Reed"
+    },
+    "153682": {
+      "given": "Harry",
+      "position": "MIDFIELDER",
+      "surname": "Wilson"
+    },
+    "154043": {
+      "given": "Ainsley",
+      "position": "DEFENDER",
+      "surname": "Maitland-Niles"
+    },
+    "154561": {
+      "given": "David",
+      "position": "GOALKEEPER",
+      "surname": "Raya"
+    },
+    "154566": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Solanke"
+    },
+    "155408": {
+      "given": "Lewis",
+      "position": "MIDFIELDER",
+      "surname": "Cook"
+    },
+    "155465": {
+      "given": "Michael",
+      "position": "GOALKEEPER",
+      "surname": "Zetterer"
+    },
+    "155503": {
+      "given": "Freddie",
+      "position": "GOALKEEPER",
+      "surname": "Woodman"
+    },
+    "158499": {
+      "given": "Ryan",
+      "position": "MIDFIELDER",
+      "surname": "Christie"
+    },
+    "158983": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Endo"
+    },
+    "159506": {
+      "given": "Ola",
+      "position": "DEFENDER",
+      "surname": "Aina"
+    },
+    "160817": {
+      "given": "Paddy",
+      "position": "DEFENDER",
+      "surname": "McNair"
+    },
+    "166477": {
+      "given": "Timothy",
+      "position": "DEFENDER",
+      "surname": "Castagne"
+    },
+    "166989": {
+      "given": "Youri",
+      "position": "MIDFIELDER",
+      "surname": "Tielemans"
+    },
+    "167074": {
+      "given": "Kenny",
+      "position": "DEFENDER",
+      "surname": "Tete"
+    },
+    "167512": {
+      "given": "Luke",
+      "position": "DEFENDER",
+      "surname": "O'Nien"
+    },
+    "167825": {
+      "given": "Dillon",
+      "position": "GOALKEEPER",
+      "surname": "Phillips"
+    },
+    "168144": {
+      "given": "Matt",
+      "position": "MIDFIELDER",
+      "surname": "Grimes"
+    },
+    "169359": {
+      "given": "Matt",
+      "position": "DEFENDER",
+      "surname": "Targett"
+    },
+    "169432": {
+      "given": "Oli",
+      "position": "FORWARD",
+      "surname": "McBurnie"
+    },
+    "169528": {
+      "given": "Antonee",
+      "position": "DEFENDER",
+      "surname": "Robinson"
+    },
+    "169593": {
+      "given": "Remi",
+      "position": "GOALKEEPER",
+      "surname": "Matthews"
+    },
+    "171270": {
+      "given": "Kieran",
+      "position": "MIDFIELDER",
+      "surname": "Dowell"
+    },
+    "171287": {
+      "given": "Joe",
+      "position": "DEFENDER",
+      "surname": "Gomez"
+    },
+    "171314": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Rúben"
+    },
+    "171422": {
+      "given": "Alan",
+      "position": "MIDFIELDER",
+      "surname": "Browne"
+    },
+    "172649": {
+      "given": "Dean",
+      "position": "GOALKEEPER",
+      "surname": "Henderson"
+    },
+    "172780": {
+      "given": "James",
+      "position": "MIDFIELDER",
+      "surname": "Maddison"
+    },
+    "172850": {
+      "given": "Ben",
+      "position": "DEFENDER",
+      "surname": "Chilwell"
+    },
+    "173774": {
+      "given": "Nico",
+      "position": "DEFENDER",
+      "surname": "Elvedi"
+    },
+    "173878": {
+      "given": "Jay",
+      "position": "DEFENDER",
+      "surname": "Dasilva"
+    },
+    "173879": {
+      "given": "Tammy",
+      "position": "FORWARD",
+      "surname": "Abraham"
+    },
+    "174594": {
+      "given": "Lukas",
+      "position": "FORWARD",
+      "surname": "Nmecha"
+    },
+    "174874": {
+      "given": "Joachim",
+      "position": "DEFENDER",
+      "surname": "Andersen"
+    },
+    "176297": {
+      "given": "Marcus",
+      "position": "MIDFIELDER",
+      "surname": "Rashford"
+    },
+    "176412": {
+      "given": "Haji",
+      "position": "FORWARD",
+      "surname": "Wright"
+    },
+    "176420": {
+      "given": "Darnell",
+      "position": "DEFENDER",
+      "surname": "Furlong"
+    },
+    "177815": {
+      "given": "Dominic",
+      "position": "FORWARD",
+      "surname": "Calvert-Lewin"
+    },
+    "180135": {
+      "given": "Sean",
+      "position": "MIDFIELDER",
+      "surname": "Longstaff"
+    },
+    "180974": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Joelinton"
+    },
+    "183015": {
+      "given": "Cédric",
+      "position": "DEFENDER",
+      "surname": "Kipré"
+    },
+    "183656": {
+      "given": "Josh",
+      "position": "MIDFIELDER",
+      "surname": "Dasilva"
+    },
+    "184029": {
+      "given": "Martin",
+      "position": "MIDFIELDER",
+      "surname": "Ødegaard"
+    },
+    "184341": {
+      "given": "Mason",
+      "position": "MIDFIELDER",
+      "surname": "Mount"
+    },
+    "184349": {
+      "given": "Ryan",
+      "position": "DEFENDER",
+      "surname": "Sessegnon"
+    },
+    "184667": {
+      "given": "Victor",
+      "position": "DEFENDER",
+      "surname": "Lindelöf"
+    },
+    "191866": {
+      "given": "Kristoffer",
+      "position": "DEFENDER",
+      "surname": "Ajer"
+    },
+    "193278": {
+      "given": "Lewie",
+      "position": "DEFENDER",
+      "surname": "Coyle"
+    },
+    "194010": {
+      "given": "Rico",
+      "position": "DEFENDER",
+      "surname": "Henry"
+    },
+    "195384": {
+      "given": "Mikel",
+      "position": "MIDFIELDER",
+      "surname": "Merino"
+    },
+    "195546": {
+      "given": "Emiliano",
+      "position": "MIDFIELDER",
+      "surname": "Buendía"
+    },
+    "196100": {
+      "given": "Gustavo",
+      "position": "MIDFIELDER",
+      "surname": "Hamer"
+    },
+    "198869": {
+      "given": "Benjamin",
+      "position": "DEFENDER",
+      "surname": "White"
+    },
+    "199598": {
+      "given": "Ethan",
+      "position": "MIDFIELDER",
+      "surname": "Ampadu"
+    },
+    "199796": {
+      "given": "Matty",
+      "position": "DEFENDER",
+      "surname": "Cash"
+    },
+    "199798": {
+      "given": "Ezri",
+      "position": "DEFENDER",
+      "surname": "Konsa"
+    },
+    "200089": {
+      "given": "Joe",
+      "position": "MIDFIELDER",
+      "surname": "Willock"
+    },
+    "200617": {
+      "given": "Daniel",
+      "position": "MIDFIELDER",
+      "surname": "James"
+    },
+    "200720": {
+      "given": "Caoimhín",
+      "position": "GOALKEEPER",
+      "surname": "Kelleher"
+    },
+    "200785": {
+      "given": "Tyler",
+      "position": "MIDFIELDER",
+      "surname": "Adams"
+    },
+    "200834": {
+      "given": "Nordi",
+      "position": "DEFENDER",
+      "surname": "Mukiele"
+    },
+    "201658": {
+      "given": "Marcus",
+      "position": "MIDFIELDER",
+      "surname": "Tavernier"
+    },
+    "201666": {
+      "given": "Harvey",
+      "position": "MIDFIELDER",
+      "surname": "Barnes"
+    },
+    "201895": {
+      "given": "Omar",
+      "position": "DEFENDER",
+      "surname": "Alderete"
+    },
+    "202993": {
+      "given": "Rodrigo",
+      "position": "MIDFIELDER",
+      "surname": "Bentancur"
+    },
+    "204120": {
+      "given": "Olivier",
+      "position": "DEFENDER",
+      "surname": "Boscagli"
+    },
+    "204480": {
+      "given": "Declan",
+      "position": "MIDFIELDER",
+      "surname": "Rice"
+    },
+    "204561": {
+      "given": "Xaver",
+      "position": "MIDFIELDER",
+      "surname": "Schlager"
+    },
+    "204580": {
+      "given": "Vitaly",
+      "position": "MIDFIELDER",
+      "surname": "Janelt"
+    },
+    "204813": {
+      "given": "Joel",
+      "position": "DEFENDER",
+      "surname": "Latibeaudiere"
+    },
+    "204822": {
+      "given": "Omar",
+      "position": "DEFENDER",
+      "surname": "Richards"
+    },
+    "204936": {
+      "given": "Gianluigi",
+      "position": "GOALKEEPER",
+      "surname": "Donnarumma"
+    },
+    "204968": {
+      "given": "Ryan",
+      "position": "MIDFIELDER",
+      "surname": "Yates"
+    },
+    "205533": {
+      "given": "Eddie",
+      "position": "FORWARD",
+      "surname": "Nketiah"
+    },
+    "207189": {
+      "given": "Sander",
+      "position": "MIDFIELDER",
+      "surname": "Berge"
+    },
+    "207283": {
+      "given": "Mathias",
+      "position": "MIDFIELDER",
+      "surname": "Jensen"
+    },
+    "208481": {
+      "given": "Abdülkadir",
+      "position": "MIDFIELDER",
+      "surname": "Ömür"
+    },
+    "208706": {
+      "given": "Bruno",
+      "position": "MIDFIELDER",
+      "surname": "G."
+    },
+    "209036": {
+      "given": "Marc",
+      "position": "DEFENDER",
+      "surname": "Guéhi"
+    },
+    "209046": {
+      "given": "Callum",
+      "position": "MIDFIELDER",
+      "surname": "Hudson-Odoi"
+    },
+    "209244": {
+      "given": "Phil",
+      "position": "MIDFIELDER",
+      "surname": "Foden"
+    },
+    "209289": {
+      "given": "Emile",
+      "position": "MIDFIELDER",
+      "surname": "Smith Rowe"
+    },
+    "209365": {
+      "given": "Matthijs",
+      "position": "DEFENDER",
+      "surname": "de Ligt"
+    },
+    "209400": {
+      "given": "Daichi",
+      "position": "MIDFIELDER",
+      "surname": "Kamada"
+    },
+    "210156": {
+      "given": "Taiwo",
+      "position": "FORWARD",
+      "surname": "Awoniyi"
+    },
+    "210462": {
+      "given": "Ibrahim",
+      "position": "MIDFIELDER",
+      "surname": "Sangaré"
+    },
+    "212314": {
+      "given": "Saša",
+      "position": "MIDFIELDER",
+      "surname": "Lukić"
+    },
+    "214225": {
+      "given": "Joe",
+      "position": "DEFENDER",
+      "surname": "Rodon"
+    },
+    "214285": {
+      "given": "Kostas",
+      "position": "DEFENDER",
+      "surname": "Tsimikas"
+    },
+    "214572": {
+      "given": "Brandon",
+      "position": "GOALKEEPER",
+      "surname": "Austin"
+    },
+    "214590": {
+      "given": "Aaron",
+      "position": "DEFENDER",
+      "surname": "Wan-Bissaka"
+    },
+    "215136": {
+      "given": "Neco",
+      "position": "DEFENDER",
+      "surname": "Williams"
+    },
+    "215379": {
+      "given": "Elliot",
+      "position": "MIDFIELDER",
+      "surname": "Anderson"
+    },
+    "215413": {
+      "given": "Kiernan",
+      "position": "MIDFIELDER",
+      "surname": "Dewsbury-Hall"
+    },
+    "216051": {
+      "given": "Diogo",
+      "position": "DEFENDER",
+      "surname": "Dalot"
+    },
+    "216055": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Florentino"
+    },
+    "216094": {
+      "given": "Jeremie",
+      "position": "DEFENDER",
+      "surname": "Frimpong"
+    },
+    "216616": {
+      "given": "Dara",
+      "position": "DEFENDER",
+      "surname": "O'Shea"
+    },
+    "216646": {
+      "given": "Yoane",
+      "position": "FORWARD",
+      "surname": "Wissa"
+    },
+    "218543": {
+      "given": "Exequiel",
+      "position": "MIDFIELDER",
+      "surname": "Palacios"
+    },
+    "218997": {
+      "given": "Ellis",
+      "position": "FORWARD",
+      "surname": "Simms"
+    },
+    "219168": {
+      "given": "Alexander",
+      "position": "FORWARD",
+      "surname": "Isak"
+    },
+    "219249": {
+      "given": "Matt",
+      "position": "MIDFIELDER",
+      "surname": "O'Riley"
+    },
+    "219847": {
+      "given": "Kai",
+      "position": "FORWARD",
+      "surname": "Havertz"
+    },
+    "219924": {
+      "given": "Issa",
+      "position": "DEFENDER",
+      "surname": "Diop"
+    },
+    "220237": {
+      "given": "Sven",
+      "position": "DEFENDER",
+      "surname": "Botman"
+    },
+    "220362": {
+      "given": "Axel",
+      "position": "DEFENDER",
+      "surname": "Disasi"
+    },
+    "220583": {
+      "given": "Luke",
+      "position": "DEFENDER",
+      "surname": "Woolfenden"
+    },
+    "220627": {
+      "given": "James",
+      "position": "DEFENDER",
+      "surname": "Justin"
+    },
+    "221389": {
+      "given": "",
+      "position": "GOALKEEPER",
+      "surname": "John"
+    },
+    "221466": {
+      "given": "Marcos",
+      "position": "DEFENDER",
+      "surname": "Senesi"
+    },
+    "221820": {
+      "given": "Lisandro",
+      "position": "DEFENDER",
+      "surname": "Martínez"
+    },
+    "222531": {
+      "given": "Morgan",
+      "position": "MIDFIELDER",
+      "surname": "Gibbs-White"
+    },
+    "222683": {
+      "given": "Justin",
+      "position": "MIDFIELDER",
+      "surname": "Kluivert"
+    },
+    "222694": {
+      "given": "Pascal",
+      "position": "DEFENDER",
+      "surname": "Struijk"
+    },
+    "223094": {
+      "given": "Erling",
+      "position": "FORWARD",
+      "surname": "Haaland"
+    },
+    "223340": {
+      "given": "Bukayo",
+      "position": "MIDFIELDER",
+      "surname": "Saka"
+    },
+    "223541": {
+      "given": "Federico",
+      "position": "MIDFIELDER",
+      "surname": "Chiesa"
+    },
+    "223723": {
+      "given": "Takehiro",
+      "position": "DEFENDER",
+      "surname": "Tomiyasu"
+    },
+    "223827": {
+      "given": "Daniel",
+      "position": "DEFENDER",
+      "surname": "Ballard"
+    },
+    "224117": {
+      "given": "Viktor",
+      "position": "FORWARD",
+      "surname": "Gyökeres"
+    },
+    "224967": {
+      "given": "Vitalii",
+      "position": "DEFENDER",
+      "surname": "Mykolenko"
+    },
+    "225796": {
+      "given": "Reece",
+      "position": "DEFENDER",
+      "surname": "James"
+    },
+    "226182": {
+      "given": "Jayden",
+      "position": "DEFENDER",
+      "surname": "Bogle"
+    },
+    "226597": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Gabriel"
+    },
+    "226944": {
+      "given": "Boubacar",
+      "position": "MIDFIELDER",
+      "surname": "Kamara"
+    },
+    "226965": {
+      "given": "Victor",
+      "position": "MIDFIELDER",
+      "surname": "Torp"
+    },
+    "227444": {
+      "given": "Nikola",
+      "position": "DEFENDER",
+      "surname": "Milenković"
+    },
+    "229600": {
+      "given": "Mark",
+      "position": "GOALKEEPER",
+      "surname": "Travers"
+    },
+    "230001": {
+      "given": "Noussair",
+      "position": "DEFENDER",
+      "surname": "Mazraoui"
+    },
+    "230650": {
+      "given": "Michele",
+      "position": "GOALKEEPER",
+      "surname": "Di Gregorio"
+    },
+    "230730": {
+      "given": "Brandon",
+      "position": "FORWARD",
+      "surname": "Thomas-Asante"
+    },
+    "231065": {
+      "given": "Ethan",
+      "position": "DEFENDER",
+      "surname": "Pinnock"
+    },
+    "231416": {
+      "given": "Ferdi",
+      "position": "DEFENDER",
+      "surname": "Kadıoğlu"
+    },
+    "231747": {
+      "given": "Jean-Philippe",
+      "position": "FORWARD",
+      "surname": "Mateta"
+    },
+    "231899": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Taylor"
+    },
+    "232112": {
+      "given": "Manuel",
+      "position": "MIDFIELDER",
+      "surname": "Ugarte"
+    },
+    "232185": {
+      "given": "Ismaïla",
+      "position": "MIDFIELDER",
+      "surname": "Sarr"
+    },
+    "232351": {
+      "given": "Ryan",
+      "position": "DEFENDER",
+      "surname": "Giles"
+    },
+    "232356": {
+      "given": "Jenson",
+      "position": "DEFENDER",
+      "surname": "Jones"
+    },
+    "232413": {
+      "given": "Eberechi",
+      "position": "MIDFIELDER",
+      "surname": "Eze"
+    },
+    "232457": {
+      "given": "Anis",
+      "position": "MIDFIELDER",
+      "surname": "Mehmeti"
+    },
+    "232653": {
+      "given": "Jacob",
+      "position": "MIDFIELDER",
+      "surname": "Ramsey"
+    },
+    "232787": {
+      "given": "Conor",
+      "position": "MIDFIELDER",
+      "surname": "Gallagher"
+    },
+    "232892": {
+      "given": "Calvin",
+      "position": "DEFENDER",
+      "surname": "Bassey"
+    },
+    "232928": {
+      "given": "James",
+      "position": "MIDFIELDER",
+      "surname": "Garner"
+    },
+    "235448": {
+      "given": "Ellery",
+      "position": "GOALKEEPER",
+      "surname": "Balcombe"
+    },
+    "240514": {
+      "given": "Kjell",
+      "position": "GOALKEEPER",
+      "surname": "Scherpen"
+    },
+    "241117": {
+      "given": "Azor",
+      "position": "MIDFIELDER",
+      "surname": "Matusiwa"
+    },
+    "241293": {
+      "given": "Ephron",
+      "position": "MIDFIELDER",
+      "surname": "Mason-Clark"
+    },
+    "242313": {
+      "given": "Oscar",
+      "position": "DEFENDER",
+      "surname": "Mingueza"
+    },
+    "242882": {
+      "given": "Bafodé",
+      "position": "DEFENDER",
+      "surname": "Diakité"
+    },
+    "242893": {
+      "given": "Yann",
+      "position": "MIDFIELDER",
+      "surname": "Gboho"
+    },
+    "242898": {
+      "given": "Brennan",
+      "position": "MIDFIELDER",
+      "surname": "Johnson"
+    },
+    "243016": {
+      "given": "Alexis",
+      "position": "MIDFIELDER",
+      "surname": "Mac Allister"
+    },
+    "243298": {
+      "given": "Cody",
+      "position": "MIDFIELDER",
+      "surname": "Gakpo"
+    },
+    "243413": {
+      "given": "Regan",
+      "position": "MIDFIELDER",
+      "surname": "Slater"
+    },
+    "243526": {
+      "given": "Gabriel",
+      "position": "DEFENDER",
+      "surname": "Gudmundsson"
+    },
+    "243951": {
+      "given": "Sorba",
+      "position": "MIDFIELDER",
+      "surname": "Thomas"
+    },
+    "244042": {
+      "given": "Rodrigo",
+      "position": "FORWARD",
+      "surname": "Muniz"
+    },
+    "244723": {
+      "given": "Tyrick",
+      "position": "DEFENDER",
+      "surname": "Mitchell"
+    },
+    "244850": {
+      "given": "Morgan",
+      "position": "MIDFIELDER",
+      "surname": "Rogers"
+    },
+    "244851": {
+      "given": "Cole",
+      "position": "MIDFIELDER",
+      "surname": "Palmer"
+    },
+    "244858": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Carvalho"
+    },
+    "244860": {
+      "given": "Hayden",
+      "position": "MIDFIELDER",
+      "surname": "Hackney"
+    },
+    "244954": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Pau"
+    },
+    "245719": {
+      "given": "Taylor",
+      "position": "DEFENDER",
+      "surname": "Harwood-Bellis"
+    },
+    "246301": {
+      "given": "Jorge",
+      "position": "DEFENDER",
+      "surname": "Cuenca"
+    },
+    "247348": {
+      "given": "Daniel",
+      "position": "DEFENDER",
+      "surname": "Muñoz"
+    },
+    "247412": {
+      "given": "Jørgen",
+      "position": "FORWARD",
+      "surname": "Strand Larsen"
+    },
+    "247632": {
+      "given": "Pedro",
+      "position": "MIDFIELDER",
+      "surname": "Neto"
+    },
+    "248056": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Tanaka"
+    },
+    "248857": {
+      "given": "Noni",
+      "position": "MIDFIELDER",
+      "surname": "Madueke"
+    },
+    "248875": {
+      "given": "Jérémy",
+      "position": "MIDFIELDER",
+      "surname": "Doku"
+    },
+    "249231": {
+      "given": "Keane",
+      "position": "MIDFIELDER",
+      "surname": "Lewis-Potter"
+    },
+    "250199": {
+      "given": "Nicolás",
+      "position": "MIDFIELDER",
+      "surname": "Domínguez"
+    },
+    "424876": {
+      "given": "Dominik",
+      "position": "MIDFIELDER",
+      "surname": "Szoboszlai"
+    },
+    "427623": {
+      "given": "Chris",
+      "position": "DEFENDER",
+      "surname": "Richards"
+    },
+    "427637": {
+      "given": "Brenden",
+      "position": "MIDFIELDER",
+      "surname": "Aaronson"
+    },
+    "428580": {
+      "given": "Frank",
+      "position": "MIDFIELDER",
+      "surname": "Onyeka"
+    },
+    "428971": {
+      "given": "Steven",
+      "position": "GOALKEEPER",
+      "surname": "Benda"
+    },
+    "430871": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Cunha"
+    },
+    "431639": {
+      "given": "Zian",
+      "position": "FORWARD",
+      "surname": "Flemming"
+    },
+    "432422": {
+      "given": "Sandro",
+      "position": "MIDFIELDER",
+      "surname": "Tonali"
+    },
+    "432714": {
+      "given": "James",
+      "position": "MIDFIELDER",
+      "surname": "McAtee"
+    },
+    "432720": {
+      "given": "James",
+      "position": "GOALKEEPER",
+      "surname": "Trafford"
+    },
+    "432830": {
+      "given": "Nathan",
+      "position": "DEFENDER",
+      "surname": "Collins"
+    },
+    "432987": {
+      "given": "Vitezslav",
+      "position": "GOALKEEPER",
+      "surname": "Jaros"
+    },
+    "433154": {
+      "given": "Dwight",
+      "position": "MIDFIELDER",
+      "surname": "McNeil"
+    },
+    "433969": {
+      "given": "Zion",
+      "position": "GOALKEEPER",
+      "surname": "Suzuki"
+    },
+    "434399": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Reinildo"
+    },
+    "434752": {
+      "given": "Jaka",
+      "position": "DEFENDER",
+      "surname": "Bijol"
+    },
+    "435997": {
+      "given": "Noah",
+      "position": "MIDFIELDER",
+      "surname": "Okafor"
+    },
+    "436893": {
+      "given": "Julián",
+      "position": "DEFENDER",
+      "surname": "Araujo"
+    },
+    "437495": {
+      "given": "Illan",
+      "position": "GOALKEEPER",
+      "surname": "Meslier"
+    },
+    "437497": {
+      "given": "Melvin",
+      "position": "DEFENDER",
+      "surname": "Bard"
+    },
+    "437499": {
+      "given": "Maxence",
+      "position": "DEFENDER",
+      "surname": "Lacroix"
+    },
+    "437505": {
+      "given": "Wilson",
+      "position": "FORWARD",
+      "surname": "Isidor"
+    },
+    "437730": {
+      "given": "Antoine",
+      "position": "MIDFIELDER",
+      "surname": "Semenyo"
+    },
+    "438234": {
+      "given": "Omar",
+      "position": "FORWARD",
+      "surname": "Marmoush"
+    },
+    "438464": {
+      "given": "Cheick",
+      "position": "MIDFIELDER",
+      "surname": "Doucouré"
+    },
+    "439509": {
+      "given": "Christos",
+      "position": "MIDFIELDER",
+      "surname": "Tzolis"
+    },
+    "439668": {
+      "given": "Josh",
+      "position": "MIDFIELDER",
+      "surname": "Eccles"
+    },
+    "440089": {
+      "given": "Mikkel",
+      "position": "MIDFIELDER",
+      "surname": "Damsgaard"
+    },
+    "440993": {
+      "given": "Iliman",
+      "position": "MIDFIELDER",
+      "surname": "Ndiaye"
+    },
+    "441164": {
+      "given": "Pedro",
+      "position": "DEFENDER",
+      "surname": "Porro"
+    },
+    "441191": {
+      "given": "Tino",
+      "position": "DEFENDER",
+      "surname": "Livramento"
+    },
+    "441264": {
+      "given": "Brian",
+      "position": "FORWARD",
+      "surname": "Brobbey"
+    },
+    "441266": {
+      "given": "Ryan",
+      "position": "MIDFIELDER",
+      "surname": "Gravenberch"
+    },
+    "441302": {
+      "given": "Ian",
+      "position": "DEFENDER",
+      "surname": "Maatsen"
+    },
+    "442299": {
+      "given": "David",
+      "position": "DEFENDER",
+      "surname": "Affengruber"
+    },
+    "442967": {
+      "given": "Daizen",
+      "position": "MIDFIELDER",
+      "surname": "Maeda"
+    },
+    "443261": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Clarke"
+    },
+    "444102": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Evanilson"
+    },
+    "444180": {
+      "given": "Jaidon",
+      "position": "MIDFIELDER",
+      "surname": "Anthony"
+    },
+    "444463": {
+      "given": "Wesley",
+      "position": "DEFENDER",
+      "surname": "Fofana"
+    },
+    "444765": {
+      "given": "Sepp",
+      "position": "DEFENDER",
+      "surname": "van den Berg"
+    },
+    "445028": {
+      "given": "Hidemasa",
+      "position": "MIDFIELDER",
+      "surname": "Morita"
+    },
+    "445044": {
+      "given": "Dejan",
+      "position": "MIDFIELDER",
+      "surname": "Kulusevski"
+    },
+    "445087": {
+      "given": "Ronald",
+      "position": "DEFENDER",
+      "surname": "Araujo"
+    },
+    "445122": {
+      "given": "Jurriën",
+      "position": "DEFENDER",
+      "surname": "Timber"
+    },
+    "446008": {
+      "given": "Bryan",
+      "position": "MIDFIELDER",
+      "surname": "Mbeumo"
+    },
+    "448047": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Enzo"
+    },
+    "448089": {
+      "given": "Joao",
+      "position": "MIDFIELDER",
+      "surname": "Gomes"
+    },
+    "448104": {
+      "given": "Piero",
+      "position": "DEFENDER",
+      "surname": "Hincapié"
+    },
+    "448514": {
+      "given": "Rayan",
+      "position": "DEFENDER",
+      "surname": "Aït-Nouri"
+    },
+    "449027": {
+      "given": "Giorgi",
+      "position": "GOALKEEPER",
+      "surname": "Mamardashvili"
+    },
+    "449429": {
+      "given": "Jacob",
+      "position": "DEFENDER",
+      "surname": "Greaves"
+    },
+    "449434": {
+      "given": "Anthony",
+      "position": "MIDFIELDER",
+      "surname": "Elanga"
+    },
+    "449871": {
+      "given": "Amadou",
+      "position": "MIDFIELDER",
+      "surname": "Onana"
+    },
+    "450063": {
+      "given": "Quinten",
+      "position": "MIDFIELDER",
+      "surname": "Timber"
+    },
+    "451284": {
+      "given": "Milan",
+      "position": "DEFENDER",
+      "surname": "van Ewijk"
+    },
+    "451340": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Mitoma"
+    },
+    "451490": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Costinha"
+    },
+    "454490": {
+      "given": "Michael",
+      "position": "DEFENDER",
+      "surname": "Svoboda"
+    },
+    "455084": {
+      "given": "Leif",
+      "position": "DEFENDER",
+      "surname": "Davis"
+    },
+    "456512": {
+      "given": "Dan",
+      "position": "MIDFIELDER",
+      "surname": "Ndoye"
+    },
+    "457569": {
+      "given": "Đorđe",
+      "position": "GOALKEEPER",
+      "surname": "Petrović"
+    },
+    "458249": {
+      "given": "Joshua",
+      "position": "FORWARD",
+      "surname": "Zirkzee"
+    },
+    "460028": {
+      "given": "Levi",
+      "position": "DEFENDER",
+      "surname": "Colwill"
+    },
+    "460842": {
+      "given": "Mohammed",
+      "position": "MIDFIELDER",
+      "surname": "Kudus"
+    },
+    "461102": {
+      "given": "Bobby",
+      "position": "DEFENDER",
+      "surname": "Thomas"
+    },
+    "461199": {
+      "given": "Romaine",
+      "position": "MIDFIELDER",
+      "surname": "Mundle"
+    },
+    "461587": {
+      "given": "Kasey",
+      "position": "MIDFIELDER",
+      "surname": "McAteer"
+    },
+    "462424": {
+      "given": "William",
+      "position": "DEFENDER",
+      "surname": "Saliba"
+    },
+    "462491": {
+      "given": "Luke",
+      "position": "DEFENDER",
+      "surname": "Chambers"
+    },
+    "462635": {
+      "given": "Joe",
+      "position": "MIDFIELDER",
+      "surname": "Gelhardt"
+    },
+    "463034": {
+      "given": "Liam",
+      "position": "FORWARD",
+      "surname": "Delap"
+    },
+    "463067": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Georginio"
+    },
+    "463210": {
+      "given": "Shea",
+      "position": "MIDFIELDER",
+      "surname": "Charles"
+    },
+    "463726": {
+      "given": "Amar",
+      "position": "DEFENDER",
+      "surname": "Dedic"
+    },
+    "463936": {
+      "given": "Jamie",
+      "position": "MIDFIELDER",
+      "surname": "Bynoe-Gittens"
+    },
+    "463981": {
+      "given": "James",
+      "position": "DEFENDER",
+      "surname": "Hill"
+    },
+    "464353": {
+      "given": "Harvey",
+      "position": "GOALKEEPER",
+      "surname": "Davies"
+    },
+    "465247": {
+      "given": "Senne",
+      "position": "GOALKEEPER",
+      "surname": "Lammens"
+    },
+    "465351": {
+      "given": "Matheus",
+      "position": "DEFENDER",
+      "surname": "N."
+    },
+    "465390": {
+      "given": "Kaine",
+      "position": "DEFENDER",
+      "surname": "Kesler-Hayden"
+    },
+    "465525": {
+      "given": "Eliot",
+      "position": "MIDFIELDER",
+      "surname": "Matazo"
+    },
+    "465642": {
+      "given": "Malick",
+      "position": "DEFENDER",
+      "surname": "Thiaw"
+    },
+    "465680": {
+      "given": "Arnaud",
+      "position": "FORWARD",
+      "surname": "Kalimuendo"
+    },
+    "465694": {
+      "given": "Nico",
+      "position": "MIDFIELDER",
+      "surname": "González"
+    },
+    "465730": {
+      "given": "Maxim",
+      "position": "DEFENDER",
+      "surname": "De Cuyper"
+    },
+    "465920": {
+      "given": "Mykhailo",
+      "position": "MIDFIELDER",
+      "surname": "Mudryk"
+    },
+    "466052": {
+      "given": "Rayan",
+      "position": "MIDFIELDER",
+      "surname": "Cherki"
+    },
+    "466075": {
+      "given": "Riccardo",
+      "position": "DEFENDER",
+      "surname": "Calafiori"
+    },
+    "466525": {
+      "given": "Anton",
+      "position": "MIDFIELDER",
+      "surname": "Stach"
+    },
+    "467779": {
+      "given": "Mats",
+      "position": "DEFENDER",
+      "surname": "Wieffer"
+    },
+    "469142": {
+      "given": "Jan Paul",
+      "position": "DEFENDER",
+      "surname": "van Hecke"
+    },
+    "469266": {
+      "given": "Lucas",
+      "position": "MIDFIELDER",
+      "surname": "Gourna-Douath"
+    },
+    "469272": {
+      "given": "Loum",
+      "position": "MIDFIELDER",
+      "surname": "Tchaouna"
+    },
+    "470294": {
+      "given": "Darko",
+      "position": "MIDFIELDER",
+      "surname": "Gyabi"
+    },
+    "470315": {
+      "given": "Luca",
+      "position": "DEFENDER",
+      "surname": "Netz"
+    },
+    "470551": {
+      "given": "Lukás",
+      "position": "GOALKEEPER",
+      "surname": "Hornícek"
+    },
+    "471551": {
+      "given": "Femi",
+      "position": "MIDFIELDER",
+      "surname": "Azeez"
+    },
+    "472713": {
+      "given": "Aaron",
+      "position": "DEFENDER",
+      "surname": "Hickey"
+    },
+    "472739": {
+      "given": "Carl",
+      "position": "GOALKEEPER",
+      "surname": "Rushworth"
+    },
+    "472769": {
+      "given": "Nico",
+      "position": "DEFENDER",
+      "surname": "O'Reilly"
+    },
+    "473284": {
+      "given": "Konstantinos",
+      "position": "GOALKEEPER",
+      "surname": "Tzolakis"
+    },
+    "474120": {
+      "given": "Julio",
+      "position": "MIDFIELDER",
+      "surname": "Enciso"
+    },
+    "475168": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "João Pedro"
+    },
+    "477064": {
+      "given": "Rico",
+      "position": "DEFENDER",
+      "surname": "Lewis"
+    },
+    "477424": {
+      "given": "Joško",
+      "position": "DEFENDER",
+      "surname": "Gvardiol"
+    },
+    "477555": {
+      "given": "Oscar",
+      "position": "MIDFIELDER",
+      "surname": "Bobb"
+    },
+    "480455": {
+      "given": "Jarrad",
+      "position": "DEFENDER",
+      "surname": "Branthwaite"
+    },
+    "480457": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Rudoni"
+    },
+    "481283": {
+      "given": "James",
+      "position": "GOALKEEPER",
+      "surname": "Wright"
+    },
+    "481624": {
+      "given": "Jaden",
+      "position": "MIDFIELDER",
+      "surname": "Philogene"
+    },
+    "481655": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Zubimendi"
+    },
+    "482609": {
+      "given": "Malo",
+      "position": "DEFENDER",
+      "surname": "Gusto"
+    },
+    "482616": {
+      "given": "Bradley",
+      "position": "MIDFIELDER",
+      "surname": "Barcola"
+    },
+    "482973": {
+      "given": "Igor Jesus",
+      "position": "FORWARD",
+      "surname": "Maciel da Cruz"
+    },
+    "483067": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Silva"
+    },
+    "484420": {
+      "given": "Enzo",
+      "position": "MIDFIELDER",
+      "surname": "Le"
+    },
+    "485055": {
+      "given": "Antonín",
+      "position": "GOALKEEPER",
+      "surname": "Kinský"
+    },
+    "485337": {
+      "given": "Evann",
+      "position": "MIDFIELDER",
+      "surname": "Guessand"
+    },
+    "485711": {
+      "given": "Benjamin",
+      "position": "FORWARD",
+      "surname": "Sesko"
+    },
+    "486520": {
+      "given": "Ilia",
+      "position": "MIDFIELDER",
+      "surname": "Gruev"
+    },
+    "486672": {
+      "given": "Moisés",
+      "position": "MIDFIELDER",
+      "surname": "Caicedo"
+    },
+    "487053": {
+      "given": "Destiny",
+      "position": "DEFENDER",
+      "surname": "Udogie"
+    },
+    "487117": {
+      "given": "Evan",
+      "position": "FORWARD",
+      "surname": "Ferguson"
+    },
+    "487676": {
+      "given": "Trai",
+      "position": "DEFENDER",
+      "surname": "Hume"
+    },
+    "487838": {
+      "given": "Lewis",
+      "position": "DEFENDER",
+      "surname": "Hall"
+    },
+    "487992": {
+      "given": "Matteo",
+      "position": "DEFENDER",
+      "surname": "Ruggeri"
+    },
+    "488024": {
+      "given": "Yéremy",
+      "position": "MIDFIELDER",
+      "surname": "Pino Santos"
+    },
+    "489639": {
+      "given": "Bart",
+      "position": "GOALKEEPER",
+      "surname": "Verbruggen"
+    },
+    "489888": {
+      "given": "Amine",
+      "position": "MIDFIELDER",
+      "surname": "Adli"
+    },
+    "490094": {
+      "given": "Tim",
+      "position": "MIDFIELDER",
+      "surname": "Iroegbunam"
+    },
+    "490884": {
+      "given": "Mohamed-Ali",
+      "position": "MIDFIELDER",
+      "surname": "Cho"
+    },
+    "491279": {
+      "given": "Micky",
+      "position": "DEFENDER",
+      "surname": "van de Ven"
+    },
+    "491501": {
+      "given": "James",
+      "position": "MIDFIELDER",
+      "surname": "McConnell"
+    },
+    "492777": {
+      "given": "Conor",
+      "position": "DEFENDER",
+      "surname": "Bradley"
+    },
+    "493105": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Garnacho"
+    },
+    "493250": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Amad"
+    },
+    "493362": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Xavi"
+    },
+    "494521": {
+      "given": "Adrien",
+      "position": "DEFENDER",
+      "surname": "Truffert"
+    },
+    "494595": {
+      "given": "Florian",
+      "position": "MIDFIELDER",
+      "surname": "Wirtz"
+    },
+    "494928": {
+      "given": "Juanlu",
+      "position": "DEFENDER",
+      "surname": "Sánchez"
+    },
+    "496177": {
+      "given": "Jacob",
+      "position": "GOALKEEPER",
+      "surname": "Knightbridge"
+    },
+    "496181": {
+      "given": "Brooke",
+      "position": "DEFENDER",
+      "surname": "Norton-Cuffy"
+    },
+    "496208": {
+      "given": "Ben",
+      "position": "MIDFIELDER",
+      "surname": "Gannon-Doak"
+    },
+    "496221": {
+      "given": "Adam",
+      "position": "MIDFIELDER",
+      "surname": "Wharton"
+    },
+    "496661": {
+      "given": "Tyler",
+      "position": "MIDFIELDER",
+      "surname": "Dibling"
+    },
+    "498016": {
+      "given": "Robin",
+      "position": "GOALKEEPER",
+      "surname": "Roefs"
+    },
+    "498444": {
+      "given": "Pep",
+      "position": "DEFENDER",
+      "surname": "Chavarría"
+    },
+    "499169": {
+      "given": "Myles",
+      "position": "MIDFIELDER",
+      "surname": "Lewis-Skelly"
+    },
+    "499604": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Rayan"
+    },
+    "499716": {
+      "given": "James",
+      "position": "DEFENDER",
+      "surname": "Rowswell"
+    },
+    "499726": {
+      "given": "Callum",
+      "position": "MIDFIELDER",
+      "surname": "Olusesi"
+    },
+    "499857": {
+      "given": "Teddy",
+      "position": "GOALKEEPER",
+      "surname": "Sharman-Lowe"
+    },
+    "500033": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Ángel"
+    },
+    "500040": {
+      "given": "Cristhian",
+      "position": "DEFENDER",
+      "surname": "Mosquera"
+    },
+    "500058": {
+      "given": "Jayden",
+      "position": "FORWARD",
+      "surname": "Danns"
+    },
+    "500151": {
+      "given": "Nicolò",
+      "position": "DEFENDER",
+      "surname": "Savona"
+    },
+    "501390": {
+      "given": "Marcelino",
+      "position": "MIDFIELDER",
+      "surname": "Núñez"
+    },
+    "501459": {
+      "given": "Tatsuhiro",
+      "position": "MIDFIELDER",
+      "surname": "Sakamoto"
+    },
+    "501902": {
+      "given": "Charlie",
+      "position": "DEFENDER",
+      "surname": "Hughes"
+    },
+    "502500": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Thiago"
+    },
+    "502697": {
+      "given": "Carlos",
+      "position": "MIDFIELDER",
+      "surname": "Alcaraz"
+    },
+    "503037": {
+      "given": "Emmanuel",
+      "position": "FORWARD",
+      "surname": "Emegha"
+    },
+    "503139": {
+      "given": "Alex",
+      "position": "MIDFIELDER",
+      "surname": "Scott"
+    },
+    "507433": {
+      "given": "Hákon Rafn",
+      "position": "GOALKEEPER",
+      "surname": "Valdimarsson"
+    },
+    "508395": {
+      "given": "Yehor",
+      "position": "MIDFIELDER",
+      "surname": "Yarmoliuk"
+    },
+    "509416": {
+      "given": "Yasin",
+      "position": "MIDFIELDER",
+      "surname": "Ayari"
+    },
+    "510281": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Sávio"
+    },
+    "510663": {
+      "given": "Hugo",
+      "position": "FORWARD",
+      "surname": "Ekitiké"
+    },
+    "511499": {
+      "given": "Mathys",
+      "position": "MIDFIELDER",
+      "surname": "Tel"
+    },
+    "512123": {
+      "given": "Jaouen",
+      "position": "DEFENDER",
+      "surname": "Hadjam"
+    },
+    "512462": {
+      "given": "Jake",
+      "position": "DEFENDER",
+      "surname": "O'Brien"
+    },
+    "513086": {
+      "given": "Jannik",
+      "position": "DEFENDER",
+      "surname": "Schuster"
+    },
+    "513418": {
+      "given": "Kevin",
+      "position": "MIDFIELDER",
+      "surname": "Schade"
+    },
+    "513466": {
+      "given": "Merlin",
+      "position": "MIDFIELDER",
+      "surname": "Röhl"
+    },
+    "513545": {
+      "given": "Mamadou",
+      "position": "MIDFIELDER",
+      "surname": "Sangaré"
+    },
+    "514254": {
+      "given": "Diego",
+      "position": "MIDFIELDER",
+      "surname": "Gómez Amarilla"
+    },
+    "514356": {
+      "given": "Roméo",
+      "position": "MIDFIELDER",
+      "surname": "Lavia"
+    },
+    "514514": {
+      "given": "Lewis",
+      "position": "MIDFIELDER",
+      "surname": "Koumas"
+    },
+    "515046": {
+      "given": "Melker",
+      "position": "GOALKEEPER",
+      "surname": "Ellborg"
+    },
+    "515597": {
+      "given": "Lamare",
+      "position": "MIDFIELDER",
+      "surname": "Bogarde"
+    },
+    "515621": {
+      "given": "Chadi",
+      "position": "DEFENDER",
+      "surname": "Riad"
+    },
+    "516895": {
+      "given": "Kobbie",
+      "position": "MIDFIELDER",
+      "surname": "Mainoo"
+    },
+    "517052": {
+      "given": "Nicolas",
+      "position": "FORWARD",
+      "surname": "Jackson"
+    },
+    "519440": {
+      "given": "Wellity",
+      "position": "DEFENDER",
+      "surname": "Lucky"
+    },
+    "519913": {
+      "given": "Tyler",
+      "position": "MIDFIELDER",
+      "surname": "Fletcher"
+    },
+    "522047": {
+      "given": "Tarik",
+      "position": "DEFENDER",
+      "surname": "Muharemović"
+    },
+    "523700": {
+      "given": "Daniel",
+      "position": "FORWARD",
+      "surname": "Jebbison"
+    },
+    "531442": {
+      "given": "Abdul",
+      "position": "MIDFIELDER",
+      "surname": "Fatawu"
+    },
+    "532529": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Hinshelwood"
+    },
+    "532605": {
+      "given": "Andrey",
+      "position": "MIDFIELDER",
+      "surname": "Santos"
+    },
+    "533463": {
+      "given": "Dango",
+      "position": "MIDFIELDER",
+      "surname": "Ouattara"
+    },
+    "533646": {
+      "given": "Darío",
+      "position": "MIDFIELDER",
+      "surname": "Osorio"
+    },
+    "535301": {
+      "given": "Carlos",
+      "position": "MIDFIELDER",
+      "surname": "Baleba"
+    },
+    "536108": {
+      "given": "Luca",
+      "position": "GOALKEEPER",
+      "surname": "Gunter"
+    },
+    "536661": {
+      "given": "Nilson",
+      "position": "MIDFIELDER",
+      "surname": "Angulo"
+    },
+    "538007": {
+      "given": "Promise",
+      "position": "FORWARD",
+      "surname": "David"
+    },
+    "538207": {
+      "given": "William",
+      "position": "FORWARD",
+      "surname": "Osula"
+    },
+    "539142": {
+      "given": "Aurèle",
+      "position": "DEFENDER",
+      "surname": "Amenda"
+    },
+    "540324": {
+      "given": "Mohamed",
+      "position": "MIDFIELDER",
+      "surname": "Belloumi"
+    },
+    "543158": {
+      "given": "Valentín",
+      "position": "MIDFIELDER",
+      "surname": "Barco"
+    },
+    "543295": {
+      "given": "Antoni",
+      "position": "MIDFIELDER",
+      "surname": "Milambo"
+    },
+    "543968": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Emersonn"
+    },
+    "544877": {
+      "given": "Milos",
+      "position": "DEFENDER",
+      "surname": "Kerkez"
+    },
+    "547027": {
+      "given": "Habib",
+      "position": "MIDFIELDER",
+      "surname": "Diarra"
+    },
+    "547037": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Fletcher"
+    },
+    "547701": {
+      "given": "Archie",
+      "position": "MIDFIELDER",
+      "surname": "Gray"
+    },
+    "547719": {
+      "given": "Lewis",
+      "position": "MIDFIELDER",
+      "surname": "Miley"
+    },
+    "549912": {
+      "given": "Chemsdine",
+      "position": "MIDFIELDER",
+      "surname": "Talbi"
+    },
+    "549939": {
+      "given": "Mike",
+      "position": "GOALKEEPER",
+      "surname": "Penders"
+    },
+    "549940": {
+      "given": "Malick",
+      "position": "MIDFIELDER",
+      "surname": "Fofana"
+    },
+    "550090": {
+      "given": "Diego",
+      "position": "DEFENDER",
+      "surname": "Coppola"
+    },
+    "550615": {
+      "given": "Tyrique",
+      "position": "MIDFIELDER",
+      "surname": "George"
+    },
+    "550839": {
+      "given": "Wilson",
+      "position": "MIDFIELDER",
+      "surname": "Odobert"
+    },
+    "550864": {
+      "given": "Leny",
+      "position": "DEFENDER",
+      "surname": "Yoro"
+    },
+    "551050": {
+      "given": "Hugo",
+      "position": "MIDFIELDER",
+      "surname": "Larsson"
+    },
+    "551210": {
+      "given": "Jorrel",
+      "position": "DEFENDER",
+      "surname": "Hato"
+    },
+    "551226": {
+      "given": "Mateus",
+      "position": "MIDFIELDER",
+      "surname": "Fernandes"
+    },
+    "551466": {
+      "given": "",
+      "position": "FORWARD",
+      "surname": "Gonzalo"
+    },
+    "551499": {
+      "given": "Victor",
+      "position": "MIDFIELDER",
+      "surname": "Munoz"
+    },
+    "552946": {
+      "given": "Jens",
+      "position": "MIDFIELDER",
+      "surname": "Hjertø-Dahl"
+    },
+    "553783": {
+      "given": "Óscar",
+      "position": "MIDFIELDER",
+      "surname": "Zambrano"
+    },
+    "554054": {
+      "given": "Kaden",
+      "position": "DEFENDER",
+      "surname": "Braithwaite"
+    },
+    "554197": {
+      "given": "Chris",
+      "position": "MIDFIELDER",
+      "surname": "Rigg"
+    },
+    "554578": {
+      "given": "Ewen",
+      "position": "GOALKEEPER",
+      "surname": "Jaouen"
+    },
+    "556637": {
+      "given": "Nehemiah",
+      "position": "MIDFIELDER",
+      "surname": "Oriola"
+    },
+    "557012": {
+      "given": "Sindre",
+      "position": "FORWARD",
+      "surname": "Walle Egeli"
+    },
+    "559152": {
+      "given": "Zavier",
+      "position": "MIDFIELDER",
+      "surname": "Gozo"
+    },
+    "560262": {
+      "given": "Junior",
+      "position": "MIDFIELDER",
+      "surname": "Kroupi"
+    },
+    "560552": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Kevin"
+    },
+    "561245": {
+      "given": "Álvaro",
+      "position": "FORWARD",
+      "surname": "Rodríguez"
+    },
+    "565297": {
+      "given": "Mateo",
+      "position": "FORWARD",
+      "surname": "Joseph"
+    },
+    "565410": {
+      "given": "George",
+      "position": "GOALKEEPER",
+      "surname": "Pickford"
+    },
+    "566213": {
+      "given": "Stephen",
+      "position": "DEFENDER",
+      "surname": "Mfuni"
+    },
+    "567119": {
+      "given": "Shumaira",
+      "position": "FORWARD",
+      "surname": "Mheuka"
+    },
+    "568420": {
+      "given": "Ousmane",
+      "position": "DEFENDER",
+      "surname": "Diomande"
+    },
+    "569577": {
+      "given": "Triston",
+      "position": "DEFENDER",
+      "surname": "Rowe"
+    },
+    "570241": {
+      "given": "Kim",
+      "position": "DEFENDER",
+      "surname": "Ji-soo"
+    },
+    "570526": {
+      "given": "Lucas",
+      "position": "MIDFIELDER",
+      "surname": "Bergvall"
+    },
+    "570794": {
+      "given": "Anan",
+      "position": "DEFENDER",
+      "surname": "Khalaili"
+    },
+    "570929": {
+      "given": "Jack",
+      "position": "MIDFIELDER",
+      "surname": "Whittaker"
+    },
+    "571779": {
+      "given": "César",
+      "position": "MIDFIELDER",
+      "surname": "Palacios"
+    },
+    "572584": {
+      "given": "Abdoul",
+      "position": "DEFENDER",
+      "surname": "Ouattara"
+    },
+    "575458": {
+      "given": "Jair",
+      "position": "DEFENDER",
+      "surname": "Cunha"
+    },
+    "575476": {
+      "given": "",
+      "position": "DEFENDER",
+      "surname": "Murillo"
+    },
+    "575901": {
+      "given": "Julio",
+      "position": "DEFENDER",
+      "surname": "Soler"
+    },
+    "576620": {
+      "given": "Bendito",
+      "position": "MIDFIELDER",
+      "surname": "Mantato"
+    },
+    "576622": {
+      "given": "Daniel",
+      "position": "DEFENDER",
+      "surname": "Armer"
+    },
+    "576628": {
+      "given": "Shea",
+      "position": "MIDFIELDER",
+      "surname": "Lacey"
+    },
+    "577016": {
+      "given": "Josh",
+      "position": "DEFENDER",
+      "surname": "Acheampong"
+    },
+    "577285": {
+      "given": "George",
+      "position": "MIDFIELDER",
+      "surname": "Hemmings"
+    },
+    "577669": {
+      "given": "Noah",
+      "position": "MIDFIELDER",
+      "surname": "Sadiki"
+    },
+    "577725": {
+      "given": "Josh",
+      "position": "MIDFIELDER",
+      "surname": "King"
+    },
+    "577974": {
+      "given": "Harry",
+      "position": "DEFENDER",
+      "surname": "Amass"
+    },
+    "578153": {
+      "given": "Abdukodir",
+      "position": "DEFENDER",
+      "surname": "Khusanov"
+    },
+    "578512": {
+      "given": "Miodrag",
+      "position": "DEFENDER",
+      "surname": "Pivas"
+    },
+    "578589": {
+      "given": "Ben",
+      "position": "DEFENDER",
+      "surname": "Kindon"
+    },
+    "586309": {
+      "given": "Thierno",
+      "position": "FORWARD",
+      "surname": "Barry"
+    },
+    "587982": {
+      "given": "Jean-Mattéo",
+      "position": "MIDFIELDER",
+      "surname": "Bahoya"
+    },
+    "591386": {
+      "given": "Trey",
+      "position": "MIDFIELDER",
+      "surname": "Nyoni"
+    },
+    "592031": {
+      "given": "Yankuba",
+      "position": "MIDFIELDER",
+      "surname": "Minteh"
+    },
+    "592740": {
+      "given": "Alfie",
+      "position": "MIDFIELDER",
+      "surname": "Cresswell"
+    },
+    "592984": {
+      "given": "José María",
+      "position": "MIDFIELDER",
+      "surname": "Andrés"
+    },
+    "593117": {
+      "given": "Geovany",
+      "position": "MIDFIELDER",
+      "surname": "Quenda"
+    },
+    "593174": {
+      "given": "Kaye",
+      "position": "FORWARD",
+      "surname": "Furo"
+    },
+    "595085": {
+      "given": "Grady",
+      "position": "MIDFIELDER",
+      "surname": "McDonnell"
+    },
+    "595480": {
+      "given": "Floyd",
+      "position": "MIDFIELDER",
+      "surname": "Samba"
+    },
+    "596777": {
+      "given": "Patrick",
+      "position": "MIDFIELDER",
+      "surname": "Dorgu"
+    },
+    "597462": {
+      "given": "Lucas",
+      "position": "DEFENDER",
+      "surname": "Herrington"
+    },
+    "601767": {
+      "given": "Vakhtang",
+      "position": "FORWARD",
+      "surname": "Salia"
+    },
+    "604211": {
+      "given": "Tymur",
+      "position": "MIDFIELDER",
+      "surname": "Tutierov"
+    },
+    "605845": {
+      "given": "Dino",
+      "position": "GOALKEEPER",
+      "surname": "Kaiser"
+    },
+    "605972": {
+      "given": "Honest",
+      "position": "DEFENDER",
+      "surname": "Ahanor"
+    },
+    "606702": {
+      "given": "Jeremy",
+      "position": "DEFENDER",
+      "surname": "Jacquet"
+    },
+    "606713": {
+      "given": "Reece",
+      "position": "DEFENDER",
+      "surname": "Munro"
+    },
+    "606745": {
+      "given": "Ayden",
+      "position": "DEFENDER",
+      "surname": "Heaven"
+    },
+    "606930": {
+      "given": "Nobel",
+      "position": "DEFENDER",
+      "surname": "Mendy"
+    },
+    "607464": {
+      "given": "Michael",
+      "position": "DEFENDER",
+      "surname": "Kayode"
+    },
+    "608181": {
+      "given": "Stefanos",
+      "position": "FORWARD",
+      "surname": "Tzimas"
+    },
+    "608227": {
+      "given": "Elliot",
+      "position": "MIDFIELDER",
+      "surname": "Stroud"
+    },
+    "609873": {
+      "given": "Harrison",
+      "position": "MIDFIELDER",
+      "surname": "Armstrong"
+    },
+    "610799": {
+      "given": "Luka",
+      "position": "DEFENDER",
+      "surname": "Vušković"
+    },
+    "610820": {
+      "given": "Felix",
+      "position": "MIDFIELDER",
+      "surname": "Scott"
+    },
+    "611665": {
+      "given": "Bazoumana",
+      "position": "MIDFIELDER",
+      "surname": "Touré"
+    },
+    "611695": {
+      "given": "Malick",
+      "position": "MIDFIELDER",
+      "surname": "Yalcouyé"
+    },
+    "611917": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Williams-Barnett"
+    },
+    "611922": {
+      "given": "Rio",
+      "position": "MIDFIELDER",
+      "surname": "Ngumoha"
+    },
+    "612534": {
+      "given": "Benjamin",
+      "position": "DEFENDER",
+      "surname": "Fredrick"
+    },
+    "612855": {
+      "given": "Ibrahim",
+      "position": "MIDFIELDER",
+      "surname": "Osman"
+    },
+    "613221": {
+      "given": "Matias",
+      "position": "FORWARD",
+      "surname": "Fernandez-Pardo"
+    },
+    "613804": {
+      "given": "El Hadji Malick",
+      "position": "DEFENDER",
+      "surname": "Diouf"
+    },
+    "614071": {
+      "given": "Johan",
+      "position": "MIDFIELDER",
+      "surname": "Manzambi"
+    },
+    "614574": {
+      "given": "Alex",
+      "position": "MIDFIELDER",
+      "surname": "Tóth"
+    },
+    "616069": {
+      "given": "Macaulay",
+      "position": "MIDFIELDER",
+      "surname": "Zepa"
+    },
+    "616077": {
+      "given": "Max",
+      "position": "MIDFIELDER",
+      "surname": "Dowman"
+    },
+    "616109": {
+      "given": "Olutayo",
+      "position": "DEFENDER",
+      "surname": "Subuloye"
+    },
+    "616222": {
+      "given": "Vitor",
+      "position": "DEFENDER",
+      "surname": "Reis"
+    },
+    "616288": {
+      "given": "Ryan",
+      "position": "MIDFIELDER",
+      "surname": "McAidoo"
+    },
+    "620109": {
+      "given": "Marco",
+      "position": "DEFENDER",
+      "surname": "Palestra"
+    },
+    "620487": {
+      "given": "Veljko",
+      "position": "DEFENDER",
+      "surname": "Milosavljevic"
+    },
+    "622758": {
+      "given": "Aaron",
+      "position": "DEFENDER",
+      "surname": "Anselmino"
+    },
+    "624773": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Estêvão"
+    },
+    "624777": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Allan"
+    },
+    "626464": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Nunes"
+    },
+    "626751": {
+      "given": "Ilyas",
+      "position": "FORWARD",
+      "surname": "Ansah"
+    },
+    "627221": {
+      "given": "Sidiki",
+      "position": "FORWARD",
+      "surname": "Cherif"
+    },
+    "628799": {
+      "given": "Dan",
+      "position": "MIDFIELDER",
+      "surname": "Casey"
+    },
+    "629068": {
+      "given": "Braiden",
+      "position": "MIDFIELDER",
+      "surname": "Graham"
+    },
+    "629583": {
+      "given": "Tom",
+      "position": "MIDFIELDER",
+      "surname": "Proctor"
+    },
+    "630811": {
+      "given": "Chizaram",
+      "position": "FORWARD",
+      "surname": "Ezenwata"
+    },
+    "631000": {
+      "given": "Robinio",
+      "position": "FORWARD",
+      "surname": "Vaz"
+    },
+    "631786": {
+      "given": "Jonah",
+      "position": "FORWARD",
+      "surname": "Kusi-Asare"
+    },
+    "632460": {
+      "given": "Callum",
+      "position": "MIDFIELDER",
+      "surname": "Mills"
+    },
+    "632794": {
+      "given": "Aladji",
+      "position": "MIDFIELDER",
+      "surname": "Bamba"
+    },
+    "636846": {
+      "given": "Mahdi",
+      "position": "MIDFIELDER",
+      "surname": "Nicoll-Jazuli"
+    },
+    "636852": {
+      "given": "Sean",
+      "position": "MIDFIELDER",
+      "surname": "Steur"
+    },
+    "637238": {
+      "given": "Ayyoub",
+      "position": "MIDFIELDER",
+      "surname": "Bouaddi"
+    },
+    "638411": {
+      "given": "Dayann",
+      "position": "DEFENDER",
+      "surname": "Méthalie"
+    },
+    "638987": {
+      "given": "Ibrahim",
+      "position": "MIDFIELDER",
+      "surname": "Mbaye"
+    },
+    "640419": {
+      "given": "Jun'ai",
+      "position": "DEFENDER",
+      "surname": "Byfield"
+    },
+    "643426": {
+      "given": "Dean",
+      "position": "DEFENDER",
+      "surname": "Benamar"
+    },
+    "643970": {
+      "given": "Jayden",
+      "position": "DEFENDER",
+      "surname": "Lienou"
+    },
+    "645618": {
+      "given": "Bradley",
+      "position": "MIDFIELDER",
+      "surname": "Burrowes"
+    },
+    "647681": {
+      "given": "Giovanni",
+      "position": "DEFENDER",
+      "surname": "Leoni"
+    },
+    "647839": {
+      "given": "Christos",
+      "position": "MIDFIELDER",
+      "surname": "Mouzakitis"
+    },
+    "647850": {
+      "given": "Charalampos",
+      "position": "FORWARD",
+      "surname": "Kostoulas"
+    },
+    "651426": {
+      "given": "Jaydee",
+      "position": "DEFENDER",
+      "surname": "Canvot"
+    },
+    "653481": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Alysson"
+    },
+    "655585": {
+      "given": "Michael",
+      "position": "MIDFIELDER",
+      "surname": "Mills"
+    },
+    "661016": {
+      "given": "Younes",
+      "position": "MIDFIELDER",
+      "surname": "Ibrahim"
+    },
+    "661313": {
+      "given": "Juan",
+      "position": "FORWARD",
+      "surname": "Angulo"
+    },
+    "661800": {
+      "given": "Cathal",
+      "position": "DEFENDER",
+      "surname": "McCarthy"
+    },
+    "661888": {
+      "given": "Caleb",
+      "position": "MIDFIELDER",
+      "surname": "Yirenkyi"
+    },
+    "665243": {
+      "given": "Mason",
+      "position": "MIDFIELDER",
+      "surname": "Miley"
+    },
+    "666276": {
+      "given": "Reggie",
+      "position": "MIDFIELDER",
+      "surname": "Watson"
+    },
+    "669042": {
+      "given": "Ben",
+      "position": "DEFENDER",
+      "surname": "Robinson"
+    },
+    "671103": {
+      "given": "Modou Kéba",
+      "position": "DEFENDER",
+      "surname": "Cissé"
+    },
+    "671875": {
+      "given": "Kyran",
+      "position": "MIDFIELDER",
+      "surname": "Thompson"
+    },
+    "672492": {
+      "given": "Joél",
+      "position": "MIDFIELDER",
+      "surname": "Drakes-Thomas"
+    },
+    "677945": {
+      "given": "Will",
+      "position": "FORWARD",
+      "surname": "Wright"
+    },
+    "684268": {
+      "given": "George",
+      "position": "MIDFIELDER",
+      "surname": "Shepherd"
+    },
+    "690838": {
+      "given": "Brian",
+      "position": "FORWARD",
+      "surname": "Madjo"
+    },
+    "696104": {
+      "given": "Jules",
+      "position": "MIDFIELDER",
+      "surname": "Ahoka"
+    },
+    "697694": {
+      "given": "Lucca",
+      "position": "GOALKEEPER",
+      "surname": "Benetton"
+    },
+    "699989": {
+      "given": "",
+      "position": "MIDFIELDER",
+      "surname": "Jocelin.T"
+    },
+    "700308": {
+      "given": "Zadok",
+      "position": "MIDFIELDER",
+      "surname": "Yohanna"
+    },
+    "718875": {
+      "given": "Talla",
+      "position": "DEFENDER",
+      "surname": "Ndiaye"
+    },
+    "749271": {
+      "given": "Afner",
+      "position": "FORWARD",
+      "surname": "Bernardinho Cá"
+    }
+  },
+  "season": "2026"
+}

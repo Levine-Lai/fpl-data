@@ -74,6 +74,37 @@
   mask-image: linear-gradient(#000 75%, transparent 90%);
   filter: drop-shadow(0 1cqw 2cqw #3b1e0c80);
 }
+.workbench-template .workbench-picture {
+  background: url('./media/portrait-refractor.webp') center / cover no-repeat;
+}
+.workbench-template .workbench-shade {
+  background: linear-gradient(#10071b45, transparent 18% 52%, #170c2933 61%, #160d27f5 82%, var(--face-base) 90%);
+}
+.workbench-template .workbench-picture img {
+  inset: 14% -5% auto;
+  width: 110%;
+  height: auto;
+  transform: none;
+  filter: drop-shadow(0 0 2cqw #18072599);
+  mask-image: linear-gradient(#000 56%, transparent 74%);
+}
+.workbench-template .workbench-picture img.square-portrait { mask-image: linear-gradient(#000 68%, transparent 94%); }
+.workbench-template .crest {
+  position: absolute;
+  inset: 40% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 46cqw;
+  height: 46cqw;
+  font-size: 15cqw;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #fff, #d6f6ff 23%, #e0cffe 42%, white 58%, #c5d4fd 80%, #ffe2f3);
+  box-shadow: 0 0 0 .6cqw #321c45, 0 0 0 1cqw #f7ecff;
+  filter: drop-shadow(0 1cqw 3cqw #10071b);
+}
+.workbench-template img + .crest { display: none; }
+.workbench-template .crest-art { inset: 12%; background-image: url('./media/club-crests.webp'); background-repeat: no-repeat; }
+.workbench-template .crest-short { color: var(--face-base); }
+.workbench-template .crest-packed .crest-short { visibility: hidden; }
 .workbench-shade { background: linear-gradient(180deg, #10071b73, transparent 21% 54%, #170f2822 63%, var(--face-base) 93%); }
 .workbench-gold .workbench-shade { background: linear-gradient(180deg, #23190660, transparent 24% 62%, #4c2b162c 71%, #25180ae7 98%); }
 .workbench-brand {

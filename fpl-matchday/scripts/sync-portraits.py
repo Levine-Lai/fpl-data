@@ -93,6 +93,30 @@ def sync_foil_portraits(codes):
     index.write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
 
 
+def sync_card_labels(bootstrap, season, codes):
+    positions = {t['id']: t['singular_name'].upper() for t in bootstrap['element_types']}
+    players = {}
+    for player in bootstrap['elements']:
+        if player['code'] not in codes:
+            continue
+        given, surname = player['first_name'].strip(), player['second_name'].strip()
+        display = player['web_name'].strip()
+        if display.startswith(given + ' '):
+            surname = display[len(given) + 1:]
+        elif display in given.split() or len(given) > 16:
+            given, surname = '', display
+        elif display.startswith(given[:1] + '.') and len(surname.split()) > 1:
+            surname = surname.split()[0]
+        elif len(surname) > 15:
+            given, surname = '', display
+        elif display in surname.split():
+            surname = display
+        players[player['code']] = dict(given=given, surname=surname, position=positions[player['element_type']])
+    index = ROOT / 'src' / 'card-portrait-labels.json'
+    index.write_text(json.dumps(dict(season=season, players=players), ensure_ascii=False,
+                                sort_keys=True, indent=2) + '\n', encoding='utf-8')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--resume', action='store_true', help='Reuse files already downloaded during an interrupted refresh')
@@ -122,6 +146,7 @@ def main():
                 missing.append(code)
     if not assets:
         raise RuntimeError('No transparent official photos were found')
+    sync_card_labels(bootstrap, season, set(codes))
     if args.hd:
         (ROOT / 'src' / 'portrait-hd-index.json').write_text(json.dumps({
             'season': season, 'assets': assets,

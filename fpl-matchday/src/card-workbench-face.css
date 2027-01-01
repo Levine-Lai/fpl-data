@@ -10,16 +10,6 @@
   font-family: Montserrat, sans-serif;
 }
 .workbench-standard img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.workbench-gold {
-  --face-base: #211208;
-  --face-detail: #ffe999;
-  --face-line: #ffe38c9e;
-  --face-edge: linear-gradient(142deg, #fff7c0, #eab520 20%, #ffe36b 37%, #fffaac 51%, #d7a016 70%, #ffef84);
-  background:
-    repeating-linear-gradient(148deg, #fff0bd27 0 1px, transparent 1px 6px),
-    linear-gradient(148deg, transparent 20%, #91621a 31%, #f8ce62 39%, #fff2bb 44%, #e1a93b 49%, #664019 58%, transparent 64%),
-    radial-gradient(ellipse at 62% 42%, #8b6218, #3c260d 69%, #211208);
-}
 .workbench-special {
   --face-base: #160d27;
   --face-detail: #e5d6f6;
@@ -66,14 +56,6 @@
     linear-gradient(180deg, transparent, #000 var(--art-fade-top), #000 calc(100% - var(--art-fade-bottom)), transparent);
   mask-composite: intersect;
 }
-.workbench-gold .workbench-picture img {
-  inset: 7% 0 auto;
-  height: calc(var(--art-height, 100%) * .87);
-  object-fit: contain;
-  object-position: 50% 33%;
-  mask-image: linear-gradient(#000 75%, transparent 90%);
-  filter: drop-shadow(0 1cqw 2cqw #3b1e0c80);
-}
 .workbench-template .workbench-picture {
   background: url('./media/portrait-refractor.webp') center / cover no-repeat;
 }
@@ -89,24 +71,56 @@
   mask-image: linear-gradient(#000 56%, transparent 74%);
 }
 .workbench-template .workbench-picture img.square-portrait { mask-image: linear-gradient(#000 68%, transparent 94%); }
-.workbench-template .crest {
-  position: absolute;
-  inset: 40% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: 46cqw;
-  height: 46cqw;
-  font-size: 15cqw;
-  border-radius: 50%;
-  background: linear-gradient(130deg, #fff, #d6f6ff 23%, #e0cffe 42%, white 58%, #c5d4fd 80%, #ffe2f3);
-  box-shadow: 0 0 0 .6cqw #321c45, 0 0 0 1cqw #f7ecff;
-  filter: drop-shadow(0 1cqw 3cqw #10071b);
+.workbench-standard.workbench-template {
+  --face-base: #120a1f;
+  --face-line: #ffbad781;
+  --face-detail: #ffbad7;
 }
-.workbench-template img + .crest { display: none; }
-.workbench-template .crest-art { inset: 12%; background-image: url('./media/club-crests.webp'); background-repeat: no-repeat; }
-.workbench-template .crest-short { color: var(--face-base); }
-.workbench-template .crest-packed .crest-short { visibility: hidden; }
+.workbench-standard.workbench-template .workbench-picture {
+  background-image: url('./media/foil-background.svg');
+}
+.workbench-standard.workbench-template .workbench-shade { inset: .65%; border-radius: 4.5%; }
+.workbench-standard.workbench-template .workbench-wordmark { inset: auto 6% 5.5%; }
+.workbench-standard.workbench-template .workbench-given {
+  font-size: 4.6cqw;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.workbench-standard.workbench-template .workbench-surname { font-size: min(12cqw, var(--surname-size)); font-weight: 900; }
+.workbench-standard.workbench-template .workbench-meta { color: inherit; font-size: 3cqw; }
+.workbench-template [data-framing="square"] img,
+.workbench-template [data-framing="tall"] img {
+  mask-image: linear-gradient(#000 64cqw, transparent 91cqw);
+}
+.workbench-template [data-framing="tall"] img { top: 12%; filter: brightness(1.1) drop-shadow(0 0 2cqw #18072599); }
+.workbench-template [data-framing="head"] img,
+.workbench-template [data-framing="photo"] img,
+.workbench-template .portrait-crop {
+  position: absolute;
+  overflow: hidden;
+  inset: 15% 14% auto;
+  width: 72%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f6eeff, #b591fb 62%, #7c54b7);
+  box-shadow: 0 0 0 .7cqw #180a2a, 0 0 0 1.15cqw #f0e3ff;
+  mask-image: none;
+}
+.workbench-template [data-framing="head"] img {
+  padding-top: 2cqw;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+/* Frame the player on the right of the 4:3 signing photo. */
+.workbench-template .portrait-crop img {
+  width: 459.77%;
+  inset: -75.86% auto auto -313.79%;
+  filter: none;
+  mask-image: none;
+}
 .workbench-shade { background: linear-gradient(180deg, #10071b73, transparent 21% 54%, #170f2822 63%, var(--face-base) 93%); }
-.workbench-gold .workbench-shade { background: linear-gradient(180deg, #23190660, transparent 24% 62%, #4c2b162c 71%, #25180ae7 98%); }
 .workbench-brand {
   position: absolute;
   z-index: 3;
@@ -125,11 +139,5 @@
 .workbench-wordmark { position: absolute; z-index: 3; inset: auto 7.2% 7.3%; }
 .workbench-given { display: block; color: var(--face-detail); font-size: 3.6cqw; font-weight: 730; line-height: 1.55; letter-spacing: .21em; text-transform: uppercase; }
 .workbench-surname { display: block; width: fit-content; font-size: var(--surname-size, 15cqw); font-weight: 780; line-height: 1.02; letter-spacing: -.035em; white-space: nowrap; }
-.workbench-gold .workbench-surname {
-  color: transparent;
-  background: linear-gradient(178deg, #fff9be 5%, #ffe16a 32%, #fff9b0 47%, #ffd94a 54%, #ffca29 75%, #ffe880 100%);
-  background-clip: text;
-  filter: drop-shadow(0 1px 0 #815200) drop-shadow(0 0 .13em #ffd13f73);
-}
 .workbench-special .workbench-surname { color: #f0e3ff; font-style: italic; font-weight: 820; text-transform: uppercase; text-shadow: .045em .055em 0 #503895, -.028em 0 0 #a8f1f5; }
 .workbench-meta { display: flex; justify-content: space-between; gap: 1.5cqw; padding-top: 2.2cqw; margin-top: 3.3cqw; border-top: 1px solid var(--face-line); color: var(--face-detail); font-size: 2.5cqw; font-weight: 680; letter-spacing: .1em; white-space: nowrap; }

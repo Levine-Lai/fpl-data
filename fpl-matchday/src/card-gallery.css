@@ -42,7 +42,7 @@
 .gallery-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr)); gap: var(--space-md); }
 .gallery-player { min-width: 0; padding: var(--space-md); scroll-margin-top: var(--space-lg); }
 .gallery-player h3 { margin-bottom: var(--space-sm); overflow-wrap: anywhere; }
-.gallery-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.gallery-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .gallery-slot { min-width: 0; }
 #versions .gallery-players { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 #versions .gallery-player { display: flex; flex-direction: column; }
@@ -60,7 +60,6 @@
 .gallery-status[data-status="approved"] { color: var(--color-mint); }
 .gallery-card { display: block; width: 100%; padding: 0; background: none; border-radius: 5%; text-align: start; }
 .gallery-card:hover { outline: 2px solid var(--gallery-accent); outline-offset: 2px; }
-.gallery-empty { aspect-ratio: 5/7; border: 1px dashed var(--gallery-line); border-radius: 5%; background: var(--gallery-paper); }
 .gallery-no-results { padding: var(--space-lg); color: var(--gallery-muted); }
 .gallery-preview { width: min(calc(100% - 1.5rem), 48rem); max-height: 94dvh; padding: var(--space-md); border: 1px solid var(--gallery-line); border-radius: var(--radius-lg); background: var(--gallery-paper); color: var(--gallery-ink); }
 .gallery-preview::backdrop { background: rgb(14 7 24 / .85); }
@@ -91,9 +90,6 @@
 @media (max-width: 640px) {
   .gallery-heading h1 { font-size: var(--text-title); }
   #versions .gallery-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
-  #versions .gallery-slot-label > :only-child { margin-block-end: 0; }
-  .gallery-slot-label { display: grid; text-align: center; }
-  .gallery-slot-label > :only-child { margin-block-end: 1.5em; }
   .gallery-player { padding: var(--space-sm); }
   .gallery-slots { gap: var(--space-xs); }
   .gallery-preview-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }

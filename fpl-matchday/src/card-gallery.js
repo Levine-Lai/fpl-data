@@ -4,6 +4,7 @@ import alternates from './card-versions.json';
 import portraitLabels from './card-portrait-labels.json';
 import portraits from './portrait-index.json';
 import portraitsHd from './portrait-hd-index.json';
+import extraPortraits from './card-extra-portraits.json';
 import { reviewFor, reviewStatus, selectedVersion, updateReview } from './card-reviews.js';
 import crestIndex from './media/club-crests.json';
 import logo from './media/chosen-1-header-logo.png';
@@ -20,8 +21,9 @@ const localNames = new Map([
 const anchors = new Map([[3, 'arsenal'], [7, 'aston-villa'], [43, 'man-city']]);
 const apiBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
 let teams = [];
-const labels = { standard: '普通', gold: '黄金', special: '特殊闪卡' };
-const states = { missing: '未制作', template: '模板', review: '待审', revise: '需调整', approved: '已定稿' };
+const labels = { standard: '普通', special: '特殊闪卡' };
+const states = { template: '模板', review: '待审', revise: '需调整', approved: '已定稿' };
+const silhouette = `../portraits/${portraits.season}/${portraits.placeholder}`;
 const controls = ['x', 'y', 'scale', 'height'];
 const storageKey = 'chosen-1-card-workbench-v1';
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -39,12 +41,14 @@ function portraitTemplate(season, player) {
       sources.push(`../${directory}/${season}/${index.assets[code]}`);
     }
   }
+  const extra = !sources.length && season === extraPortraits.season && extraPortraits.players[code];
+  if (extra) sources.push(`../portraits-extra/${season}/${extra.file}`);
   // New arrivals can appear in the live roster before the next portrait sync.
   if (!sources.length && !info && Number.isInteger(code) && code > 0) {
     sources.push(`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`);
   }
   return { given: info?.given ?? '', surname: info?.surname || player.name,
-    position: info?.position ?? '', sources };
+    position: info?.position ?? '', sources, framing: extra?.style };
 }
 
 async function sharpenPortrait(image, code) {
@@ -74,7 +78,7 @@ function workbenchTeams({ season, teams, players }) {
           const art = cardArt?.[player.code];
           return { ...player, id: art?.asset ?? `player-${team.code}-${player.code}`,
             name: art?.name ?? player.name, standard: standardCodes.has(player.code), art,
-            template: art?.special || art?.asset ? null : portraitTemplate(season, player) };
+            portrait: portraitTemplate(season, player), illustrated: Boolean(art?.special || art?.asset) };
         }),
     };
   });
@@ -104,16 +108,15 @@ function cardFor(team, player, tier, previewFile) {
   if (team === collection) team = teams.find(club => club.id === player.team);
   const { art } = player;
   if (tier === 'standard') {
-    if (!art?.standard && !player.standard) return null;
+    if (!art?.standard && !player.standard) return { player, team, tier, template: player.portrait };
     const full = art?.standard ? `./layers/${art.standard}` : `../album/2026/${player.code}.webp`;
     return { player, team, tier, full, thumb: full };
   }
-  if (tier === 'special' && player.template) return { player, team, tier, template: player.template };
-  const primary = tier === 'gold' ? art?.gold : art?.special ?? (art?.asset && `${art.asset}.webp`);
-  if (!primary) return null;
+  if (!player.illustrated) return { player, team, tier, template: player.portrait };
+  const primary = art.special ?? `${art.asset}.webp`;
   const key = `${team.code}/${player.code}/${tier}`;
-  const older = tier === 'special' ? alternates[player.code] ?? [] : [];
-  const versions = [...older, { file: primary, placement: art[`${tier}Placement`] }];
+  const older = alternates[player.code] ?? [];
+  const versions = [...older, { file: primary, placement: art.specialPlacement }];
   const review = reviewFor(reviews[key], versions);
   const version = selectedVersion(versions, review, previewFile);
   const filename = version.file;
@@ -126,7 +129,6 @@ function cardFor(team, player, tier, previewFile) {
 }
 
 function statusFor(card) {
-  if (!card) return 'missing';
   if (card.template) return 'template';
   return card.review ? reviewStatus(card.review, card.file) : 'review';
 }
@@ -161,24 +163,26 @@ function setLayer(cardFace, values) {
 
 function face(card, full = false) {
   const { template } = card;
-  const source = template ? template.sources[0] : full ? card.full : card.thumb;
+  const source = template ? template.sources[0] ?? silhouette : full ? card.full : card.thumb;
   const fallback = template?.sources[1] ? ` data-fallback="${escape(template.sources[1])}"` : '';
   const img = source ? `<img src="${escape(source)}" alt="" decoding="async"${fallback}${full ? '' : ' loading="lazy"'}>` : '';
-  if (card.tier === 'standard') return `<div class="workbench-face workbench-standard">${img}</div>`;
+  if (card.tier === 'standard' && !template) return `<div class="workbench-face workbench-standard">${img}</div>`;
   const { name, art } = card.player;
   const firstSpace = name.indexOf(' ');
   const given = template?.given ?? (firstSpace < 0 ? '' : name.slice(0, firstSpace));
   const surname = template?.surname ?? (firstSpace < 0 ? name : name.slice(firstSpace + 1));
   const fit = Math.min(15, (template ? 105 : 112) / Math.max(surname.length, 1));
-  const bleed = card.tier === 'special' && !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
+  const bleed = !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
+  const framing = template?.framing ? ` data-framing="${template.framing}"` : '';
+  const picture = template?.framing === 'group' ? `<div class="portrait-crop">${img}</div>` : img;
   return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
-    <div class="workbench-picture"${bleed}>${img}${template ? crest(card.team) : ''}</div>
+    <div class="workbench-picture"${bleed}${framing}>${picture}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
       <span class="workbench-given">${escape(given)}</span>
       <strong class="workbench-surname">${escape(surname)}</strong>
-      <div class="workbench-meta"><span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art.position)}</span></div>
+      <div class="workbench-meta"><span>${escape(card.team.name)}</span><span>${escape(template?.position ?? art?.position)}</span></div>
     </div>
   </div>`;
 }
@@ -195,11 +199,10 @@ function pager(card) {
 function slot(team, player, tier) {
   const card = cardFor(team, player, tier);
   const status = statusFor(card);
-  const suffix = tier === 'standard' && card ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
+  const suffix = tier === 'standard' ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
   return `<div class="gallery-slot">
     <div class="gallery-slot-label"><span>${escape(team === collection ? card.team.label : labels[tier])}</span>${suffix}</div>
-    ${card ? `<button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${card.versions ? '编辑' : '查看'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>`
-      : '<div class="gallery-empty" aria-hidden="true"></div>'}
+    <button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${card.versions ? '编辑' : '查看'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>
     ${card?.versions?.length > 1 ? pager(card) : ''}
   </div>`;
 }
@@ -229,7 +232,7 @@ function renderNavigation() {
   collectionLink.textContent = `多版本 ${collection.players.length}`;
   updateExport();
   navigation.innerHTML = teams.map(team => {
-    const count = team.players.filter(player => !player.template).length;
+    const count = team.players.filter(player => player.illustrated).length;
     return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)} · 手绘 ${count}/${team.players.length}" aria-label="${escape(team.label)}，手绘闪卡 ${count}/${team.players.length}">
       ${crest(team)}<span class="album-club-name">${escape(team.label)}</span><small>${count}/${team.players.length}</small>
     </a>`;
@@ -239,7 +242,7 @@ function renderNavigation() {
 function renderTeam() {
   const team = currentTeam;
   const comparing = team === collection;
-  const completed = team.players.filter(player => !player.template).length;
+  const completed = team.players.filter(player => player.illustrated).length;
   const players = team.players.filter(player => filter === 'all' || statusFor(cardFor(team, player, 'special')) === filter);
   catalog.innerHTML = `<section class="gallery-team" id="${team.anchor}" aria-labelledby="team-heading">
     <div class="gallery-team-heading">
@@ -249,7 +252,7 @@ function renderTeam() {
         <span class="sr-only">按特殊闪卡状态筛选</span>
         <select aria-label="按特殊闪卡状态筛选">
           <option value="all">全部球员</option>
-          ${Object.entries(states).filter(([value]) => value !== 'missing' && (!comparing || value !== 'template')).map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
+          ${Object.entries(states).filter(([value]) => !comparing || value !== 'template').map(([value, text]) => `<option value="${value}"${filter === value ? ' selected' : ''}>${text}</option>`).join('')}
         </select>
       </label>
     </div>
@@ -301,12 +304,15 @@ async function loadRoster() {
   selectTeamFromHash(true);
 }
 
-// A missing portrait must never blank the card. Keep the club crest as the last fallback.
+// A new arrival or a failed download can still use the league's neutral silhouette.
 for (const area of [catalog, previewArt]) {
   area.addEventListener('error', ({ target }) => {
     if (!target.matches('.workbench-template .workbench-picture img')) return;
-    const fallback = target.dataset.fallback;
-    if (!fallback) return target.remove();
+    if (target.getAttribute('src') === silhouette) return target.remove();
+    const fallback = target.dataset.fallback || silhouette;
+    const picture = target.closest('.workbench-picture');
+    delete picture.dataset.framing;
+    if (target.parentElement !== picture) picture.replaceChildren(target);
     delete target.dataset.fallback;
     target.src = fallback;
   }, true);
@@ -337,7 +343,8 @@ function previewValues(values) {
 }
 
 function updateExport() {
-  exportButton.hidden = !Object.values(reviews).some(entry => entry?.final || entry?.status === 'approved');
+  exportButton.hidden = !Object.entries(reviews).some(([key, entry]) =>
+    key.endsWith('/special') && (entry?.final || entry?.status === 'approved'));
 }
 
 window.addEventListener('storage', event => {
@@ -352,12 +359,10 @@ exportButton.addEventListener('click', () => {
   const cards = [];
   for (const team of teams) {
     for (const player of team.players) {
-      for (const tier of ['special', 'gold']) {
-        const card = cardFor(team, player, tier);
-        if (statusFor(card) !== 'approved') continue;
-        cards.push({ team: team.code, player: player.code, name: player.name, tier,
-          file: card.file, placement: placement(card) });
-      }
+      const card = cardFor(team, player, 'special');
+      if (statusFor(card) !== 'approved') continue;
+      cards.push({ team: team.code, player: player.code, name: player.name, tier: card.tier,
+        file: card.file, placement: placement(card) });
     }
   }
   const file = new Blob([JSON.stringify({ season: 2026, cards }, null, 2)], { type: 'application/json' });
@@ -414,7 +419,7 @@ function showVersion(card) {
   previewArt.innerHTML = face(card, true);
   if (card.template) {
     const portrait = previewArt.querySelector('.workbench-picture img');
-    if (portrait) sharpenPortrait(portrait, card.player.code);
+    if (portrait && !card.template.framing && card.template.sources.length) sharpenPortrait(portrait, card.player.code);
   } else {
     const image = previewArt.querySelector('img');
     image.addEventListener('error', () => {

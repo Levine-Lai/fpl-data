@@ -160,5 +160,26 @@
   ],
   "466525": [
     {"file": "leeds-anton-stach-466525-8a3d9ce8db7b.webp", "legacy": true}
+  ],
+  "232928": [
+    {"file": "everton-james-garner.webp", "legacy": true}
+  ],
+  "496661": [
+    {"file": "everton-tyler-dibling.webp", "legacy": true, "placement": {"y": -7, "scale": 88}}
+  ],
+  "121709": [
+    {"file": "palace-walter-benitez.webp", "legacy": true}
+  ],
+  "244723": [
+    {"file": "palace-tyrick-mitchell.webp", "legacy": true, "placement": {"x": -1, "y": -10, "scale": 84}}
+  ],
+  "450063": [
+    {"file": "palace-quinten-timber.webp", "legacy": true}
+  ],
+  "488024": [
+    {"file": "palace-yeremy-pino.webp", "legacy": true}
+  ],
+  "577725": [
+    {"file": "fulham-josh-king.webp", "legacy": true}
   ]
 }

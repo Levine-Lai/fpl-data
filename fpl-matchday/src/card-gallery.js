@@ -4,7 +4,9 @@ import alternates from './card-versions.json';
 import portraitLabels from './card-portrait-labels.json';
 import portraits from './portrait-index.json';
 import portraitsHd from './portrait-hd-index.json';
+import cardPortraits from './card-portrait-index.json';
 import extraPortraits from './card-extra-portraits.json';
+import portraitClips from './media/card-portrait-clips.svg?raw';
 import { reviewFor, reviewStatus, selectedVersion, updateReview } from './card-reviews.js';
 import crestIndex from './media/club-crests.json';
 import logo from './media/chosen-1-header-logo.png';
@@ -36,6 +38,8 @@ function portraitTemplate(season, player) {
   const code = player.code;
   const info = String(season) === portraitLabels.season && portraitLabels.players[code];
   const sources = [];
+  const full = season === cardPortraits.season && cardPortraits.assets[code];
+  if (full) sources.push(`../portraits-extra/${season}/${full}`);
   for (const [index, directory] of [[portraitsHd, 'portraits-hd'], [portraits, 'portraits']]) {
     if (String(season) === index.season && index.assets[code]) {
       sources.push(`../${directory}/${season}/${index.assets[code]}`);
@@ -48,19 +52,23 @@ function portraitTemplate(season, player) {
     sources.push(`https://resources.premierleague.com/premierleague25/photos/players/110x140/${code}.png`);
   }
   return { given: info?.given ?? '', surname: info?.surname || player.name,
-    position: info?.position ?? '', sources, framing: extra?.style };
+    position: info?.position ?? '', sources, framing: full ? 'square' : extra?.style, extra };
 }
 
-async function sharpenPortrait(image, code) {
-  // Keep the local cutout visible while the larger official portrait loads.
-  const large = new Image();
-  large.alt = '';
-  large.className = 'square-portrait';
-  large.src = `https://resources.premierleague.com/premierleague25/photos/players/500x500/${code}.png`;
-  try {
-    await large.decode();
-    if (image.isConnected && large.naturalWidth === 500 && large.naturalHeight === 500) image.replaceWith(large);
-  } catch { /* The local portrait is already in place. */ }
+// The head-only photos share a club kit layer. The polygon follows its neckline
+// in the 250 × 250 reference grid, keeping only fabric below the collar.
+function kitLayer(extra) {
+  if (!extra?.shirt) return '';
+  const { file, x, y, points } = extraPortraits.shirts[extra.shirt];
+  const collar = [];
+  const percent = n => `${n / 2.5}%`;
+  for (let i = 0; i < points.length; i += 2) collar.push(`${percent(points[i])} ${percent(points[i + 1])}`);
+  const style = [
+    `--kit:url('../portraits-extra/${extraPortraits.season}/${file}')`,
+    `--neck:${extra.tone}`, `--x:${percent(x)}`, `--y:${percent(y)}`,
+    `--collar:polygon(0 0,${collar.join(',')},100% 0,100% 100%,0 100%)`,
+  ].join(';');
+  return `<div class="portrait-kit" style="${style}"></div>`;
 }
 
 function workbenchTeams({ season, teams, players }) {
@@ -174,9 +182,9 @@ function face(card, full = false) {
   const fit = Math.min(15, (template ? 105 : 112) / Math.max(surname.length, 1));
   const bleed = !template ? ` style="--art-bleed:url('${escape(new URL(source, document.baseURI).href)}')"` : '';
   const framing = template?.framing ? ` data-framing="${template.framing}"` : '';
-  const picture = template?.framing === 'group' ? `<div class="portrait-crop">${img}</div>` : img;
+  const clip = ['photo', 'group'].includes(template?.framing) ? ` style="--cutout:url(#portrait-${card.player.code})"` : '';
   return `<div class="workbench-face workbench-${card.tier}${template ? ' workbench-template' : ''}${art?.brand === 'compact' ? ' workbench-compact-brand' : ''}" style="--surname-size:${fit}cqw">
-    <div class="workbench-picture"${bleed}${framing}>${picture}</div>
+    <div class="workbench-picture"${bleed}${framing}${clip}>${kitLayer(template?.extra)}${img}</div>
     <div class="workbench-shade"></div>
     <div class="workbench-brand"><img src="${logo}" alt="" width="40" height="40"><span>Chosen 1</span></div>
     <div class="workbench-wordmark">
@@ -312,11 +320,12 @@ for (const area of [catalog, previewArt]) {
     const fallback = target.dataset.fallback || silhouette;
     const picture = target.closest('.workbench-picture');
     delete picture.dataset.framing;
-    if (target.parentElement !== picture) picture.replaceChildren(target);
+    picture.querySelector('.portrait-kit')?.remove();
     delete target.dataset.fallback;
     target.src = fallback;
   }, true);
 }
+document.body.insertAdjacentHTML('beforeend', portraitClips);
 loadRoster();
 window.addEventListener('hashchange', () => selectTeamFromHash(true));
 navigation.addEventListener('click', event => {
@@ -417,10 +426,7 @@ function saveReview(values, status) {
 function showVersion(card) {
   active = card;
   previewArt.innerHTML = face(card, true);
-  if (card.template) {
-    const portrait = previewArt.querySelector('.workbench-picture img');
-    if (portrait && !card.template.framing && card.template.sources.length) sharpenPortrait(portrait, card.player.code);
-  } else {
+  if (!card.template) {
     const image = previewArt.querySelector('img');
     image.addEventListener('error', () => {
       if (image.isConnected) previewArt.textContent = '暂时无法载入图片';

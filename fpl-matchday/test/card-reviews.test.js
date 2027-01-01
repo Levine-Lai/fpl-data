@@ -5,6 +5,22 @@ import { reviewFor, reviewStatus, selectedVersion, updateReview } from '../src/c
 
 const versions = [{ file: 'one.webp' }, { file: 'two.webp', legacy: true }, { file: 'new.webp' }];
 
+test('workbench portraits have local artwork and any required kit or cutout', () => {
+  const read = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
+  const full = JSON.parse(read('card-portrait-index.json'));
+  const extra = JSON.parse(read('card-extra-portraits.json'));
+  const clips = read('media/card-portrait-clips.svg');
+  const folder = new URL(`../public/portraits-extra/${extra.season}/`, import.meta.url);
+  const check = file => assert(existsSync(new URL(file, folder)), 'Missing card image ' + file);
+  assert.equal(full.season, extra.season);
+  for (const file of Object.values(full.assets)) check(file);
+  for (const [code, photo] of Object.entries(extra.players)) {
+    check(photo.file);
+    if (photo.style === 'head') check(extra.shirts[photo.shirt].file);
+    if (['group', 'photo'].includes(photo.style)) assert(clips.includes(`id="portrait-${code}"`));
+  }
+});
+
 test('legacy reviews and adjustments stay attached to the art the reviewer actually saw', () => {
   const reviewed = reviewFor({ x: -2, status: 'approved' }, versions);
   assert.equal(selectedVersion(versions, reviewed).file, 'two.webp');

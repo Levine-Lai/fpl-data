@@ -70,7 +70,6 @@
   filter: drop-shadow(0 0 2cqw #18072599);
   mask-image: linear-gradient(#000 56%, transparent 74%);
 }
-.workbench-template .workbench-picture img.square-portrait { mask-image: linear-gradient(#000 68%, transparent 94%); }
 .workbench-standard.workbench-template {
   --face-base: #120a1f;
   --face-line: #ffbad781;
@@ -90,35 +89,55 @@
 .workbench-standard.workbench-template .workbench-meta { color: inherit; font-size: 3cqw; }
 .workbench-template [data-framing="square"] img,
 .workbench-template [data-framing="tall"] img {
-  mask-image: linear-gradient(#000 64cqw, transparent 91cqw);
+  mask-image: linear-gradient(#000 71cqw, transparent 93cqw);
 }
 .workbench-template [data-framing="tall"] img { top: 12%; filter: brightness(1.1) drop-shadow(0 0 2cqw #18072599); }
-.workbench-template [data-framing="head"] img,
+
 .workbench-template [data-framing="photo"] img,
-.workbench-template .portrait-crop {
-  position: absolute;
-  overflow: hidden;
-  inset: 15% 14% auto;
-  width: 72%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 50%;
-  background: radial-gradient(circle, #f6eeff, #b591fb 62%, #7c54b7);
-  box-shadow: 0 0 0 .7cqw #180a2a, 0 0 0 1.15cqw #f0e3ff;
-  mask-image: none;
+.workbench-template [data-framing="group"] img {
+  clip-path: var(--cutout);
+  mask-image: linear-gradient(#000 68%, transparent 93%);
+}
+.workbench-template [data-framing="photo"] img { inset: 14% 0 auto; width: 100%; }
+.workbench-template [data-framing="group"] img {
+  inset: -54cqw auto auto -264%;
+  width: 397%;
+  mask-image: linear-gradient(#000 47%, transparent 52%);
 }
 .workbench-template [data-framing="head"] img {
-  padding-top: 2cqw;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-/* Frame the player on the right of the 4:3 signing photo. */
-.workbench-template .portrait-crop img {
-  width: 459.77%;
-  inset: -75.86% auto auto -313.79%;
+  inset: 22.5cqw auto auto 50%;
+  width: 48%;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(#000 74%, transparent 85%),
+    radial-gradient(ellipse 24% 29% at 50% 71%, #000 84%, transparent 100%);
   filter: none;
-  mask-image: none;
+}
+.portrait-kit {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 87cqw, transparent 111cqw);
+}
+.portrait-kit::before {
+  content: '';
+  position: absolute;
+  inset: 55cqw 33% auto;
+  height: 31cqw;
+  clip-path: polygon(20% 0,80% 0,82% 34%,88% 46%,100% 57%,95% 100%,5% 100%,0 57%,12% 46%,18% 34%);
+  background:
+    radial-gradient(ellipse 47% 56% at 50% 12%, #150306cf 45%, transparent 97%),
+    linear-gradient(78deg, #1c080d94, #fff1 23%, #2e060d42 31%, transparent 50%, #3a081022 66%, #ffedd844 79%, #220515ab),
+    linear-gradient(164deg, #0006, transparent 52%, #ffccc12e 64%, #0004 80%), var(--neck);
+}
+.portrait-kit::after {
+  content: '';
+  position: absolute;
+  top: 78cqw;
+  left: 50%;
+  width: 109%;
+  aspect-ratio: 1;
+  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+  clip-path: var(--collar);
+  background: var(--kit) center / contain no-repeat;
 }
 .workbench-shade { background: linear-gradient(180deg, #10071b73, transparent 21% 54%, #170f2822 63%, var(--face-base) 93%); }
 .workbench-brand {

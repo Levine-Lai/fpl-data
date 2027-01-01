@@ -2,7 +2,8 @@
   "105666": {
     "name": "Jack Butland",
     "source": "https://www.wearehullcity.co.uk/teams/",
-    "image": "https://images.gc.hullcityfcservices.co.uk/fit-in/1200x675/41e86bf0-e4c4-11f1-8e98-2db0db7c5812.webp"
+    "image": "https://images.gc.hullcityfcservices.co.uk/fit-in/1200x675/41e86bf0-e4c4-11f1-8e98-2db0db7c5812.webp",
+    "standardImage": "https://images.gc.hullcityfcservices.co.uk/fit-in/1200x1200/41e86bf0-e4c4-11f1-8e98-2db0db7c5812.webp"
   },
   "232356": {
     "name": "Jenson Jones",
@@ -97,12 +98,14 @@
   "601767": {
     "name": "Vakhtang Salia",
     "source": "https://www.newcastleunited.com/en/teams/U21",
-    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/65drxH3tMAhcMDxxNgJSho/696f955df4928e9aa4b5108deeb48dc6/Vahktang_Salia665-removebg-preview-2.png?fm=webp&fit=fill&f=top&w=327&h=441"
+    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/65drxH3tMAhcMDxxNgJSho/696f955df4928e9aa4b5108deeb48dc6/Vahktang_Salia665-removebg-preview-2.png?fm=webp&fit=fill&f=top&w=327&h=441",
+    "standardImage": "https://contentfulproxy.stadion.io/9ec6988xevcz/65drxH3tMAhcMDxxNgJSho/696f955df4928e9aa4b5108deeb48dc6/Vahktang_Salia665-removebg-preview-2.png"
   },
   "605845": {
     "name": "Dino Kaiser",
     "source": "https://www.fulhamfc.com/teams/under-21s",
-    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/58cffdc0-cee3-11f1-9736-f56ce5255366.webp"
+    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/58cffdc0-cee3-11f1-9736-f56ce5255366.webp",
+    "standardImage": "https://images.gc.fulhamfcservices.co.uk/fit-in/1920x1080/58cffdc0-cee3-11f1-9736-f56ce5255366.webp"
   },
   "606713": {
     "name": "Reece Munro",
@@ -117,12 +120,14 @@
   "616069": {
     "name": "Macaulay Zepa",
     "source": "https://www.fulhamfc.com/teams/under-21s",
-    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/5958ea90-cee8-11f1-9959-1bc5734f682f.webp"
+    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/5958ea90-cee8-11f1-9959-1bc5734f682f.webp",
+    "standardImage": "https://images.gc.fulhamfcservices.co.uk/fit-in/1920x1080/5958ea90-cee8-11f1-9959-1bc5734f682f.webp"
   },
   "628799": {
     "name": "Dan Casey",
     "source": "https://www.fulhamfc.com/teams/under-21s",
-    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/11e834b0-cee1-11f1-83de-a3bfdcf7d639.webp"
+    "image": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x675/11e834b0-cee1-11f1-83de-a3bfdcf7d639.webp",
+    "standardImage": "https://images.gc.fulhamfcservices.co.uk/fit-in/1200x1200/11e834b0-cee1-11f1-83de-a3bfdcf7d639.webp"
   },
   "629583": {
     "name": "Tom Proctor",
@@ -142,7 +147,8 @@
   "655585": {
     "name": "Michael Mills",
     "source": "https://www.newcastleunited.com/en/news/three-youngsters-sign-first-professional-contracts",
-    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/13eKWT7DcbW3f5WbCvQgXw/fd6d2b4a6da536ddced7302556a8584f/First_pro_contracts_image.jpg?fm=webp&fit=fill&f=top&w=1240&h=930"
+    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/13eKWT7DcbW3f5WbCvQgXw/fd6d2b4a6da536ddced7302556a8584f/First_pro_contracts_image.jpg?fm=webp&fit=fill&f=top&w=1240&h=930",
+    "standardImage": "https://contentfulproxy.stadion.io/9ec6988xevcz/13eKWT7DcbW3f5WbCvQgXw/fd6d2b4a6da536ddced7302556a8584f/First_pro_contracts_image.jpg?fm=webp&fit=fill&f=top&w=2720&h=2040&q=92"
   },
   "661016": {
     "name": "Younes Ibrahim",
@@ -162,7 +168,8 @@
   "671875": {
     "name": "Kyran Thompson",
     "source": "https://www.newcastleunited.com/en/teams/U18",
-    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/3wgXEtJxggbmmymMc5A1YZ/b258d5b49afc7a2c1e171b21c0d78e83/Untitled_design-32-2.png?fm=webp&fit=fill&f=top&w=360&h=575&q=75"
+    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/3wgXEtJxggbmmymMc5A1YZ/b258d5b49afc7a2c1e171b21c0d78e83/Untitled_design-32-2.png?fm=webp&fit=fill&f=top&w=360&h=575&q=75",
+    "standardImage": "https://contentfulproxy.stadion.io/9ec6988xevcz/3wgXEtJxggbmmymMc5A1YZ/b258d5b49afc7a2c1e171b21c0d78e83/Untitled_design-32-2.png"
   },
   "672492": {
     "name": "Joél Drakes-Thomas",
@@ -177,7 +184,8 @@
   "684268": {
     "name": "George Shepherd",
     "source": "https://www.ccfc.co.uk/teams/mens-u18s",
-    "image": "https://images.gc.coventrycityfcservices.co.uk/fit-in/1200x675/9cd890b0-d6b1-11f1-a345-3dedf0c0211a.webp"
+    "image": "https://images.gc.coventrycityfcservices.co.uk/fit-in/1200x675/9cd890b0-d6b1-11f1-a345-3dedf0c0211a.webp",
+    "standardImage": "https://images.gc.coventrycityfcservices.co.uk/fit-in/1920x1080/9cd890b0-d6b1-11f1-a345-3dedf0c0211a.webp"
   },
   "697694": {
     "name": "Lucca Benetton",
@@ -192,6 +200,7 @@
   "749271": {
     "name": "Afner Bernardinho Cá",
     "source": "https://www.newcastleunited.com/en/teams/U21",
-    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/6VHMulU47Y93C9WPB04YRO/addf4b35303e9da5848acb8940c2e869/Afner_Ca462-2-removebg-preview-2.png?fm=webp&fit=fill&f=top&w=326&h=472"
+    "image": "https://contentfulproxy.stadion.io/9ec6988xevcz/6VHMulU47Y93C9WPB04YRO/addf4b35303e9da5848acb8940c2e869/Afner_Ca462-2-removebg-preview-2.png?fm=webp&fit=fill&f=top&w=326&h=472",
+    "standardImage": "https://contentfulproxy.stadion.io/9ec6988xevcz/6VHMulU47Y93C9WPB04YRO/addf4b35303e9da5848acb8940c2e869/Afner_Ca462-2-removebg-preview-2.png"
   }
 }

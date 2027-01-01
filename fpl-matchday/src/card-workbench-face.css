@@ -156,7 +156,8 @@
 .workbench-brand img { width: 1.82em; height: auto; border-radius: 24%; }
 .workbench-compact-brand .workbench-brand { left: 4%; font-size: 2.4cqw; }
 .workbench-wordmark { position: absolute; z-index: 3; inset: auto 7.2% 7.3%; }
-.workbench-given { display: block; color: var(--face-detail); font-size: 3.6cqw; font-weight: 730; line-height: 1.55; letter-spacing: .21em; text-transform: uppercase; }
-.workbench-surname { display: block; width: fit-content; font-size: var(--surname-size, 15cqw); font-weight: 780; line-height: 1.02; letter-spacing: -.035em; white-space: nowrap; }
+.workbench-given, .workbench-surname { display: block; width: max-content; white-space: nowrap; transform-origin: left center; }
+.workbench-given { color: var(--face-detail); font-size: 3.6cqw; font-weight: 730; line-height: 1.55; letter-spacing: .21em; text-transform: uppercase; }
+.workbench-surname { font-size: var(--surname-size, 15cqw); font-weight: 780; line-height: 1.02; letter-spacing: -.035em; }
 .workbench-special .workbench-surname { color: #f0e3ff; font-style: italic; font-weight: 820; text-transform: uppercase; text-shadow: .045em .055em 0 #503895, -.028em 0 0 #a8f1f5; }
 .workbench-meta { display: flex; justify-content: space-between; gap: 1.5cqw; padding-top: 2.2cqw; margin-top: 3.3cqw; border-top: 1px solid var(--face-line); color: var(--face-detail); font-size: 2.5cqw; font-weight: 680; letter-spacing: .1em; white-space: nowrap; }

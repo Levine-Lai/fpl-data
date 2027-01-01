@@ -169,6 +169,27 @@ function setLayer(cardFace, values) {
   }
 }
 
+// Measure the actual single-line text after font loading and on card resize.
+// Scaling leaves the intrinsic width intact, so subsequent measurements stay stable.
+const nameObserver = new ResizeObserver(entries => {
+  for (const { target, contentRect } of entries) {
+    if (!target.isConnected) {
+      nameObserver.unobserve(target);
+      continue;
+    }
+    if (!contentRect.width) continue;
+    const style = getComputedStyle(target);
+    const overhang = style.fontStyle === 'italic' ? parseFloat(style.fontSize) * .22 : 0;
+    const available = target.parentElement.getBoundingClientRect().width;
+    const ratio = available / (contentRect.width + overhang);
+    target.style.scale = ratio < 1 ? String(ratio) : '';
+  }
+});
+
+function fitNames(area) {
+  for (const line of area.querySelectorAll('.workbench-given, .workbench-surname')) nameObserver.observe(line);
+}
+
 function face(card, full = false) {
   const { template } = card;
   const source = template ? template.sources[0] ?? silhouette : full ? card.full : card.thumb;
@@ -270,6 +291,7 @@ function renderTeam() {
         <div class="gallery-slots">${(comparing ? ['special'] : Object.keys(labels)).map(tier => slot(team, player, tier)).join('')}</div>
       </article>`).join('')}</div>` : '<p class="gallery-no-results">没有符合条件的球员</p>'}
   </section>`;
+  fitNames(catalog);
   const byCode = new Map(players.map(player => [String(player.code), player]));
   for (const button of catalog.querySelectorAll('[data-tier]:not([data-tier="standard"])')) {
     const card = cardFor(team, byCode.get(button.dataset.player), button.dataset.tier);
@@ -386,6 +408,7 @@ function updateSlot(button, card) {
   if (button.dataset.file !== card.file) {
     button.dataset.file = card.file;
     button.innerHTML = face(card);
+    fitNames(button);
   }
   setLayer(button.firstElementChild, placement(card));
   const label = button.parentElement.querySelector('.gallery-status');
@@ -426,6 +449,7 @@ function saveReview(values, status) {
 function showVersion(card) {
   active = card;
   previewArt.innerHTML = face(card, true);
+  fitNames(previewArt);
   if (!card.template) {
     const image = previewArt.querySelector('img');
     image.addEventListener('error', () => {

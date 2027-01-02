@@ -64,7 +64,7 @@ function drawPortrait(context, photo, code, frame) {
 export async function makeFoilImage(face) {
   const picture = face.querySelector('.workbench-picture');
   const { code, framing } = picture.dataset;
-  const source = picture.querySelector('img').src;
+  const source = picture.querySelector('img')?.src ?? new URL(defaultPortrait, location.href).href;
   // Rasterize the exact same vector lettering the user previewed. Load
   // the external logo separately so the SVG image stays self-contained.
   const lettering = face.querySelector('.card-lettering').cloneNode(true);

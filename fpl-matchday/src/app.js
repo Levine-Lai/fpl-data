@@ -128,7 +128,7 @@ async function readMemberCollection(load) {
 }
 
 function refreshCollection() {
-  if (!profileView() || location.hash === '#profile/settings' || !state.user || state.demo) return;
+  if (!profileView() || location.hash === '#profile/settings' || !state.token || state.demo) return;
   const id = profileMember();
   if (id) {
     const previous = viewedCollection();
@@ -144,7 +144,7 @@ function refreshCollection() {
       })
       .finally(() => {
         load.pending = false;
-        if (viewedCollection() !== load || root.querySelector('.foil-dialog[open]')) return;
+        if (!state.user || viewedCollection() !== load || root.querySelector('.foil-dialog[open]')) return;
         const focused = document.activeElement?.id === 'profile-heading';
         render();
         if (focused) root.querySelector('#profile-heading')?.focus({ preventScroll: true });
@@ -160,7 +160,7 @@ function refreshCollection() {
     .finally(() => {
       if (collectionRequest !== request) return;
       collectionRequest = null;
-      if (token === state.token && profileView() && !profileMember() && location.hash !== '#profile/settings' && !root.querySelector('.foil-dialog[open]')) {
+      if (state.user && token === state.token && profileView() && !profileMember() && location.hash !== '#profile/settings' && !root.querySelector('.foil-dialog[open]')) {
         const focus = document.activeElement?.getAttribute('href');
         render();
         if (focus) [...root.querySelectorAll('main a')].find(link => link.getAttribute('href') === focus)?.focus({ preventScroll: true });
@@ -354,6 +354,9 @@ async function loadRoundList(scope = leagueId, reuse = false) {
 
 async function enter() {
   const requestedPicks = state.tab === 'picks';
+  const initialRoute = location.hash;
+  // Collection endpoints authenticate the same session independently of the round list.
+  refreshCollection();
   if (!await loadRoundList()) return;
   if (state.user.canViewScoringDemo && params.get('demo') === 'result' && !rulesView() && !profileView() && !adminView) {
     await openRound('demo');
@@ -361,7 +364,7 @@ async function enter() {
   }
   if (profileView()) {
     render();
-    refreshCollection();
+    if (location.hash !== initialRoute) refreshCollection();
     return;
   }
   if (adminView) {
@@ -529,21 +532,21 @@ function foilName(displayName, fullName) {
   return { name: displayName, firstName: '' };
 }
 
-function foilFace({ player, club, event, scoreLabel }) {
+function foilFace({ player, club, event, scoreLabel }, eager = false) {
   const portrait = portraitTemplate(player);
   const displayName = (player.name || player.fullName || '').trim();
   const { name, firstName } = foilName(displayName, player.fullName?.trim());
   const useLabel = !player.fullName && portrait.surname;
   return cardFace({
-    collection: true, portrait, event, scoreLabel,
+    collection: true, portrait, event, scoreLabel, full: eager,
     given: useLabel ? portrait.given : firstName, surname: useLabel ? portrait.surname : name,
     club: club.name, position: player.position,
   });
 }
 
-function foilTile(card) {
+function foilTile(card, index) {
   return `<li><button type="button" class="foil-card" data-action="foil-open" data-id="${safe(card.id)}" aria-haspopup="dialog" aria-label="查看 ${safe(card.name)} 闪卡">
-        ${foilFace(card)}
+        ${foilFace(card, index < 4)}
       </button></li>`;
 }
 
@@ -583,8 +586,8 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
       <div class="album-team-heading"><h2>${safe(selected.name)}</h2><span>${selected.count}/${selected.total}</span></div>
       <ul class="album-cards">
         ${selected.prizes.map(foilTile).join('')}
-        ${selected.remaining.map(player => `<li class="album-blank" aria-label="${safe(player.name)}，未收集">
-          ${foilFace({ player, club: selected })}
+        ${selected.remaining.map((player, index) => `<li class="album-blank" aria-label="${safe(player.name)}，未收集">
+          ${foilFace({ player, club: selected }, index + selected.prizes.length < 4)}
         </li>`).join('')}
       </ul>
     </section>`;
@@ -703,8 +706,10 @@ async function openFoil(button) {
   const preview = dialog.querySelector('.foil-preview');
   const face = button.querySelector('.foil-face').cloneNode(true);
   const photo = face.querySelector('.workbench-picture img');
-  photo.loading = 'eager';
-  photo.fetchPriority = 'high';
+  if (photo) {
+    photo.loading = 'eager';
+    photo.fetchPriority = 'high';
+  }
   const glint = document.createElement('span');
   glint.className = 'foil-glint';
   glint.setAttribute('aria-hidden', 'true');
@@ -715,7 +720,7 @@ async function openFoil(button) {
   const active = () => dialog.isConnected && dialog.open && preview.contains(face);
   const cached = foilExport?.id === card.id ? foilExport : null;
   if (cached?.image) preview.prepend(cached.image);
-  if (!photo.complete || !photo.naturalWidth) await photo.decode().catch(() => {});
+  if (photo && (!photo.complete || !photo.naturalWidth)) await photo.decode().catch(() => {});
   if (!active()) return;
   glint.classList.add('foil-glint-active');
   // Let the browser paint the card and finish the sweep before composing the PNG.

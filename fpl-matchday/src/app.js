@@ -4,11 +4,11 @@ import { browserSessionKey, forgetSession, rememberSession, restoreSession } fro
 import { normalizeUsername, validUsername } from '../auth-input.js';
 import portraitIndex from './portrait-index.json';
 import portraitHdIndex from './portrait-hd-index.json';
-import foilPortraitIndex from './portrait-foil-index.json';
+import { cardFace, portraitTemplate } from './card-face.js';
+import { positions } from './card-layout.js';
 import crestIndex from './media/club-crests.json';
 import brandLogo from './media/chosen-1-header-logo.png';
 import authLion from './media/chosen-1-auth-lion.svg?raw';
-import albumRoster from './album-roster.json';
 import { ruleFraction, ruleSections } from './rules.js';
 import { exampleMatch, examplePlayers, exampleTeams } from './rules-example.js';
 import { defaultRules, rulesTextLimit } from '../rules-content.js';
@@ -26,8 +26,6 @@ const formatDate = value => {
 };
 const formatScore = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatOwnership = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
-const foilDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
-const positions = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 const savedSession = restoreSession();
 const state = { token: savedSession?.token ?? null, user: null, rounds: [], round: null, editor: null, pickEdits: {}, picks: {}, draftKnown: false, tab: 'picks', query: '', busy: false, message: '', signup: false, timeOffset: 0, position: 0, demo: false, privateKey: savedSession?.privateKey ?? null };
 
@@ -95,12 +93,11 @@ const rulesView = () => location.hash === '#rules';
 const profileMember = (hash = location.hash) => hash.match(/^#profile\/player\/([a-f0-9-]{36})(?:\/album(?:\/\d+)?)?$/)?.[1];
 const profileAlbum = (hash = location.hash) => hash.match(/^#profile(?:\/player\/[a-f0-9-]{36})?\/album(?:\/(\d+))?$/);
 const profileView = () => Boolean(profileMember()) || /^#profile(?:\/(?:settings|album(?:\/\d+)?))?$/.test(location.hash);
-const albumArtNames = new Map(albumRoster.flatMap(club => club.players.filter(player => player.art).map(player => [player.code, player.name])));
-const demoTeams = [3, 91].map(code => albumRoster.find(club => club.code === code));
+const demoClub = { code: 3, name: 'Arsenal', short: 'ARS' };
 const demoFoils = [
   { id: 'saka', player: { code: 223340, name: 'Saka', fullName: 'Bukayo Saka' } },
   { id: 'rice', player: { code: 204480, name: 'Rice', fullName: 'Declan Rice' } },
-].map(card => ({ ...card, club: demoTeams[0], teams: demoTeams, event: 15, kickoff: '2026-12-13', dateLabel: '13 Dec 2026' }));
+].map(card => ({ ...card, club: demoClub, event: 15 }));
 let collectionData = null;
 let collectionRequest = null;
 let collectionError = false;
@@ -114,7 +111,8 @@ function profileFoils() {
   return [...(data?.cards ?? []), ...demoFoils.filter(card => demoIds?.includes(card.id))]
     .map(card => {
       const listed = rosterPlayers.get(card.player.code);
-      const player = listed ? { ...card.player, name: listed.name, fullName: listed.fullName } : card.player;
+      const player = listed ? { ...card.player, name: listed.name, fullName: listed.fullName,
+        position: card.player.position ?? listed.position } : card.player;
       return { ...card, player, name: player.fullName || player.name };
     });
 }
@@ -260,15 +258,12 @@ function portraitSources(player, size) {
     : anonymousPhoto;
   const hd = size !== 'standard' && portraitHdIndex.assets[code];
   const hdSrc = hd ? `${import.meta.env.BASE_URL}portraits-hd/${portraitHdIndex.season}/${hd}` : src;
-  const localFoil = size === 'foil' && foilPortraitIndex.assets[code];
-  const image = localFoil ? `${import.meta.env.BASE_URL}portraits-foil/${localFoil}` : hdSrc;
-  const fallback = localFoil ? hdSrc : src;
-  return { image, fallback, foil: Boolean(localFoil) };
+  return { image: hdSrc, fallback: src };
 }
 
 function portrait(player, eager = false, size = 'standard') {
-  const { image, fallback, foil } = portraitSources(player, size);
-  return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? (foil ? 'high' : 'auto') : 'low'}" decoding="async" width="${foil ? 500 : 33}" height="${foil ? 500 : 39}">` : ''}</span>`;
+  const { image, fallback } = portraitSources(player, size);
+  return `<span class="player-photo">${player ? `<img src="${safe(image)}" ${image !== fallback ? `data-standard-src="${safe(fallback)}"` : ''} data-portrait alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'auto' : 'low'}" decoding="async" width="33" height="39">` : ''}</span>`;
 }
 
 function defaultRound(rounds = state.rounds, now = clock()) {
@@ -534,39 +529,16 @@ function foilName(displayName, fullName) {
   return { name: displayName, firstName: '' };
 }
 
-function foilDetails(card, portraitSize = 'foil') {
-  const { player, club, teams, event, kickoff, dateLabel, season } = card;
-  const code = Number(player.code);
+function foilFace({ player, club, event, scoreLabel }) {
+  const portrait = portraitTemplate(player);
   const displayName = (player.name || player.fullName || '').trim();
   const { name, firstName } = foilName(displayName, player.fullName?.trim());
-  const match = teams?.every(Boolean) && teams.length ? teams : [club];
-  const framing = portraitSize === 'foil' ? foilPortraitIndex.framing[code] : null;
-  const albumName = albumArtNames.get(code);
-  const albumImage = portraitSize === 'foil' && season === 2026 && albumName
-    && !foilPortraitIndex.assets[code] && !portraitHdIndex.assets[code]
-    ? `${import.meta.env.BASE_URL}album/2026/${code}.webp` : '';
-  const date = kickoff ? dateLabel ?? foilDate.format(new Date(kickoff)) : '';
-  const redrawAlbumName = Boolean(albumImage && name !== displayName && albumName === displayName);
-  return { name, firstName, match, event, date, framing, albumImage, redrawAlbumName };
-}
-
-function foilFace(card, portraitSize = 'foil') {
-  const { player, kickoff, scoreLabel } = card;
-  const { name, firstName, match, event, date, framing, albumImage, redrawAlbumName } = foilDetails(card, portraitSize);
-  return `<span class="foil-face${albumImage ? ' foil-face-album' : ''}${redrawAlbumName ? ' foil-face-album-name' : ''}" style="--foil-name-length:${[...name].length || 1}${framing ? `;--foil-photo-x:${framing.x ?? 0}cqw;--foil-photo-y:${framing.y ?? 0}cqw` : ''}">
-    ${albumImage ? `<img class="foil-album-image" src="${safe(albumImage)}" alt="" width="360" height="504" loading="lazy" decoding="async">` : portrait(player, false, portraitSize)}
-    <span class="foil-face-top">
-      ${albumImage ? '' : `<img src="${brandLogo}" alt="" width="40" height="40"><span>Chosen 1</span>`}
-      ${event ? `<b>GW${safe(event)}</b>` : ''}
-    </span>
-    <span class="foil-face-bottom">
-      ${!albumImage || redrawAlbumName ? `<span class="foil-face-name">${firstName ? `<bdi class="foil-face-first">${safe(firstName)}</bdi>` : ''}<bdi>${safe(name)}</bdi>${scoreLabel ? `<b class="rules-foil-total">${safe(scoreLabel)}</b>` : ''}</span>` : ''}
-      ${!albumImage || event ? `<span class="foil-face-meta">
-        <span class="foil-face-teams">${match.map(team => `<span class="foil-face-team">${crest(team)}${safe(team?.short)}</span>`).join('<span class="foil-face-versus">vs</span>')}</span>
-        ${date ? `<time datetime="${safe(kickoff)}">${safe(date)}</time>` : ''}
-      </span>` : redrawAlbumName ? '<span class="foil-face-meta foil-face-meta-spacer" aria-hidden="true"></span>' : ''}
-    </span>
-  </span>`;
+  const useLabel = !player.fullName && portrait.surname;
+  return cardFace({
+    collection: true, portrait, event, scoreLabel,
+    given: useLabel ? portrait.given : firstName, surname: useLabel ? portrait.surname : name,
+    club: club.name, position: player.position,
+  });
 }
 
 function foilTile(card) {
@@ -612,7 +584,7 @@ function renderAlbum(cards, roster, albumPath, clubCode) {
       <ul class="album-cards">
         ${selected.prizes.map(foilTile).join('')}
         ${selected.remaining.map(player => `<li class="album-blank" aria-label="${safe(player.name)}，未收集">
-          ${foilFace({ player, club: selected, season: roster.season })}
+          ${foilFace({ player, club: selected })}
         </li>`).join('')}
       </ul>
     </section>`;
@@ -713,11 +685,9 @@ function foilImageSource(blob) {
   });
 }
 
-async function renderFoilExport(card, visibleSource) {
-  const sources = portraitSources(card.player, 'foil');
+async function renderFoilExport(face) {
   const { makeFoilImage } = await import('./foil-image.js');
-  const blob = await makeFoilImage(foilDetails(card),
-    [visibleSource || sources.image, sources.fallback, anonymousPhoto], brandLogo, crestSheet);
+  const blob = await makeFoilImage(face);
   const image = new Image(1080, 1512);
   image.className = 'foil-save-image';
   image.alt = '';
@@ -732,7 +702,7 @@ async function openFoil(button) {
   if (!card || !dialog || dialog.open) return;
   const preview = dialog.querySelector('.foil-preview');
   const face = button.querySelector('.foil-face').cloneNode(true);
-  const photo = face.querySelector('.player-photo img, .foil-album-image');
+  const photo = face.querySelector('.workbench-picture img');
   photo.loading = 'eager';
   photo.fetchPriority = 'high';
   const glint = document.createElement('span');
@@ -753,7 +723,7 @@ async function openFoil(button) {
   await Promise.allSettled(glint.getAnimations().map(animation => animation.finished));
   if (!active() || cached?.image?.parentNode === preview) return;
 
-  const entry = cached ?? { id: card.id, promise: renderFoilExport(card, photo.currentSrc) };
+  const entry = cached ?? { id: card.id, promise: renderFoilExport(face) };
   foilExport = entry;
   try {
     entry.image = await entry.promise;
@@ -1332,7 +1302,7 @@ function personalPickCard({ player, teams: [home, away], fixture, slot, status, 
   const total = `<span class="match-total"><strong><span class="sr-only">总分 </span>${points === null ? '—' : score(points)}</strong></span>`;
   const header = owner ? `<bdi class="personal-matchup">${safe(owner)}</bdi>`
     : `<span class="personal-matchup">${home && away ? `<span class="sr-only">${safe(home.name)} vs ${safe(away.name)}</span>${crest(home)}<span aria-hidden="true">vs</span>${crest(away)}` : ''}</span>`;
-  const art = foil ? foilFace({ player, teams: [home, away], scoreLabel: score(points) }, 'hd') : portrait(player, eager, 'hd');
+  const art = foil ? foilFace({ player, club: player.team === away.id ? away : home, scoreLabel: score(points) }) : portrait(player, eager, 'hd');
   return `<button type="button" class="personal-pick ${status}${foil ? ' rules-foil-pick' : ''}" data-action="result-score"
     data-result-fixture="${fixture}" data-slot="${slot}" ${owner ? 'data-rule-example' : ''} aria-haspopup="dialog"
     ${owner ? `aria-label="查看${safe(owner)} 的 ${safe(player.name)} 得分${foil ? '，闪卡' : ''}"` : ''}
@@ -1806,7 +1776,7 @@ async function save(next, fixtureId) {
 
 root.addEventListener('error', event => {
   const image = event.target;
-  if (!(image instanceof HTMLImageElement)) return;
+  if (!(image instanceof HTMLImageElement) || image.closest('.workbench-picture')) return;
   if (image.dataset.standardSrc) {
     image.src = image.dataset.standardSrc;
     delete image.dataset.standardSrc;

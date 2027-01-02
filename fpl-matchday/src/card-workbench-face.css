@@ -1,4 +1,5 @@
 .workbench-face {
+  display: block;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -11,7 +12,6 @@
 }
 .workbench-special {
   --face-base: #160d27;
-  --face-detail: #e5d6f6;
   --face-line: #d1c0f67d;
   --face-edge: linear-gradient(130deg, #f1e8ff, #9addec 17%, #8e71ce 33%, #f4aaca 55%, #fff4bc 72%, #93d7fb 87%, #ece0ff);
 }
@@ -62,17 +62,18 @@
   background: linear-gradient(#10071b45, transparent 18% 52%, #170c2933 61%, #160d27f5 82%, var(--face-base) 90%);
 }
 .workbench-template .workbench-picture img {
-  inset: 14% -5% auto;
-  width: 110%;
+  inset: auto;
   height: auto;
   transform: none;
   filter: drop-shadow(0 0 2cqw #18072599);
-  mask-image: linear-gradient(#000 56%, transparent 74%);
 }
+.workbench-template [data-framing="tall"] img { filter: brightness(1.1) drop-shadow(0 0 2cqw #18072599); }
+.workbench-template :is([data-framing="studio"], [data-framing="default"]) img,
+.workbench-standard [data-framing="square"] img { clip-path: inset(0 .6cqw); }
+.workbench-standard [data-framing="square"] img { filter: drop-shadow(0 1.25cqw 1.6cqw #0d0618a8); }
 .workbench-standard {
   --face-base: #120a1f;
   --face-line: #ffbad781;
-  --face-detail: #ffbad7;
   border-radius: 5% / 3.57%;
   color: #fbf8ff;
 }
@@ -84,94 +85,12 @@
   border-radius: 4.4cqw;
   background: linear-gradient(#130a22ef, #130a2299 9%, transparent 22% 58%, #10091ed9 76%, var(--face-base) 84%);
 }
-.workbench-standard .workbench-brand {
-  top: 3.8%;
-  left: 6.1%;
-  gap: 1.45cqw;
-  font-size: 4.15cqw;
-  font-weight: 850;
-  letter-spacing: normal;
-}
-.workbench-standard .workbench-wordmark { inset: auto 7% 5.4%; }
-.workbench-standard .workbench-given {
-  font-size: 4.6cqw;
-  font-weight: 750;
-  line-height: 1.15;
-  letter-spacing: normal;
-  text-transform: none;
-}
-.workbench-standard .workbench-surname {
-  margin-top: .65cqw;
-  font-size: min(12cqw, var(--surname-size));
-  font-weight: 900;
-  line-height: .96;
-}
-.workbench-standard .workbench-meta {
-  align-items: center;
-  min-height: 7cqw;
-  margin-top: 4.5cqw;
-  padding-top: 1.6cqw;
-  border: 0;
-  background: linear-gradient(90deg, #ffbad7a0, #ffffff65, #fc487da0) top / 100% max(.5px, .18cqw) no-repeat;
-  color: inherit;
-  font-size: 2.95cqw;
-  font-weight: 750;
-  letter-spacing: normal;
-}
-.workbench-club { display: flex; align-items: center; gap: 1.05cqw; }
-.workbench-club img { width: 5.4cqw; height: 5.4cqw; }
-.workbench-template [data-framing="square"] img,
-.workbench-template [data-framing="tall"] img {
-  mask-image: linear-gradient(#000 71cqw, transparent 93cqw);
-}
-.workbench-template [data-framing="tall"] img { top: 12%; filter: brightness(1.1) drop-shadow(0 0 2cqw #18072599); }
-.workbench-standard [data-framing="square"] img {
-  inset: var(--portrait-top, 20.5cqw) 0 auto;
-  width: 100%;
-  clip-path: inset(0 .6cqw);
-  mask-image: linear-gradient(#000 73%, transparent 96%);
-  filter: drop-shadow(0 1.25cqw 1.6cqw #0d0618a8);
-}
-
-.workbench-template [data-framing="photo"] img,
-.workbench-template [data-framing="group"] img {
-  clip-path: var(--cutout);
-  mask-image: linear-gradient(#000 68%, transparent 93%);
-}
-.workbench-template [data-framing="photo"] img { inset: 14% 0 auto; width: 100%; }
-.workbench-template [data-framing="group"] img {
-  inset: -54cqw auto auto -264%;
-  width: 397%;
-  mask-image: linear-gradient(#000 47%, transparent 52%);
-}
-/* Keep the photo's aspect ratio and fade below the shoulders, even for tall portraits. */
-.workbench-template [data-framing="studio"] img,
-.workbench-template [data-framing="default"] img {
-  --y: var(--photo-top, 19cqw);
-  inset: var(--y) auto auto var(--photo-left, 0%);
-  width: var(--photo-width, 100%);
-  clip-path: var(--cutout, inset(0 .6cqw));
-  mask-image: linear-gradient(#000 calc(86cqw - var(--y)), transparent min(100%, 113cqw - var(--y)));
-}
 .workbench-shade { background: linear-gradient(180deg, #10071b73, transparent 21% 54%, #170f2822 63%, var(--face-base) 93%); }
-.workbench-brand {
+.card-lettering {
   position: absolute;
   z-index: 3;
-  top: 6%;
-  left: 7.2%;
-  display: flex;
-  align-items: center;
-  gap: .43em;
-  font-size: 3.5cqw;
-  font-weight: 800;
-  letter-spacing: -.035em;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.workbench-brand img { width: 1.82em; height: auto; border-radius: 24%; }
-.workbench-compact-brand .workbench-brand { left: 4%; font-size: 2.4cqw; }
-.workbench-wordmark { position: absolute; z-index: 3; inset: auto 7.2% 7.3%; }
-.workbench-given, .workbench-surname { display: block; width: max-content; white-space: nowrap; transform-origin: left center; }
-.workbench-given { color: var(--face-detail); font-size: 3.6cqw; font-weight: 730; line-height: 1.55; letter-spacing: .21em; text-transform: uppercase; }
-.workbench-surname { font-size: var(--surname-size, 15cqw); font-weight: 780; line-height: 1.02; letter-spacing: -.035em; }
-.workbench-special .workbench-surname { color: #f0e3ff; font-style: italic; font-weight: 820; text-transform: uppercase; text-shadow: .045em .055em 0 #503895, -.028em 0 0 #a8f1f5; }
-.workbench-meta { display: flex; justify-content: space-between; gap: 1.5cqw; padding-top: 2.2cqw; margin-top: 3.3cqw; border-top: 1px solid var(--face-line); color: var(--face-detail); font-size: 2.5cqw; font-weight: 680; letter-spacing: .1em; white-space: nowrap; }

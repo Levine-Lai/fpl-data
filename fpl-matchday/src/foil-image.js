@@ -1,13 +1,10 @@
-import crestIndex from './media/club-crests.json';
+import { photoLayout } from './card-face.js';
+import defaultPortrait from './media/card-player-default.webp';
 import foilBackground from './media/foil-background.svg?no-inline';
 
 const width = 500;
 const height = 700;
 const scale = 2.16;
-const pink = '#ffbad7';
-const rose = '#fc487d';
-const ink = '#fbf8ff';
-const albumDark = '#120a1f';
 
 function gradient(context, x0, y0, x1, y1, stops) {
   const paint = context.createLinearGradient(x0, y0, x1, y1);
@@ -28,114 +25,56 @@ async function loadImage(source, cors = false) {
   return image;
 }
 
-async function loadPortrait(sources) {
-  for (const source of new Set(sources)) {
-    try {
-      return await loadImage(source, new URL(source, location.href).origin !== location.origin);
-    } catch { /* Use the next portrait that can be drawn to canvas. */ }
-  }
-  throw new Error('Portrait unavailable');
-}
-
-function drawPortrait(context, photo, framing) {
+function drawPortrait(context, photo, code, frame) {
+  const { left, top, width: size, fade, fixedFade, clip } = photoLayout(code, frame);
   const layer = document.createElement('canvas');
   layer.width = context.canvas.width;
   layer.height = context.canvas.height;
   const portrait = layer.getContext('2d');
   portrait.scale(scale, scale);
-  const ratio = Math.min(480 / photo.naturalWidth, 511 / photo.naturalHeight);
-  const w = photo.naturalWidth * ratio;
-  const h = photo.naturalHeight * ratio;
-  const x = (width - w) / 2 + (framing?.x ?? 0) * 5;
-  const y = 574 - h + (framing?.y ?? 0) * 5;
+  const x = left * 5, y = top * 5, w = size * 5;
+  const h = w * photo.naturalHeight / photo.naturalWidth;
+  portrait.save();
+  if (clip) {
+    const path = document.querySelector(`#portrait-${code} path`);
+    const { a, b, c, d, e, f } = path.transform.baseVal.consolidate().matrix;
+    portrait.translate(x, y);
+    portrait.scale(w, h);
+    portrait.transform(a, b, c, d, e, f);
+    portrait.clip(new Path2D(path.getAttribute('d')));
+    portrait.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+  if (frame === 'tall') portrait.filter = 'brightness(1.1)';
   portrait.drawImage(photo, x, y, w, h);
+  portrait.restore();
+  const [start, end] = fade.map(value => y + Math.min(h, value * (fixedFade ? 5 : h / 100)));
   portrait.globalCompositeOperation = 'destination-in';
-  portrait.fillStyle = gradient(portrait, 0, y, 0, y + h, [[.8, '#000'], [1, '#0000']]);
+  portrait.fillStyle = gradient(portrait, 0, start, 0, end, [[0, '#000'], [1, '#0000']]);
   portrait.fillRect(0, 0, width, height);
   context.save();
-  context.shadowColor = '#0d0618a8';
-  context.shadowBlur = 8 * scale;
-  context.shadowOffsetY = 6.25 * scale;
+  rounded(context, 3, 3, 494, 694, 22);
+  context.clip();
+  context.shadowColor = frame === 'square' ? '#0d0618a8' : '#18072599';
+  context.shadowBlur = (frame === 'square' ? 8 : 10) * scale;
+  context.shadowOffsetY = frame === 'square' ? 6.25 * scale : 0;
   context.drawImage(layer, 0, 0, width, height);
   context.restore();
 }
 
-function drawCrest(context, sprite, team, x, centerY) {
-  const index = crestIndex.codes.indexOf(team?.code);
-  if (index < 0) return x;
-  const w = sprite.naturalWidth / crestIndex.columns;
-  const h = sprite.naturalHeight / crestIndex.rows;
-  context.drawImage(sprite, (index % crestIndex.columns) * w, Math.floor(index / crestIndex.columns) * h,
-    w, h, x, centerY - 13.5, 27, 27);
-  return x + 32.25;
-}
-
-function drawLabels(context, { name, firstName, match, event, date, albumImage, redrawAlbumName }, logo, sprite) {
-  const left = 30.5;
-  const right = width - left;
-  context.textBaseline = 'middle';
-  if (!albumImage) {
-    context.fillStyle = ink;
-    context.drawImage(logo, left, 26.6, 38, 38);
-    context.font = '850 20.75px Montserrat, sans-serif';
-    context.fillText('Chosen 1', left + 45.25, 45.6);
-  }
-  if (event) {
-    context.fillStyle = gradient(context, right - 80, 30, right, 60, [[0, pink], [.62, '#fcf5ff'], [1, rose]]);
-    rounded(context, right - 80, 31.75, 80, 27.7, 9);
-    context.fill();
-    context.fillStyle = '#1b0c2a';
-    context.font = '900 20.75px Montserrat, sans-serif';
-    context.textAlign = 'center';
-    context.fillText(`GW${event}`, right - 40, 45.6, 72);
-    context.textAlign = 'start';
-  }
-  if (!albumImage || redrawAlbumName) {
-    const nameSize = Math.max(24, Math.min(640 / ([...name].length || 1), 60));
-    const nameBottom = 604;
-    context.fillStyle = ink;
-    context.font = `900 ${nameSize}px Montserrat, sans-serif`;
-    context.fillText(name, left, nameBottom - nameSize / 2, right - left);
-    if (firstName) {
-      context.fillStyle = pink;
-      context.font = '750 23px Montserrat, sans-serif';
-      context.fillText(firstName, left, nameBottom - nameSize - 12, right - left);
-    }
-  }
-  if (albumImage) {
-    if (!event) return;
-    context.fillStyle = albumDark;
-    context.fillRect(left, 627, right - left, 35);
-  } else {
-    context.fillStyle = gradient(context, left, 0, right, 0, [[0, '#ffbad7a0'], [.5, '#ffffff65'], [1, '#fc487da0']]);
-    context.fillRect(left, 627, right - left, .9);
-  }
-  const centerY = 648.7;
-  let x = left;
-  for (const [index, team] of match.entries()) {
-    if (index) {
-      context.fillStyle = pink;
-      context.font = '750 11.8px Montserrat, sans-serif';
-      context.fillText('vs', x, centerY);
-      x += context.measureText('vs').width + 5.25;
-    }
-    x = drawCrest(context, sprite, team, x, centerY);
-    context.fillStyle = ink;
-    context.font = '750 14.75px Montserrat, sans-serif';
-    context.fillText(team?.short ?? '', x, centerY);
-    x += context.measureText(team?.short ?? '').width + 5.25;
-  }
-  context.fillStyle = '#efe5fa';
-  context.textAlign = 'right';
-  context.fillText(date, right, centerY);
-}
-
-export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
-  const { albumImage, redrawAlbumName } = card;
-  const [photo, logo, background] = await Promise.all([
-    albumImage ? loadImage(albumImage) : loadPortrait(portraitSources),
-    albumImage ? null : loadImage(logoSource), albumImage ? null : loadImage(foilBackground), sprite.decode(),
-    document.fonts.load('900 60px Montserrat', `${card.name} ${card.firstName} Chosen 1 GW`),
+export async function makeFoilImage(face) {
+  const picture = face.querySelector('.workbench-picture');
+  const { code, framing } = picture.dataset;
+  const source = picture.querySelector('img').src;
+  // Rasterize the exact same vector lettering the user previewed. Load
+  // the external logo separately so the SVG image stays self-contained.
+  const lettering = face.querySelector('.card-lettering').cloneNode(true);
+  const mark = lettering.querySelector('image');
+  mark.remove();
+  const svg = new XMLSerializer().serializeToString(lettering);
+  const [photo, logo, background, labels] = await Promise.all([
+    loadImage(source, new URL(source).origin !== location.origin).catch(() => loadImage(defaultPortrait)),
+    loadImage(mark.getAttribute('href')), loadImage(foilBackground),
+    loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`),
   ]);
   const canvas = document.createElement('canvas');
   canvas.width = width * scale;
@@ -144,27 +83,15 @@ export async function makeFoilImage(card, portraitSources, logoSource, sprite) {
   context.scale(scale, scale);
   rounded(context, 0, 0, width, height, 25);
   context.clip();
-  if (albumImage) {
-    context.drawImage(photo, 0, 0, width, height);
-    if (redrawAlbumName) {
-      const top = height * .67;
-      const bottom = height * .892;
-      const inset = width * .026;
-      context.fillStyle = gradient(context, 0, top, 0, bottom, [
-        [0, '#120a1f00'], [.2, '#120a1f55'], [.29, '#120a1fc0'], [.35, albumDark],
-      ]);
-      context.fillRect(inset, top, width - 2 * inset, bottom - top);
-    }
-  } else {
-    context.drawImage(background, 0, 0, width, height);
-    drawPortrait(context, photo, card.framing);
-    rounded(context, 3, 3, 494, 694, 22);
-    context.fillStyle = gradient(context, 0, 3, 0, 697, [
-      [0, '#130a22ef'], [.09, '#130a2299'], [.22, '#130a2200'], [.6, '#130a2200'], [.77, '#10091eb8'], [.88, '#140c20'],
-    ]);
-    context.fill();
-  }
-  drawLabels(context, card, logo, sprite);
+  context.drawImage(background, 0, 0, width, height);
+  drawPortrait(context, photo, code, photo.src === new URL(defaultPortrait, location.href).href ? 'default' : framing);
+  rounded(context, 3, 3, 494, 694, 22);
+  context.fillStyle = gradient(context, 0, 3, 0, 697, [
+    [0, '#130a22ef'], [.09, '#130a2299'], [.22, '#130a2200'], [.58, '#130a2200'], [.76, '#10091ed9'], [.84, '#120a1f'],
+  ]);
+  context.fill();
+  context.drawImage(logo, ...['x', 'y', 'width', 'height'].map(key => Number(mark.getAttribute(key))));
+  context.drawImage(labels, 0, 0, width, height);
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
   });

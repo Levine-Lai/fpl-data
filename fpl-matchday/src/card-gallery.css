@@ -20,6 +20,7 @@
 .gallery-actions [hidden] { display: none; }
 .gallery-actions [aria-current] { background: var(--gallery-line); color: var(--gallery-ink); }
 .gallery-export { padding-inline: var(--space-sm); }
+.gallery-total { color: var(--color-mint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gallery-link { display: flex; align-items: center; min-height: 40px; padding-inline: var(--space-sm); border-radius: var(--radius-pill); color: inherit; font-size: var(--text-small); text-decoration: none; white-space: nowrap; }
 .gallery-link:hover { background: var(--gallery-line); }
 .gallery-teams { margin-block: var(--space-lg); }

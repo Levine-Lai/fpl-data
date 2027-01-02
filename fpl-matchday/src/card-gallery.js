@@ -162,6 +162,7 @@ const editor = document.querySelector('.gallery-editor');
 const savedMessage = document.querySelector('.gallery-save');
 const collectionLink = document.querySelector('.gallery-actions a');
 const exportButton = document.querySelector('.gallery-export');
+const totalLabel = document.querySelector('.gallery-total');
 const decision = document.querySelector('.gallery-decision');
 const versionSwitch = decision.querySelector('.gallery-switch');
 const finalize = decision.querySelector('.gallery-final');
@@ -175,25 +176,22 @@ function renderNavigation() {
   collection = { anchor: 'versions', label: '多版本闪卡', players: teams.flatMap(team =>
     team.players.filter(player => player.art && alternates[player.code]?.length)).sort(byOwnership) };
   collectionLink.hidden = !collection.players.length;
-  collectionLink.textContent = `多版本 ${collection.players.length}`;
-  updateExport();
   navigation.innerHTML = teams.map(team => {
-    const count = team.players.filter(player => player.illustrated).length;
-    return `<a class="panel album-club" href="#${team.anchor}" title="${escape(team.label)} · 手绘 ${count}/${team.players.length}" aria-label="${escape(team.label)}，手绘闪卡 ${count}/${team.players.length}">
-      ${crest(team)}<span class="album-club-name">${escape(team.label)}</span><small>${count}/${team.players.length}</small>
+    return `<a class="panel album-club" href="#${team.anchor}">
+      ${crest(team)}<span class="album-club-name">${escape(team.label)}</span><small></small>
     </a>`;
   }).join('');
+  updateReviewCounts();
 }
 
 function renderTeam() {
   const team = currentTeam;
   const comparing = team === collection;
-  const completed = team.players.filter(player => player.illustrated).length;
   const players = team.players.filter(player => filter === 'all' || statusFor(cardFor(team, player, 'special')) === filter);
   catalog.innerHTML = `<section class="gallery-team" id="${team.anchor}" aria-labelledby="team-heading">
     <div class="gallery-team-heading">
       ${comparing ? '' : crest(team)}<h2 id="team-heading" tabindex="-1">${escape(team.label)}</h2>
-      <span class="gallery-count">${comparing ? `${players.length} 人` : `手绘 ${completed} · 模板 ${team.players.length - completed}`}</span>
+      <span class="gallery-count">已定稿 ${approvedCount(team)}</span>
       <label class="gallery-filter">
         <span class="sr-only">按特殊闪卡状态筛选</span>
         <select aria-label="按特殊闪卡状态筛选">
@@ -275,15 +273,31 @@ function previewValues(values) {
   setLayer(previewArt.firstElementChild, values);
 }
 
-function updateExport() {
-  exportButton.hidden = !Object.entries(reviews).some(([key, entry]) =>
-    key.endsWith('/special') && (entry?.final || entry?.status === 'approved'));
+function approvedCount(team) {
+  return team.players.filter(player => statusFor(cardFor(team, player, 'special')) === 'approved').length;
+}
+
+function updateReviewCounts() {
+  let total = 0;
+  const links = navigation.querySelectorAll('.album-club');
+  for (const [index, team] of teams.entries()) {
+    const count = approvedCount(team);
+    const link = links[index];
+    link.querySelector('small').textContent = count;
+    link.setAttribute('aria-label', `${team.label}，已定稿 ${count} 张`);
+    total += count;
+  }
+  totalLabel.hidden = !teams.length;
+  totalLabel.textContent = `定稿总数 ${total}`;
+  exportButton.hidden = total === 0;
+  const teamCount = catalog.querySelector('.gallery-count');
+  if (teamCount) teamCount.textContent = `已定稿 ${approvedCount(currentTeam)}`;
 }
 
 window.addEventListener('storage', event => {
   if (event.key !== storageKey || localOnly) return;
   reviews = readReviews() ?? {};
-  updateExport();
+  updateReviewCounts();
   if (active?.versions) showVersion(cardFor(active.team, active.player, active.tier, active.file));
   if (!preview.open && currentTeam) renderTeam();
 });
@@ -342,7 +356,7 @@ function storeReview(card, values, status) {
   } catch {
     localOnly = true;
   }
-  updateExport();
+  updateReviewCounts();
 }
 
 function saveReview(values, status) {

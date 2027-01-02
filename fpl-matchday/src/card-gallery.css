@@ -54,7 +54,9 @@
 .gallery-arrow { display: grid; place-content: center; min-height: 38px; padding: 0; background: transparent; color: var(--gallery-accent); border-radius: var(--radius-sm); }
 .gallery-arrow:hover { background: var(--gallery-line); }
 .gallery-slot:has(.gallery-pager) .gallery-card, .gallery-slide:has(.gallery-decision:not([hidden])) .gallery-preview-art { touch-action: pan-y pinch-zoom; }
-.gallery-slot-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--space-xs); margin-bottom: var(--space-xs); font-size: var(--text-small); }
+.gallery-slot-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--space-xs); min-height: 36px; margin-bottom: var(--space-xs); font-size: var(--text-small); }
+.gallery-review-actions { display: flex; align-items: center; gap: var(--space-xs); margin-inline-start: auto; }
+.gallery-approve.plain { min-height: 36px; padding: 0 var(--space-xs); color: var(--color-mint); white-space: nowrap; }
 .gallery-status { color: var(--gallery-muted); font-weight: 550; }
 .gallery-status[data-status="revise"] { color: #ffe999; }
 .gallery-status[data-status="approved"] { color: var(--color-mint); }

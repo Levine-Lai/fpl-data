@@ -144,8 +144,9 @@ function slot(team, player, tier) {
   const card = cardFor(team, player, tier);
   const status = statusFor(card);
   const suffix = tier === 'standard' ? '' : `<span class="gallery-status" data-status="${status}">${states[status]}</span>`;
+  const approve = card.versions ? `<button type="button" class="plain gallery-approve" data-action="approve-card" aria-label="定稿 ${escape(player.name)} 当前版本"${status === 'approved' ? ' hidden' : ''}>定稿</button>` : '';
   return `<div class="gallery-slot">
-    <div class="gallery-slot-label"><span>${escape(team === collection ? card.team.label : labels[tier])}</span>${suffix}</div>
+    <div class="gallery-slot-label"><span>${escape(team === collection ? card.team.label : labels[tier])}</span><span class="gallery-review-actions">${suffix}${approve}</span></div>
     <button class="gallery-card" type="button" data-player="${player.code}" data-tier="${tier}" data-file="${escape(card.file ?? '')}" aria-label="${card.versions ? '编辑' : '查看'} ${escape(player.name)} ${labels[tier]}" aria-haspopup="dialog">${face(card)}</button>
     ${card?.versions?.length > 1 ? pager(card) : ''}
   </div>`;
@@ -153,6 +154,7 @@ function slot(team, player, tier) {
 
 const navigation = document.querySelector('.gallery-teams');
 const catalog = document.querySelector('.gallery-catalog');
+const reviewNotice = document.querySelector('#gallery-review-notice');
 const preview = document.querySelector('.gallery-preview');
 const previewTitle = document.querySelector('#gallery-preview-title');
 const previewArt = document.querySelector('.gallery-preview-art');
@@ -313,6 +315,7 @@ function updateSlot(button, card) {
   const label = button.parentElement.querySelector('.gallery-status');
   label.dataset.status = statusFor(card);
   label.textContent = states[label.dataset.status];
+  button.parentElement.querySelector('.gallery-approve').hidden = label.dataset.status === 'approved';
   const counter = button.parentElement.querySelector('.gallery-pager span');
   if (counter) counter.textContent = `${card.index + 1}/${card.versions.length}`;
 }
@@ -328,21 +331,24 @@ function updateDecision(message) {
   savedMessage.textContent = finalText + message;
 }
 
-function saveReview(values, status) {
+function storeReview(card, values, status) {
   const latest = localOnly ? reviews : readReviews() ?? reviews;
-  const prior = reviewFor(latest[active.key], active.versions);
-  active.review = updateReview(prior, active.file, values, status ?? reviewStatus(prior, active.file));
-  reviews = { ...latest, [active.key]: active.review };
+  const prior = reviewFor(latest[card.key], card.versions);
+  card.review = updateReview(prior, card.file, values ?? prior.byFile[card.file] ?? {}, status ?? reviewStatus(prior, card.file));
+  reviews = { ...latest, [card.key]: card.review };
   try {
     localStorage.setItem(storageKey, JSON.stringify(reviews));
     localOnly = false;
-    updateDecision('已保存到此浏览器');
   } catch {
     localOnly = true;
-    updateDecision('浏览器无法保存，仅本次有效');
   }
-  updateSlot(activeButton, active);
   updateExport();
+}
+
+function saveReview(values, status) {
+  storeReview(active, values, status);
+  updateDecision(localOnly ? '浏览器无法保存，仅本次有效' : '已保存到此浏览器');
+  updateSlot(activeButton, active);
 }
 
 function showVersion(card) {
@@ -392,6 +398,21 @@ function turnPage(target, step) {
 }
 
 catalog.addEventListener('click', event => {
+  const approve = event.target.closest('[data-action="approve-card"]');
+  if (approve) {
+    const button = approve.closest('.gallery-slot').querySelector('.gallery-card');
+    const card = cardAt(button);
+    storeReview(card, undefined, 'approved');
+    if (filter !== 'all' && filter !== 'approved') {
+      renderTeam();
+      catalog.querySelector('.gallery-filter select').focus({ preventScroll: true });
+    } else {
+      updateSlot(button, card);
+      button.focus({ preventScroll: true });
+    }
+    reviewNotice.textContent = `${card.player.name}${localOnly ? '已定稿，仅本次有效' : '已定稿'}`;
+    return;
+  }
   if (event.target.closest('[data-action="retry-roster"]')) {
     loadRoster();
     return;
